@@ -86,7 +86,14 @@ test("roadmap marks future markets as planned", async ({ page }) => {
   const about = page.getByRole("region", { name: "From Uzbekistan to the World." });
   await expect(about).toContainText("Pilot now");
   await expect(about).toContainText("Planned");
+  await expect(about).toContainText("CA (Turkestan) + Turkic Union");
+  for (const country of ["Türkiye", "Azerbaijan", "Hungary"]) {
+    await expect(about).toContainText(country);
+  }
   await expect(about).toContainText("plans, not live services");
+  const upcoming = about.getByRole("article", { name: "Explore the Turkic Union" });
+  await expect(upcoming).toContainText("Coming soon");
+  await expect(upcoming.getByRole("button")).toHaveCount(0);
 });
 
 test("phone menu opens, navigates and closes", async ({ page }, info) => {

@@ -40,12 +40,19 @@ function MarkShapes({ id }: { id: string }) {
   );
 }
 
-export function TPortMark({ className = "h-8 w-8" }: { className?: string }) {
-  const id = useId().replace(/:/g, "");
+/** The T-PORT mark: the owner-supplied logo artwork (public/images/brand), cut out of its background. */
+export function TPortMark({ className = "h-8 w-auto" }: { className?: string }) {
   return (
-    <svg viewBox="40 40 580 470" className={className} style={{ aspectRatio: "580 / 470" }} aria-hidden="true">
-      <MarkShapes id={id} />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element -- small brand mark, sized by CSS
+    <img
+      src="/images/brand/tport-mark.webp"
+      alt=""
+      width={256}
+      height={207}
+      className={`tport-mark ${className}`}
+      style={{ aspectRatio: "256 / 207" }}
+      aria-hidden="true"
+    />
   );
 }
 
@@ -104,9 +111,9 @@ export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
     <Link
       href="/"
       aria-label="T-Port home"
-      className={`flex shrink-0 items-center whitespace-nowrap rounded-full ${lg ? "gap-3" : "gap-2 pl-1.5"}`}
+      className={`flex shrink-0 items-center whitespace-nowrap ${lg ? "gap-3 rounded-full" : "tport-logo-card gap-2 rounded-[14px] border px-2.5 py-1.5 transition-shadow"}`}
     >
-      {/* Built-in lockup: the mark sits directly beside the wordmark, with no badge behind it. */}
+      {/* Header lockup sits in a small card (as the UzLeeder credit does); the large one stands alone. */}
       <TPortMark className={lg ? "h-12 w-auto" : "h-8 w-auto"} />
       <span
         className={`bg-gradient-to-r from-[#1fa8ff] to-[#1f5fff] bg-clip-text font-extrabold tracking-[0.06em] text-transparent ${

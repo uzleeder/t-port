@@ -619,7 +619,7 @@ const PLACE_LABELS = {
     more: "Read more",
     sources: "Sources",
     journeys: "Journeys to",
-    art: "Illustration",
+    art: "Art · UzLeeder Studio",
   },
   uz: {
     history: "Tarix va ahamiyat",
@@ -628,7 +628,7 @@ const PLACE_LABELS = {
     more: "Batafsil",
     sources: "Manbalar",
     journeys: "Yo‘nalishlar:",
-    art: "Illyustratsiya",
+    art: "Rasm · UzLeeder Studio",
   },
 } as const;
 

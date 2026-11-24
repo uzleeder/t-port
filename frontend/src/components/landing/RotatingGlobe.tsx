@@ -5,14 +5,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 /*
  * A real-map globe (Natural Earth outlines, public/data/globe.json built by scripts/build_globe.mjs)
  * that turns slowly on its axis. Uzbekistan is highlighted and routes start at Tashkent: gold to the
- * Central Asian capitals (planned), faint blue further out (long-term vision).
+ * Central Asia and the planned Turkic expansion region; faint blue further out (long-term vision).
  *
  * Drawn on a canvas in a 480×480 design space. The data loads only when the section comes near the
  * screen; the animation runs only while the globe is visible and the tab is open, and never with
  * reduced motion (then it shows one still frame). Colours come from the --g-* theme variables.
  */
 
-type Place = { name: string; lon: number; lat: number };
+type Place = { name: string; lon: number; lat: number; label?: string; labelDy?: number };
 type GlobeData = { countries: { w: number[][]; ca: number[][]; uz: number[][] }; places: { hub: Place; planned: Place[]; vision: Place[] } };
 
 const C = 240;
@@ -241,6 +241,19 @@ export function RotatingGlobe({ label }: { label: ReactNode }) {
           ctx.arc(x, y, r.kind === "planned" ? 2.4 : 2.6, 0, Math.PI * 2);
           ctx.fillStyle = r.kind === "planned" ? colors.region : alpha(colors.dot, 0.8);
           ctx.fill();
+          if (r.end.label && f > 0.18) {
+            ctx.font = "500 10px system-ui, sans-serif";
+            const width = ctx.measureText(r.end.label).width + 10;
+            const left = Math.max(8, Math.min(472 - width, x - width / 2));
+            const top = y + (r.end.labelDy ?? -10) - 9;
+            ctx.fillStyle = colors.a;
+            ctx.beginPath();
+            ctx.roundRect(left, top, width, 16, 7);
+            ctx.fill();
+            ctx.fillStyle = colors.region;
+            ctx.textBaseline = "middle";
+            ctx.fillText(r.end.label, left + 5, top + 8);
+          }
         }
       }
       ctx.setLineDash([]);

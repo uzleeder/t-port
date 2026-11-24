@@ -37,7 +37,7 @@ export function IntroAnimation() {
           className="emblem relative grid h-28 w-28 place-items-center rounded-full bg-black shadow-[0_0_60px_rgb(0_122_255/0.35)]"
           style={{ ["--logo-sw-1" as string]: "#fff", ["--logo-sw-2" as string]: "#f2f8ff", ["--logo-sw-3" as string]: "#bfddff" }}
         >
-          <TPortMark className="h-16 w-16" />
+          <TPortMark className="h-14 w-auto" />
           <svg viewBox="0 0 200 200" className="absolute -inset-6 h-[calc(100%+3rem)] w-[calc(100%+3rem)] overflow-visible">
             <ellipse
               className="ring"

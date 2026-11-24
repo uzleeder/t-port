@@ -72,10 +72,11 @@ function simplify(pts, tol) {
 const flat = (pts) => pts.flatMap(([lon, lat]) => [Math.round(lon * 10) / 10, Math.round(lat * 10) / 10]);
 
 const UZ = "860";
-const CENTRAL_ASIA = new Set(["398", "417", "762", "795"]); // Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan
+// Planned expansion geography, not an assertion of political membership or live service.
+const PLANNED_REGION = new Set(["398", "417", "762", "795", "792", "031", "348"]);
 const out = { w: [], ca: [], uz: [] };
 for (const g of topo.objects.countries.geometries) {
-  const group = g.id === UZ ? "uz" : CENTRAL_ASIA.has(g.id) ? "ca" : "w";
+  const group = g.id === UZ ? "uz" : PLANNED_REGION.has(g.id) ? "ca" : "w";
   const tol = group === "w" ? 0.35 : 0.12; // keep the highlighted countries more detailed
   for (const r of rings(g)) {
     const s = simplify(r, tol);
@@ -91,9 +92,11 @@ const places = {
     { name: "Bishkek", lon: 74.59, lat: 42.87 },
     { name: "Dushanbe", lon: 68.79, lat: 38.56 },
     { name: "Ashgabat", lon: 58.33, lat: 37.96 },
+    { name: "Istanbul", lon: 28.98, lat: 41.01, label: "Türkiye", labelDy: 17 },
+    { name: "Baku", lon: 49.87, lat: 40.41, label: "Azerbaijan", labelDy: -10 },
+    { name: "Budapest", lon: 19.04, lat: 47.50, label: "Hungary", labelDy: -10 },
   ],
   vision: [
-    { name: "Istanbul", lon: 28.98, lat: 41.01 },
     { name: "Moscow", lon: 37.62, lat: 55.75 },
     { name: "Dubai", lon: 55.27, lat: 25.2 },
     { name: "Delhi", lon: 77.21, lat: 28.61 },

@@ -60,3 +60,36 @@ describe("explore", () => {
     }
   });
 });
+
+describe("region guide", () => {
+  it("covers all 14 regions and every image exists", async () => {
+    const { REGION_GUIDE } = await import("./region-guide");
+    const { UZ_REGIONS } = await import("./regions");
+    const { existsSync } = await import("node:fs");
+    expect(Object.keys(REGION_GUIDE).sort()).toEqual(UZ_REGIONS.map((r) => r.key).sort());
+    for (const r of UZ_REGIONS) expect(existsSync(`public/images/regions/${r.key}.webp`), r.key).toBe(true);
+    for (const [key, g] of Object.entries(REGION_GUIDE)) {
+      expect(g.places.length, key).toBeGreaterThan(3);
+      for (const p of g.places) {
+        expect(p.source, p.slug).toMatch(/^https:\/\//);
+        if (p.image) expect(existsSync(`public${p.image}`), p.image).toBe(true);
+      }
+    }
+  });
+});
+
+describe("place descriptions", () => {
+  it("each belongs to a guide place, or an Explore place of that region, and links over https", async () => {
+    const { PLACE_DESCRIPTIONS } = await import("./place-descriptions");
+    const { REGION_GUIDE } = await import("./region-guide");
+    const { regionPlaces } = await import("./regions");
+    for (const [key, d] of Object.entries(PLACE_DESCRIPTIONS)) {
+      const [region, slug] = key.split("/");
+      const known =
+        REGION_GUIDE[region]?.places.some((p) => p.slug === slug) || regionPlaces(region).some((p) => p.key === slug);
+      expect(known, key).toBe(true);
+      expect(d.name && d.location && d.about, key).toBeTruthy();
+      if (d.source) expect(d.source, key).toMatch(/^https:\/\/[^?]+$/);
+    }
+  });
+});

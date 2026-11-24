@@ -43,7 +43,7 @@ export const I18N = {
   "hero.cta": t("Explore T-PORT", "T-PORT bilan tanishing", "Открыть T-PORT"),
   "hero.ai": t("Meet Your AI Planner", "AI rejalashtiruvchi bilan tanishing", "Познакомьтесь с AI-планировщиком"),
   "hero.scroll": t("Scroll down", "Pastga aylantiring", "Листайте вниз"),
-  "hero.art": t("Artistic illustration montage", "Badiiy illyustratsiyalar kompozitsiyasi", "Художественная композиция иллюстраций"),
+  "hero.art": t("Illustrations by UzLeeder Studio", "Illyustratsiyalar: UzLeeder Studio", "Иллюстрации: UzLeeder Studio"),
 
   // search
   "search.title": t("Where to?", "Qayerga?", "Куда?"),
@@ -87,7 +87,7 @@ export const I18N = {
     "Четырнадцать регионов. Удивительные места. Единый опыт путешествий.",
   ),
   "explore.all": t("All regions and places", "Barcha hududlar va joylar", "Все регионы и места"),
-  "explore.illus": t("Illustration", "Illyustratsiya", "Иллюстрация"),
+  "explore.illus": t("Art · UzLeeder Studio", "Rasm · UzLeeder Studio", "Арт · UzLeeder Studio"),
   "explore.open": t("Explore", "Ko‘rish", "Смотреть"),
 
   // AI showcase
@@ -217,20 +217,31 @@ export const I18N = {
     "Наша цель — единый транспортный опыт, который объединяет людей, направления и интеллектуальные технологии.",
   ),
   "vision.p2": t(
-    "Starting in Uzbekistan, T-PORT aims to expand across Central Asia and eventually connect international destinations.",
-    "O‘zbekistondan boshlab, T-PORT Markaziy Osiyo bo‘ylab kengayishni va kelajakda xalqaro yo‘nalishlarni bog‘lashni maqsad qilgan.",
-    "Начав с Узбекистана, T-PORT планирует расшириться на Центральную Азию, а затем связать международные направления.",
+    "Starting in Uzbekistan, T-PORT plans to expand across Central Asia (Turkestan), Türkiye, Azerbaijan and Hungary, then connect more international destinations.",
+    "O‘zbekistondan boshlab, T-PORT Markaziy Osiyo (Turkiston), Turkiya, Ozarbayjon va Vengriya bo‘ylab kengayishni, keyin esa boshqa xalqaro manzillarni bog‘lashni rejalashtiradi.",
+    "Начав с Узбекистана, T-PORT планирует расшириться на Центральную Азию (Туркестан), Турцию, Азербайджан и Венгрию, а затем связать другие международные направления.",
   ),
   "vision.by": t("T-PORT is a project by UzLeeder.", "T-PORT — UzLeeder loyihasi.", "T-PORT — проект UzLeeder."),
   "vision.r1": t("Uzbekistan", "O‘zbekiston", "Узбекистан"),
   "vision.r1d": t("Initial market", "Dastlabki bozor", "Стартовый рынок"),
   "vision.r1s": t("Pilot now", "Hozir: pilot", "Сейчас: пилот"),
-  "vision.r2": t("Central Asia", "Markaziy Osiyo", "Центральная Азия"),
-  "vision.r2d": t("Future expansion", "Kelgusi kengayish", "Будущее расширение"),
+  "vision.r2": t("CA (Turkestan) + Turkic Union", "MO (Turkiston) + Turkiy ittifoq", "ЦА (Туркестан) + Тюркский союз"),
+  "vision.r2d": t(
+    "Planned expansion: Uzbekistan, Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan, Türkiye, Azerbaijan and Hungary.",
+    "Kengayish rejasi: O‘zbekiston, Qozog‘iston, Qirg‘iziston, Tojikiston, Turkmaniston, Turkiya, Ozarbayjon va Vengriya.",
+    "План расширения: Узбекистан, Казахстан, Кыргызстан, Таджикистан, Туркменистан, Турция, Азербайджан и Венгрия.",
+  ),
   "vision.r2s": t("Planned", "Rejada", "В планах"),
   "vision.r3": t("Global Network", "Global tarmoq", "Глобальная сеть"),
   "vision.r3d": t("Long-term vision", "Uzoq muddatli maqsad", "Долгосрочное видение"),
   "vision.r3s": t("Vision", "Maqsad", "Видение"),
+  "vision.soon": t("Coming soon", "Tez kunda", "Скоро"),
+  "vision.exploreTitle": t("Explore the Turkic Union", "Turkiy ittifoqni kashf eting", "Откройте для себя Тюркский союз"),
+  "vision.exploreDesc": t(
+    "Country guides, landmarks and travel inspiration across the Turkic states are coming soon to T-PORT. We’re preparing the information for you.",
+    "Turkiy davlatlar bo‘yicha mamlakat qo‘llanmalari, diqqatga sazovor joylar va sayohat g‘oyalari tez kunda T-PORT’da. Siz uchun ma’lumotlarni tayyorlayapmiz.",
+    "Путеводители по тюркским государствам, достопримечательности и идеи для путешествий скоро появятся на T-PORT. Мы готовим информацию для вас.",
+  ),
   "vision.note": t(
     "Central Asian and international routes are plans, not live services.",
     "Markaziy Osiyo va xalqaro yo‘nalishlar hozircha reja, ishlayotgan xizmat emas.",
@@ -283,67 +294,59 @@ export function isLang(v: unknown): v is Lang {
 /** Region tiles on the landing page: verified places from the place-card pack, in three languages. */
 export const REGION_TEXT: Record<string, { name: Tr; desc: Tr }> = {
   "tashkent-city": {
-    name: t("Tashkent", "Toshkent shahri", "Ташкент"),
-    desc: t("Hazrati Imam complex and Humo Arena", "Hazrati Imom majmuasi va Humo Arena", "Комплекс Хазрати Имам и «Хумо Арена»"),
+    name: t("Tashkent City", "Toshkent shahri", "Город Ташкент"),
+    desc: t("The capital", "Poytaxt", "Столица"),
   },
   "tashkent-region": {
     name: t("Tashkent Region", "Toshkent viloyati", "Ташкентская область"),
-    desc: t("Charvak Dam and the Amirsoy mountain resort", "Chorvoq to‘g‘oni va Amirsoy tog‘ kurorti", "Чарвакская плотина и горный курорт Амирсой"),
+    desc: t("Mountain escapes", "Tog‘lar va dam olish", "Горный отдых"),
   },
   samarkand: {
     name: t("Samarkand", "Samarqand", "Самарканд"),
-    desc: t("Registan Square and Shah-i-Zinda", "Registon maydoni va Shohi Zinda", "Площадь Регистан и Шахи-Зинда"),
+    desc: t("Registan Square", "Registon va tarix", "Площадь Регистан"),
   },
   bukhara: {
     name: t("Bukhara", "Buxoro", "Бухара"),
-    desc: t("Poi Kalon ensemble and Lyabi-Hauz", "Poi Kalon majmuasi va Labi Hovuz", "Ансамбль Пои-Калян и Ляби-Хауз"),
+    desc: t("Islamic heritage", "Islom madaniyati markazi", "Исламское наследие"),
   },
   khorezm: {
     name: t("Khorezm", "Xorazm", "Хорезм"),
-    desc: t("Itchan Kala and Kalta Minor in Khiva", "Xivadagi Ichan qal’a va Kalta Minor", "Ичан-Кала и Кальта-Минор в Хиве"),
+    desc: t("Khiva’s walled city", "Xiva va Ichan qal’a", "Обнесённая стеной Хива"),
   },
   fergana: {
     name: t("Fergana", "Farg‘ona", "Фергана"),
-    desc: t("Khudayor Khan Palace and Rishtan ceramics", "Xudoyorxon saroyi va Rishton kulolchiligi", "Дворец Худояр-хана и риштанская керамика"),
+    desc: t("Traditional crafts", "Hunarmandchilik", "Традиционные ремёсла"),
   },
   andijan: {
     name: t("Andijan", "Andijon", "Андижан"),
-    desc: t("Jami complex and Babur Memorial Park", "Jome majmuasi va Bobur memorial bog‘i", "Комплекс Джами и мемориальный парк Бабура"),
+    desc: t("Babur’s legacy", "Bobur merosi", "Наследие Бабура"),
   },
   namangan: {
     name: t("Namangan", "Namangan", "Наманган"),
-    desc: t("Mulla Kyrgyz Madrasa and the Chartak valley", "Mulla Qirg‘iz madrasasi va Chortoq", "Медресе Мулла-Кыргыз и долина Чартак"),
+    desc: t("City of flowers", "Gullar shahri", "Город цветов"),
   },
   kashkadarya: {
     name: t("Kashkadarya", "Qashqadaryo", "Кашкадарья"),
-    desc: t(
-      "Ak-Saray ruins and Dorut Tilovat in Shahrisabz",
-      "Shahrisabzdagi Oqsaroy qoldiqlari va Dorut Tilovat",
-      "Руины Ак-Сарая и Дорут-Тиловат в Шахрисабзе",
-    ),
+    desc: t("Shahrisabz heritage", "Shahrisabz merosi", "Наследие Шахрисабза"),
   },
   surkhandarya: {
     name: t("Surkhandarya", "Surxondaryo", "Сурхандарья"),
-    desc: t("Sultan Saodat complex and Boysun", "Sulton Saodat majmuasi va Boysun", "Комплекс Султан-Саадат и Байсун"),
+    desc: t("Ancient monuments", "Qadimiy yodgorliklar", "Древние памятники"),
   },
   jizzakh: {
     name: t("Jizzakh", "Jizzax", "Джизак"),
-    desc: t("Zaamin National Park and Jizzakh station", "Zomin milliy tabiat bog‘i va Jizzax vokzali", "Зааминский нацпарк и вокзал Джизака"),
+    desc: t("Zaamin mountains", "Zomin tog‘lari", "Горы Заамина"),
   },
   syrdarya: {
     name: t("Syrdarya", "Sirdaryo", "Сырдарья"),
-    desc: t("The Syr Darya riverbank and Yogochli Sardoba", "Sirdaryo bo‘yi va Yog‘ochli sardoba", "Берега Сырдарьи и сардоба Ёгочли"),
+    desc: t("Riverside landscapes", "Daryo bo‘yidagi manzaralar", "Речные пейзажи"),
   },
   navoi: {
     name: t("Navoi", "Navoiy", "Навои"),
-    desc: t("Rabati Malik and the Nurata Chashma spring", "Raboti Malik va Nurota Chashmasi", "Рабати-Малик и источник Чашма в Нурате"),
+    desc: t("Rabati Malik", "Raboti Malik", "Рабати-Малик"),
   },
   karakalpakstan: {
     name: t("Karakalpakstan", "Qoraqalpog‘iston", "Каракалпакстан"),
-    desc: t(
-      "Savitsky Museum and the Moynaq ship graveyard",
-      "Savitskiy muzeyi va Mo‘ynoq kemalar qabristoni",
-      "Музей Савицкого и кладбище кораблей в Муйнаке",
-    ),
+    desc: t("Desert fortresses", "Qadimiy qal’alar", "Крепости пустыни"),
   },
 };

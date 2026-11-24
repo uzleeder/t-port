@@ -8,6 +8,7 @@ import { T } from "./T";
 import type { Key } from "@/lib/i18n";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { UzLeederCard } from "./UzLeederCard";
 
 export function SiteHeader() {
   return (
@@ -59,6 +60,9 @@ export function SiteFooter() {
             <T k="slogan" />
           </p>
           <LanguageSelect />
+          <div className="pt-2">
+            <UzLeederCard />
+          </div>
         </div>
         <FooterList title="footer.product" items={FOOTER_PRODUCT} />
         <div>

@@ -46,12 +46,26 @@ test("T-AI answers in Uzbek when asked in Uzbek", async ({ page }) => {
 
 test("Ask T-AI from an Explore place opens the chat with the answer", async ({ page }) => {
   await page.goto("/explore/samarkand");
-  await page
-    .getByRole("article", { name: "Registan Square" })
-    .getByRole("link", { name: "Ask T-AI" })
-    .click();
+  // Registan is the first card in the Samarkand places carousel.
+  await page.getByRole("link", { name: "Ask T-AI about Registan Square" }).click();
   await expect(page).toHaveURL(/\/planner$/);
   const chat = page.getByRole("region", { name: "Conversation with T-AI" });
   await expect(chat).toContainText("Tell me about Registan Square");
   await expect(chat.getByRole("article", { name: "Registan Square" })).toContainText("Ulugh Beg");
+});
+
+test("a region page shows its places as a carousel with the full write-up on Expand", async ({ page }) => {
+  await page.goto("/explore/samarkand#shah-i-zinda");
+  const carousel = page.getByRole("region", { name: "Places in Samarkand" });
+  await expect(carousel.getByRole("heading", { name: "Shah-i-Zinda" })).toBeVisible();
+  await carousel.getByRole("button", { name: "Next place" }).click();
+  await expect(carousel.getByRole("heading", { name: "Gur-e-Amir" })).toBeVisible();
+  await carousel.getByRole("button", { name: "Previous place" }).click();
+  await carousel.getByRole("button", { name: "Expand" }).click();
+  const dialog = page.getByRole("dialog", { name: "Shah-i-Zinda" });
+  await expect(dialog).toContainText("History & significance");
+  await expect(dialog.getByRole("link", { name: /Journeys to Samarkand/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  // The long per-place sections are gone: everything lives in the carousel.
+  await expect(page.getByRole("article", { name: "Registan Square", exact: true })).toHaveCount(0);
 });

@@ -1,4 +1,5 @@
 import { T } from "../T";
+import { Icon } from "../Icons";
 import { RotatingGlobe } from "./RotatingGlobe";
 import type { Key } from "@/lib/i18n";
 
@@ -56,7 +57,25 @@ export function GlobalVision() {
             <T k="vision.note" /> <T k="vision.by" />
           </p>
         </div>
-        <RotatingGlobe label={<T k="vision.r1" />} />
+        <div className="space-y-3">
+          <RotatingGlobe label={<T k="vision.r1" />} />
+          <article aria-labelledby="turkic-soon-h" className="reveal mx-auto max-w-xl rounded-3xl border border-line bg-surface p-6 shadow-soft sm:p-7">
+            <div className="flex items-center justify-between gap-4">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-sky/10 text-sky ring-1 ring-sky/20">
+                <Icon name="globe" className="h-6 w-6" />
+              </span>
+              <span className="rounded-full bg-sky/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-sky ring-1 ring-sky/20">
+                <T k="vision.soon" />
+              </span>
+            </div>
+            <h3 id="turkic-soon-h" className="mt-4 text-xl font-bold tracking-tight sm:text-2xl">
+              <T k="vision.exploreTitle" />
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed l-sub">
+              <T k="vision.exploreDesc" />
+            </p>
+          </article>
+        </div>
       </div>
     </section>
   );
