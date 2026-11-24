@@ -2,6 +2,11 @@
 
 _Last updated: 2026-11-11 (Phase 3)._
 
+> **Phase 4 (2026-11-24):** real providers are now listed as public links (level 1), not data
+> sources: see `real-provider-directory.md`, `provider-access-requirements.md` and
+> `booking-redirect-architecture.md`. The data-source picture below is unchanged: still no authorised
+> live data provider, and production now refuses the demo provider.
+
 **Bottom line: T-Port has no authorized live data provider.** Every journey shown today comes from
 the synthetic demo dataset and is labelled as demonstration data. No real operator data, prices or
 booking links are integrated, and none will be until the blockers below are cleared. This document is

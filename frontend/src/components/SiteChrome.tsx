@@ -46,6 +46,7 @@ const FOOTER_COMPANY: [string, Key][] = [
   ["/#about", "footer.about"],
   ["/#how-it-works", "footer.help"],
   ["/privacy", "footer.privacy"],
+  ["/providers", "footer.providers"],
   ["/credits", "footer.credits"],
 ];
 const FOOTER_MODES: Key[] = ["search.train", "search.bus", "search.flight", "search.taxi"];

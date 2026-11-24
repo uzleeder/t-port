@@ -24,6 +24,7 @@ from app.ai.llm import AnthropicInterpreter, InterpreterError
 from app.ai.service import AssistantService
 from app.api.v1.account_routes import router as account_router
 from app.api.v1.ai_routes import router as ai_router
+from app.api.v1.provider_routes import router as provider_router
 from app.api.v1.routes import router as v1_router
 from app.api.v1.schemas import HealthResponse, ProviderOut
 from app.core.clock import Clock, SystemClock
@@ -376,6 +377,7 @@ def create_app(
     app.include_router(v1_router)
     app.include_router(account_router)
     app.include_router(ai_router)
+    app.include_router(provider_router)
     return app
 
 

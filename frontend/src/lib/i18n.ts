@@ -271,6 +271,7 @@ export const I18N = {
   "footer.help": t("Help: how it works", "Yordam: qanday ishlaydi", "Помощь: как это работает"),
   "footer.privacy": t("Privacy", "Maxfiylik", "Конфиденциальность"),
   "footer.credits": t("Photo credits", "Foto mualliflari", "Авторы фото"),
+  "footer.providers": t("Transport providers", "Transport provayderlari", "Перевозчики"),
   "footer.pilot": t(
     "Pilot · Planning information only — no ticket sales.",
     "Pilot · Faqat rejalashtirish uchun ma’lumot — chipta sotilmaydi.",
@@ -278,6 +279,81 @@ export const I18N = {
   ),
   "footer.rights": t("© T-PORT. All rights reserved.", "© T-PORT. Barcha huquqlar himoyalangan.", "© T-PORT. Все права защищены."),
   "footer.by": t("A project by UzLeeder.", "UzLeeder loyihasi.", "Проект UzLeeder."),
+
+  // Phase 4: data status labels (same meaning in every language)
+  "status.live": t("Live data", "Jonli ma’lumot", "Актуальные данные"),
+  "status.timetable": t("Published timetable", "E’lon qilingan jadval", "Опубликованное расписание"),
+  "status.indicative": t("Indicative price", "Taxminiy narx", "Ориентировочная цена"),
+  "status.stale": t("Stale data", "Eskirgan ma’lumot", "Устаревшие данные"),
+  "status.noPrice": t("Price unavailable", "Narx mavjud emas", "Цена недоступна"),
+  "status.check": t("Check with provider", "Provayderda tekshiring", "Уточните у перевозчика"),
+  "status.unavailable": t(
+    "Provider temporarily unavailable",
+    "Provayder vaqtincha ishlamayapti",
+    "Перевозчик временно недоступен",
+  ),
+  "status.coverage": t("Coverage not confirmed", "Qamrov tasdiqlanmagan", "Покрытие не подтверждено"),
+  "status.demo": t("Demo data", "Demo ma’lumot", "Демо-данные"),
+
+  // Phase 4: search directly with providers
+  "providers.title": t(
+    "Search directly with providers",
+    "To‘g‘ridan-to‘g‘ri provayderlarda qidiring",
+    "Искать напрямую у перевозчиков",
+  ),
+  "providers.sub": t(
+    "These are the official websites and apps. T-Port can't see their current prices, times or seats, so these are not journey offers. Check your route on the provider's site.",
+    "Bular rasmiy saytlar va ilovalar. T-Port ularning joriy narxlari, vaqtlari va joylarini ko‘rmaydi, shuning uchun bular sayohat takliflari emas. Yo‘nalishingizni provayder saytida tekshiring.",
+    "Это официальные сайты и приложения. T-Port не видит их текущие цены, время и наличие мест, поэтому это не предложения поездок. Проверьте маршрут на сайте перевозчика.",
+  ),
+  "providers.noPartner": t(
+    "Links open the provider's own site. T-Port has no partnership with these companies and sells no tickets.",
+    "Havolalar provayderning o‘z saytini ochadi. T-Port bu kompaniyalar bilan hamkor emas va chipta sotmaydi.",
+    "Ссылки ведут на сайт перевозчика. T-Port не является партнёром этих компаний и не продаёт билеты.",
+  ),
+  "providers.verified": t("Verified journey results", "Tasdiqlangan sayohat natijalari", "Проверенные варианты поездок"),
+  "providers.demoResults": t("Demo journeys (simulated)", "Demo sayohatlar (simulyatsiya)", "Демо-поездки (симуляция)"),
+  "providers.noVerified": t(
+    "No authorised data source covers this route yet, so T-Port shows no prices or times for it.",
+    "Bu yo‘nalish uchun hali tasdiqlangan ma’lumot manbai yo‘q, shuning uchun T-Port narx va vaqt ko‘rsatmaydi.",
+    "Для этого маршрута пока нет авторизованного источника данных, поэтому T-Port не показывает цены и время.",
+  ),
+  "providers.directory": t("All transport providers", "Barcha transport provayderlari", "Все перевозчики"),
+  "providers.website": t("Visit Provider Website", "Provayder saytiga o‘tish", "Перейти на сайт перевозчика"),
+
+  // Phase 4: journey basket
+  "basket.title": t("Journey basket", "Sayohat savati", "Корзина поездки"),
+  "basket.add": t("Add to basket", "Savatga qo‘shish", "В корзину"),
+  "basket.added": t("In basket", "Savatda", "В корзине"),
+  "basket.remove": t("Remove", "O‘chirish", "Удалить"),
+  "basket.empty": t(
+    "Add legs from search results or provider cards to plan a multi-stop trip.",
+    "Ko‘p bekatli safarni rejalash uchun qidiruv natijalari yoki provayder kartalaridan qismlar qo‘shing.",
+    "Добавляйте участки из результатов поиска или карточек перевозчиков, чтобы спланировать поездку.",
+  ),
+  "basket.disclaimer": t(
+    "Tickets are purchased separately through the transport providers. Connections are not guaranteed unless explicitly confirmed by the provider.",
+    "Chiptalar transport provayderlari orqali alohida sotib olinadi. Provayder aniq tasdiqlamasa, ulanishlar kafolatlanmaydi.",
+    "Билеты покупаются отдельно у перевозчиков. Стыковки не гарантируются, если перевозчик явно их не подтвердил.",
+  ),
+  "basket.total": t("Estimated total", "Taxminiy jami", "Примерная сумма"),
+  "basket.partial": t(
+    "Partial total: some legs have no known price",
+    "Qisman jami: ba’zi qismlarning narxi noma’lum",
+    "Частичная сумма: у некоторых участков цена неизвестна",
+  ),
+  "basket.noTotal": t(
+    "No total: no real prices are known for these legs",
+    "Jami yo‘q: bu qismlarning haqiqiy narxi noma’lum",
+    "Без суммы: реальные цены этих участков неизвестны",
+  ),
+  "basket.mixed": t(
+    "No total: prices are in different currencies",
+    "Jami yo‘q: narxlar turli valyutalarda",
+    "Без суммы: цены в разных валютах",
+  ),
+  "basket.clear": t("Clear basket", "Savatni tozalash", "Очистить корзину"),
+  "basket.open": t("Continue to provider", "Provayderga o‘tish", "Перейти к перевозчику"),
 } satisfies Record<string, Tr>;
 
 export type Key = keyof typeof I18N;

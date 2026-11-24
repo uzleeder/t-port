@@ -131,3 +131,18 @@ count per provider and day is stored (`booking_redirect_counts`) plus the counte
 `TPORT_ENABLE_SYNTHETIC_BOOKING=true` registers a fictional TEST provider whose links point at
 `booking.synthrail.test` so the flow can be exercised in development and e2e tests. The settings
 validator refuses it in production.
+
+## Phase 4: providers and regions
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/api/v1/providers` | Real provider directory. `?mode=train` filters; `?include_disabled=true` lists all. |
+| GET | `/api/v1/providers/{id}` | One entry (integration level, status, capabilities, verification date). |
+| GET | `/api/v1/providers/{id}/booking-link` | Server-resolved, allow-listed public link. `?redirect=true` answers 303. 404 unknown, 409 `provider_not_bookable`. |
+| GET | `/api/v1/regions` | The 14 regions with names (en/uz/ru), search target and airports. |
+| GET | `/api/v1/regions/{id}` | Adds provider options for travelling there. |
+
+`GET /api/v1/journeys/search` (and the `results` of `POST /api/v1/ai/interpret`) now also return,
+backward-compatibly: `provider_options` (search-directly cards, never journeys: no price, time or
+seats), `coverage` (`verified_sources`, `live_data`, `demo_data`, `note`) and `access_notes`.
+See `booking-redirect-architecture.md`.

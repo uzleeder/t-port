@@ -44,7 +44,9 @@ class Settings(BaseSettings):
     login_failure_limit: int = Field(default=5, ge=1)
     login_failure_window_seconds: int = Field(default=15 * 60, ge=60)
 
-    enable_demo_provider: bool = True
+    # Synthetic demo journeys. Unset = on in development/test, off in production. Turning it on in
+    # production is refused at start-up: production must never show simulated journeys.
+    enable_demo_provider: bool | None = None
     # "live": demo adapter generates data on request. "stored": serve the latest imported
     # snapshot from the database (populated by `python -m app.cli import-demo`).
     demo_provider_mode: Literal["live", "stored"] = "live"
@@ -107,9 +109,15 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _production_safety(self) -> Settings:
         """Refuse to start in production with development defaults."""
+        if self.enable_demo_provider is None:
+            self.enable_demo_provider = self.environment != "production"
         if self.environment != "production":
             return self
         problems = []
+        if self.enable_demo_provider:
+            problems.append(
+                "TPORT_ENABLE_DEMO_PROVIDER must be off (production never shows simulated journeys)"
+            )
         if "tport:tport@" in self.database_url or "change-me" in self.database_url:
             problems.append("TPORT_DATABASE_URL uses a development password")
         if not self.cors_origins or any(not o.startswith("https://") for o in self.cors_origins):

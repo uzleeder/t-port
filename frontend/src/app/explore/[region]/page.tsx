@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icons";
 import { PageBanner } from "@/components/PageBanner";
 import { RegionGuide } from "@/components/RegionGuide";
+import { RegionTransport } from "@/components/RegionTransport";
 import { UZ_REGIONS, regionByKey, regionHref } from "@/lib/regions";
 
 export function generateStaticParams() {
@@ -33,6 +34,8 @@ export default async function RegionPage({ params }: PageProps<"/explore/[region
       />
 
       <RegionGuide regionKey={r.key} regionName={r.name} />
+
+      <RegionTransport regionKey={r.key} regionName={r.name} />
 
       <nav aria-label="Other regions" className="flex flex-wrap justify-between gap-3">
         <Link href={regionHref(prev.key)} className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm shadow-soft hover:text-sky">

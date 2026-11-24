@@ -15,6 +15,7 @@ from app.ai import rules
 from app.ai.intent import RawIntent, ValidatedIntent, validate_intent
 from app.ai.llm import AnthropicInterpreter, InterpreterError
 from app.domain.models import Freshness, Journey, PriceType, TransportMode
+from app.providers.directory import route_options
 from app.services.catalog import LocationCatalog
 from app.services.search import SearchQuery, SearchResult, SearchService
 
@@ -195,6 +196,22 @@ def _describe(j: Journey, result: SearchResult) -> str:
     return f"the {modes} by {operators}, {when}, {changes}, taking {taking}, from {_money(j)}"
 
 
+NO_VERIFIED_DATA = (
+    "I cannot verify current prices or availability for this route yet. "
+    "You can check the following transport providers"
+)
+
+
+def _provider_list(modes: frozenset[TransportMode], *, also: bool = False) -> str:
+    """Provider names from the trusted directory (never from a language model)."""
+    names = [p.display_name for p in route_options(modes)]
+    if not names:
+        return "." if not also else ""
+    if also:
+        return f" You can also check prices and seats directly with: {', '.join(names)}."
+    return f": {', '.join(names)}."
+
+
 def explain(intent: ValidatedIntent, result: SearchResult) -> str:
     """Plain-language summary built only from the returned search data.
 
@@ -203,6 +220,10 @@ def explain(intent: ValidatedIntent, result: SearchResult) -> str:
     """
     route = f"{result.origin.name} to {result.destination.name} on {result.query.travel_date:%A %d %B}"
     q = result.query
+    if result.total == 0 and not result.sources:
+        # No authorised source covers this route: never guess, point to the real providers. Names
+        # come from T-Port's provider directory; the links travel in results.provider_options.
+        return NO_VERIFIED_DATA + _provider_list(q.modes)
     if result.total == 0:
         reasons = []
         if result.excluded.over_budget:
@@ -222,7 +243,9 @@ def explain(intent: ValidatedIntent, result: SearchResult) -> str:
         if q.max_transfers == 0:
             hint = "Try allowing a change, a different date, or more transport modes."
         return (
-            f"I couldn't find a matching journey from {route} in the data T-Port currently has{why}. " + hint
+            f"I couldn't find a matching journey from {route} in the data T-Port currently has{why}. "
+            + hint
+            + _provider_list(q.modes, also=True)
         )
 
     best = result.journeys[0]
