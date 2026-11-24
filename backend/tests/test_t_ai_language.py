@@ -141,9 +141,11 @@ def test_scenario_1_misspelled_uzbek_request_is_understood_without_inventing(cli
     assert u["language"] == "uz-Latn"
     assert {c["location_id"] for c in u["corrections"]} == {"tashkent", "samarkand"}
     assert body["intent"]["origin_id"] == "tashkent" and body["intent"]["destination_id"] == "samarkand"
-    # No date given: today is used and said so (asking for the date is milestone AI-03).
-    assert body["intent"]["date_assumed"] is True
-    assert body["explanation"].startswith("You didn't give a date")
+    # No date given: T-AI asks which day (in Uzbek) instead of assuming, and searches nothing.
+    assert body["needs_clarification"] is True and body["results"] is None
+    assert body["state"]["pending"] in ("date", "trip_dates")
+    assert {r["text"] for r in body["quick_replies"]} == {"bugun", "ertaga"}
+    assert body["trip"]["travellers"]["family"] is True  # "oilam bilan"
 
 
 def test_scenario_4_mixed_language_request(client):

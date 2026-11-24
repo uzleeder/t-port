@@ -47,6 +47,15 @@ _COMMON = {
     "добраться", "сколько", "стоит", "найди", "когда",
 }  # fmt: skip
 
+# Everyday nouns that take travel endings (bozorga = to the bazaar) but are not place names.
+_EVERYDAY_NOUNS = {
+    "bozor", "uy", "uyim", "ish", "ishxona", "maktab", "do'kon", "dokon", "vokzal", "aeroport", "bekat",
+    "metro", "dacha", "tog'", "tog", "dengiz", "kino", "kinoteatr", "shifoxona", "kasalxona", "universitet",
+    "restoran", "mehmonxona", "muzey", "park", "markaz", "shahar", "qishloq", "home", "work", "school",
+    "airport", "station", "market", "hotel", "museum", "centre", "center", "city", "вокзал", "аэропорт",
+    "рынок", "гостиница", "музей", "центр", "город", "дом", "работа",
+}  # fmt: skip
+
 _UZ_SUFFIXES = ("gacha", "dagi", "ning", "dan", "tan", "ga", "ka", "qa", "da", "ni")
 _RU_SUFFIXES = ("ом", "ой", "ем", "ы", "и", "а", "у", "е", "я", "ю")
 _FROM_WORDS = {"from", "из", "от", "dan"}
@@ -163,6 +172,8 @@ class CorrectionResult:
     suggested_text: str | None = None  # text with suggestions applied too, to confirm with the user
     # word -> [(location id, replacement word with the user's ending)]
     ambiguous: list[tuple[str, list[tuple[str, str]]]] = field(default_factory=list)
+    # Capitalised words used like a place ("Istambulga", "to Almaty") that match no known place.
+    unresolved: list[str] = field(default_factory=list)
 
     @property
     def needs_confirmation(self) -> bool:
@@ -295,6 +306,18 @@ class PlaceMatcher:
                     if best is None or score > best[0]:
                         best = (score, pk, ending)
             if best is None or best[0] < self.suggest:
+                if word[:1].isupper():
+                    for stem, ending in self._stems(folded):
+                        if _fold(stem) in _EVERYDAY_NOUNS:
+                            break
+                        if (
+                            ending
+                            and self._role(ending, here_prev)
+                            or not ending
+                            and self._role("", here_prev)
+                        ):
+                            result.unresolved.append(word[: len(word) - len(ending)] if ending else word)
+                            break
                 continue
             score, pk, ending = best
             # A district named after its city (Toshkent tumani, Samarqand tumani) is not a real

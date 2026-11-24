@@ -104,8 +104,11 @@ def test_structured_output_schema_is_strict():
 
 
 def test_validate_intent(catalog):
-    v = validate_intent(_raw(budget_preference="lowest"), catalog, TODAY, 90)
+    v = validate_intent(_raw(budget_preference="lowest", travel_date=TODAY.isoformat()), catalog, TODAY, 90)
     assert v.complete and v.sort == SortKey.PRICE and v.travel_date == TODAY
+    # AI-03: a missing date is never assumed; T-AI asks for it.
+    v = validate_intent(_raw(travel_date=None), catalog, TODAY, 90)
+    assert not v.complete and v.missing == ["date"] and v.travel_date is None
     v = validate_intent(_raw(destination_id="atlantis"), catalog, TODAY, 90)
     assert not v.complete and "destination" in v.missing and v.problems
     assert validate_intent(_raw(travel_date="2020-01-01"), catalog, TODAY, 90).problems

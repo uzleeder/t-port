@@ -40,7 +40,6 @@ export interface InterpretResponse {
     transfer_preference: string;
     prefer_modes: string[];
     compare_modes: boolean;
-    date_assumed?: boolean;
   };
   needs_clarification: boolean;
   clarification: string | null;
@@ -51,6 +50,32 @@ export interface InterpretResponse {
   places: PlaceAnswer[];
   disclaimer: string;
   understanding?: Understanding | null;
+  /** Conversation memory: send it back as `context` with the next message. */
+  state?: ConversationState | null;
+  trip?: TripSummary | null;
+  quick_replies?: Choice[];
+}
+
+/** Opaque to the page except for display; the server re-validates it on every message. */
+export type ConversationState = Record<string, unknown> & { pending?: string | null; turns?: number };
+
+/** What T-AI understood about the trip so far (only stated values). */
+export interface TripSummary {
+  origin: string | null;
+  destination: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  days: number | null;
+  nights: number | null;
+  calendar_days: number | null;
+  travellers: { adults: number | null; children: number | null; child_ages: number[]; people: number | null; family: boolean };
+  budget: { amount: string; currency: string; excludes: string[] } | null;
+  interests: string[];
+  stay: string[];
+  plan_requested: boolean;
+  notes: string[];
+  missing: string[];
+  itinerary_available: boolean;
 }
 
 /** What T-AI read: the original is unchanged; each place correction has a confidence. */

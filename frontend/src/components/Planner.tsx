@@ -7,12 +7,15 @@ import { Icon, type IconName } from "./Icons";
 import { LocationCombobox } from "./LocationCombobox";
 import { ModeIcon } from "./ModeIcon";
 import { TAILogo } from "./TAILogo";
+import { TripSummaryCard } from "./TripSummaryCard";
 import { ApiError, clientApi } from "@/lib/api";
 import {
   appliedCorrections,
   confirmChoices,
   understoodAs,
   type Choice,
+  type ConversationState,
+  type TripSummary,
   type InterpretResponse,
   type PlaceAnswer,
 } from "@/lib/assistant";
@@ -92,6 +95,9 @@ export function Planner() {
   const [chips, setChips] = useState<string[]>([]);
   const [tab, setTab] = useState<Tab>("recommended");
   const [tripPlaces, setTripPlaces] = useState<Message | null>(null);
+  // Conversation memory lives here (this tab only); T-AI re-validates it on every message.
+  const [convo, setConvo] = useState<ConversationState | null>(null);
+  const [trip, setTrip] = useState<{ data: TripSummary; lang: "en" | "uz" | "ru" } | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- "tomorrow" uses the visitor's clock, after mount
@@ -141,10 +147,12 @@ export function Planner() {
     try {
       const answer = await clientApi<InterpretResponse>("/api/v1/ai/interpret", {
         method: "POST",
-        body: JSON.stringify({ text: q }),
+        body: JSON.stringify({ text: q, context: convo }),
       });
       // Corrections T-AI made on its own are always shown, so the user can see what it read.
       setChips([...appliedCorrections(answer.understanding), ...understoodAs(answer.intent)]);
+      setConvo(answer.state ?? null);
+      setTrip(answer.trip ? { data: answer.trip, lang: answer.understanding?.reply_language ?? "en" } : null);
       const intro = answer.answer;
       const isTrip = !answer.needs_clarification && !!answer.search_query;
       if (answer.places.length > 0 && intro) {
@@ -158,7 +166,7 @@ export function Planner() {
           {
             role: "assistant",
             text: answer.clarification ?? answer.explanation ?? "Could you tell me more?",
-            choices: confirmChoices(answer.understanding),
+            choices: [...confirmChoices(answer.understanding), ...(answer.quick_replies ?? [])],
             replyLang: answer.understanding?.reply_language,
           },
         ]);
@@ -281,6 +289,11 @@ export function Planner() {
               )}
             </Bubble>
           ))}
+          {trip && (
+            <div className="pl-12">
+              <TripSummaryCard trip={trip.data} lang={trip.lang} />
+            </div>
+          )}
           {chips.length > 0 && (
             <ul aria-label="Understood as" className="flex flex-wrap gap-1.5 pl-12">
               {chips.map((c) => (
@@ -406,6 +419,18 @@ export function Planner() {
             <span className="sr-only">Send</span>
           </button>
         </form>
+        {convo && (
+          <button
+            type="button"
+            onClick={() => {
+              setConvo(null);
+              setTrip(null);
+            }}
+            className="mt-2 text-xs text-muted underline hover:text-ink"
+          >
+            New trip (forget this conversation)
+          </button>
+        )}
       </section>
 
       <form
