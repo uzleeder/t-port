@@ -108,6 +108,7 @@ class ValidatedIntent:
     missing: list[str] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     unsupported_reason: str | None = None
+    date_assumed: bool = False  # no date given: today is used, and the reply must say so
 
     @property
     def complete(self) -> bool:
@@ -221,4 +222,5 @@ def validate_intent(
         missing=missing,
         problems=problems,
         unsupported_reason=raw.unsupported_reason,
+        date_assumed=travel_date is None,
     )

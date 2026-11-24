@@ -167,7 +167,7 @@ def test_interpret_input_limits(client):
 
 
 class FakeLLM:
-    engine = "anthropic"
+    engine = "local-model"
     model = "fake-model"
 
     def __init__(self, result: RawIntent | None = None, error: str | None = None) -> None:
@@ -183,7 +183,7 @@ def test_llm_output_is_used_when_valid(app_factory):
     llm = FakeLLM(_raw(destination_id="bukhara", travel_date=FRIDAY.isoformat(), modes=["flight"]))
     with TestClient(app_factory(llm=llm)) as c:
         body = c.post("/api/v1/ai/interpret", json={"text": "whatever"}).json()
-    assert body["engine"] == "anthropic" and not body["fallback_used"]
+    assert body["engine"] == "local-model" and not body["fallback_used"]
     assert body["intent"]["destination_id"] == "bukhara" and body["results"]["total"] >= 1
 
 

@@ -13,7 +13,8 @@ from datetime import date
 
 from app.ai import rules
 from app.ai.intent import RawIntent, ValidatedIntent, validate_intent
-from app.ai.llm import AnthropicInterpreter, InterpreterError
+from app.ai.llm import Interpreter, InterpreterError
+from app.ai.understanding import Understander, Understanding
 from app.domain.models import Freshness, Journey, PriceType, TransportMode
 from app.providers.directory import route_options
 from app.services.catalog import LocationCatalog
@@ -33,6 +34,7 @@ class InterpretOutcome:
     latency_ms: int
     input_tokens: int | None = None
     output_tokens: int | None = None
+    understanding: Understanding | None = None  # original/normalised/corrected text, language
 
 
 class AssistantService:
@@ -41,19 +43,26 @@ class AssistantService:
         catalog: LocationCatalog,
         search: SearchService,
         *,
-        llm: AnthropicInterpreter | None,
+        llm: Interpreter | None,
         max_days_ahead: int,
+        correction_auto: float = 0.84,
+        correction_suggest: float = 0.72,
     ) -> None:
         self.catalog = catalog
         self.search = search
         self.llm = llm
         self.max_days_ahead = max_days_ahead
+        self.understander = Understander(catalog, auto=correction_auto, suggest=correction_suggest)
 
     async def interpret(self, text: str, today: date) -> InterpretOutcome:
         started = _time.perf_counter()
         engine, model, outcome, error = "rules", None, "ok", None
         tokens: tuple[int | None, int | None] = (None, None)
         raw: RawIntent | None = None
+        # Language layer first: normalise, transliterate Uzbek Cyrillic, correct misspelled places.
+        # The parser (or a local model) reads the corrected text; the original is kept unchanged.
+        understanding = self.understander.prepare(text)
+        text = understanding.corrected
         if self.llm is not None:
             try:
                 result = await self.llm.interpret(text, today, self.catalog.search(None))
@@ -80,6 +89,7 @@ class AssistantService:
             latency_ms=int((_time.perf_counter() - started) * 1000),
             input_tokens=tokens[0],
             output_tokens=tokens[1],
+            understanding=understanding,
         )
 
     async def run_search(self, intent: ValidatedIntent) -> SearchResult:

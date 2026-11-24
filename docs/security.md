@@ -41,8 +41,8 @@ This describes what is implemented. **No compliance claim is made**: no legal or
 - Stored personal data: email, optional display name, password hash, saved journeys, and searches
   linked to the account while it exists. No IP addresses are stored.
 - AI requests: metadata only (engine, outcome, latency, length). **Prompt text is never stored or
-  logged.** With `TPORT_AI_ENGINE=anthropic`, request text is sent to the LLM provider; disclose this
-  in the privacy notice before enabling it.
+  logged.** T-AI uses no external AI API: request text never
+  leaves T-Port's servers (the former Anthropic engine was removed).
 - Access logs record method, path, status and duration: no query strings, bodies or cookies.
 - Retention: `purge-activity` deletes search logs and AI metadata older than
   `TPORT_ACTIVITY_RETENTION_DAYS` (default 180). Account deletion removes the account, sessions and

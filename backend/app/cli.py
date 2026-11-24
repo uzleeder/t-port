@@ -93,6 +93,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901 - flat command dis
     sub.add_parser("purge-sessions")
     purge = sub.add_parser("purge-activity")
     purge.add_argument("--days", type=int, default=None, help="default: TPORT_ACTIVITY_RETENTION_DAYS")
+    sub.add_parser("eval-t-ai", help="T-AI language benchmark (offline, deterministic)")
     args = parser.parse_args(argv)
 
     settings = get_settings()
@@ -102,6 +103,16 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901 - flat command dis
     today = clock.now().astimezone(ZoneInfo(settings.market_timezone)).date()
     factories = adapter_factories(catalog, clock)
     contracts = {c.info.id: c for c in effective_contracts(settings)}
+
+    if args.cmd == "eval-t-ai":  # no database needed
+        from app.ai.benchmarks.evaluate import evaluate
+
+        _print(
+            evaluate(
+                catalog, auto=settings.ai_correction_auto, suggest=settings.ai_correction_suggest
+            ).as_dict()
+        )
+        return 0
 
     if args.cmd == "check-provider":  # no database needed
         contract = contract_for(args.provider)

@@ -69,3 +69,25 @@ test("a region page shows its places as a carousel with the full write-up on Exp
   // The long per-place sections are gone: everything lives in the carousel.
   await expect(page.getByRole("article", { name: "Registan Square", exact: true })).toHaveCount(0);
 });
+
+test("T-AI understands misspelled places and shows what it corrected", async ({ page }) => {
+  await page.goto("/planner");
+  await page.getByLabel("Ask T-AI").fill("Toshkntdan samrqandga ertaga");
+  await page.getByRole("button", { name: "Send" }).click();
+  const understood = page.getByRole("list", { name: "Understood as" });
+  await expect(understood).toContainText("Toshkntdan → Toshkentdan");
+  await expect(understood).toContainText("samrqandga → Samarqandga");
+  await expect(page.getByRole("region", { name: "Conversation with T-AI" })).toContainText(/option|journey|verify/i);
+});
+
+test("T-AI asks before acting on an uncertain correction, in Russian", async ({ page }) => {
+  await page.goto("/planner");
+  await page.getByLabel("Ask T-AI").fill("Как добраться из Ташкента в Бухру завтра");
+  await page.getByRole("button", { name: "Send" }).click();
+  const chat = page.getByRole("region", { name: "Conversation with T-AI" });
+  await expect(chat).toContainText("Вы имели в виду");
+  await chat.getByRole("button", { name: /^Да:/ }).click();
+  await expect(chat).toContainText("Бухара");
+  // After the yes, T-AI searches: an answer about options (or the provider fallback) follows.
+  await expect(chat).toContainText(/option|verify/i);
+});

@@ -1,0 +1,41 @@
+{"id": "spec-01", "text": "Toshkntdan samrqandga", "lang": "uz-Latn", "origin": "tashkent", "destination": "samarkand", "source": "owner-spec"}
+{"id": "spec-02", "text": "toshkntdan buxoroga", "lang": "uz-Latn", "origin": "tashkent", "destination": "bukhara", "source": "owner-spec"}
+{"id": "spec-03", "text": "andijnga qanday boraman", "lang": "uz-Latn", "origin": null, "destination": "andijan", "source": "owner-spec"}
+{"id": "spec-04", "text": "Samarqandga bilet kere", "lang": "uz-Latn", "origin": null, "destination": "samarkand", "source": "owner-spec"}
+{"id": "spec-05", "text": "Toshkntdan Andijnga borishim kere.", "lang": "uz-Latn", "origin": "tashkent", "destination": "andijan", "source": "owner-spec"}
+{"id": "spec-t1", "text": "Toshkntdan samrqandga oilam blan boraman", "lang": "uz-Latn", "origin": "tashkent", "destination": "samarkand", "source": "owner-spec"}
+{"id": "spec-t1b", "text": "Toshkntdan samrqandga ertaga oilam blan boraman 2 katta 1 bola", "lang": "uz-Latn", "origin": "tashkent", "destination": "samarkand", "date": "tomorrow", "source": "owner-spec"}
+{"id": "spec-t3", "text": "Toshkntdan buxoroga 3 kunga oilam bilan borish uchun marshrut tuz.", "lang": "uz-Latn", "origin": "tashkent", "destination": "bukhara", "source": "owner-spec"}
+{"id": "spec-t4", "text": "Мне нужно поехать из Ташкента в Самарканд tomorrow.", "lang": "ru", "origin": "tashkent", "destination": "samarkand", "date": "tomorrow", "mixed": true, "source": "owner-spec"}
+{"id": "spec-t5", "text": "Men Chortoqga boraman.", "lang": "uz-Latn", "origin": null, "destination": "district-namangan-chortoq", "source": "owner-spec"}
+{"id": "spec-t7", "text": "Bugun Toshkentdan Samarqandga poyezd bormi?", "lang": "uz-Latn", "origin": "tashkent", "destination": "samarkand", "date": "today", "source": "owner-spec"}
+{"id": "cyr-01", "text": "Тошкентдан Самарқандга эртага", "lang": "uz-Cyrl", "origin": "tashkent", "destination": "samarkand", "date": "tomorrow", "source": "author"}
+{"id": "cyr-02", "text": "Бухородан Хивага поезд", "lang": "uz-Cyrl", "origin": "bukhara", "destination": "khiva", "source": "author"}
+{"id": "cyr-03", "text": "Тошкентдан Андижонга қандай бораман", "lang": "uz-Cyrl", "origin": "tashkent", "destination": "andijan", "source": "author"}
+{"id": "ru-01", "text": "как добраться из Ташкнта в Бухару", "lang": "ru", "origin": "tashkent", "destination": "bukhara", "source": "author"}
+{"id": "ru-02", "text": "поезд из Самарканда в Ташкент завтра", "lang": "ru", "origin": "samarkand", "destination": "tashkent", "date": "tomorrow", "source": "author"}
+{"id": "ru-03", "text": "билеты из Ташкента в Ургенч", "lang": "ru", "origin": "tashkent", "destination": "urgench", "source": "author"}
+{"id": "en-01", "text": "train from Tashkent to Bukahra tomorrow", "lang": "en", "origin": "tashkent", "destination": "bukhara", "date": "tomorrow", "source": "author"}
+{"id": "en-02", "text": "cheapest way from Tashkent to Smarkand", "lang": "en", "origin": "tashkent", "destination": "samarkand", "source": "author"}
+{"id": "en-03", "text": "flight from Tashknet to Termez today", "lang": "en", "origin": "tashkent", "destination": "termez", "date": "today", "source": "author"}
+{"id": "en-04", "text": "from Samarkand to Khvia by bus", "lang": "en", "origin": "samarkand", "destination": "khiva", "source": "author"}
+{"id": "uz-01", "text": "Navoyiga poyezd ertaga", "lang": "uz-Latn", "origin": null, "destination": "navoi", "date": "tomorrow", "source": "author"}
+{"id": "uz-02", "text": "Nukusdan Xivaga", "lang": "uz-Latn", "origin": "nukus", "destination": "khiva", "source": "author"}
+{"id": "uz-03", "text": "Qarshidan Termizga avtobus bormi", "lang": "uz-Latn", "origin": "karshi", "destination": "termez", "source": "author"}
+{"id": "uz-04", "text": "Fargonadan Toshkentga", "lang": "uz-Latn", "origin": "fergana", "destination": "tashkent", "source": "author"}
+{"id": "uz-05", "text": "Farg'onadan Namanganga taksi", "lang": "uz-Latn", "origin": "fergana", "destination": "namangan", "source": "author"}
+{"id": "uz-06", "text": "Fargʻonadan Qoʻqonga", "lang": "uz-Latn", "origin": "fergana", "destination": "kokand", "source": "author"}
+{"id": "uz-07", "text": "Toshkentdan Urganchga samolyot", "lang": "uz-Latn", "origin": "tashkent", "destination": "urgench", "source": "author"}
+{"id": "uz-08", "text": "Buxorodan Samarqndga ertaga", "lang": "uz-Latn", "origin": "bukhara", "destination": "samarkand", "date": "tomorrow", "source": "author"}
+{"id": "uz-09", "text": "Jizzaxdan Toshkntga", "lang": "uz-Latn", "origin": "jizzakh", "destination": "tashkent", "source": "author"}
+{"id": "uz-10", "text": "Termizdan Qarshiga poyez", "lang": "uz-Latn", "origin": "termez", "destination": "karshi", "source": "author"}
+{"id": "uz-11", "text": "Samarqanddan Buxroga", "lang": "uz-Latn", "origin": "samarkand", "destination": "bukhara", "source": "author"}
+{"id": "uz-12", "text": "Andijondan Namangnga", "lang": "uz-Latn", "origin": "andijan", "destination": "namangan", "source": "author"}
+{"id": "uz-13", "text": "TOSHKENTDAN SAMARQANDGA", "lang": "uz-Latn", "origin": "tashkent", "destination": "samarkand", "source": "author"}
+{"id": "uz-14", "text": "toshkentdansamarqandga", "lang": "uz-Latn", "origin": "tashkent", "destination": "samarkand", "source": "author", "known_gap": "missing space between two places"}
+{"id": "neg-01", "text": "Istambulga bormoqchiman", "lang": "uz-Latn", "origin": null, "destination": null, "source": "owner-spec", "note": "international: not in the catalogue yet; must not be forced onto a Uzbek place"}
+{"id": "neg-02", "text": "mehmonhona kerak", "lang": "uz-Latn", "origin": null, "destination": null, "source": "owner-spec"}
+{"id": "neg-03", "text": "poyez qachon ketadi", "lang": "uz-Latn", "origin": null, "destination": null, "source": "owner-spec"}
+{"id": "neg-04", "text": "oilam blan sayohat", "lang": "uz-Latn", "origin": null, "destination": null, "source": "owner-spec"}
+{"id": "neg-05", "text": "bozorga borish kerak", "lang": "uz-Latn", "origin": null, "destination": null, "source": "author"}
+{"id": "neg-06", "text": "find a museum near the station", "lang": "en", "origin": null, "destination": null, "source": "author"}

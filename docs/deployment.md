@@ -20,7 +20,7 @@ Internet ──443──> Caddy (TLS, HSTS) ──> web (Next.js) ──> api (F
 2. Create `.env.production` from `.env.example` and set at least:
    - `TPORT_DATABASE_URL=postgresql+psycopg://USER:PASSWORD@HOST:5432/DB?sslmode=require`
    - `TPORT_CORS_ORIGINS=["https://your.domain"]`
-   - optional: `TPORT_AI_ENGINE=anthropic`, `TPORT_AI_API_KEY=…`
+   - T-AI runs on the server itself (no external AI API); `TPORT_AI_ENGINE=rules` is the only engine.
    Keep this file out of git and readable only by the deploy user (or use your platform's secret store).
 3. Start the stack:
    ```bash

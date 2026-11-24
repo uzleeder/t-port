@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.ai.knowledge import Lang, Place, PlaceKnowledge
 from app.ai.service import AssistantService, clarification, explain, query_string
+from app.ai.understanding import Understanding
 from app.api.deps import Principal, optional_principal
 from app.api.v1.schemas import SearchResponse
 from app.core.errors import AppError, ValidationFailed
@@ -52,6 +53,89 @@ class IntentOut(BaseModel):
     transfer_preference: str = "any"
     prefer_modes: list[str] = Field(default_factory=list, description="Ranking preference only.")
     compare_modes: bool = False
+    date_assumed: bool = Field(default=False, description="No date was given; today is used.")
+
+
+class CorrectionOut(BaseModel):
+    original: str
+    corrected: str
+    location_id: str
+    confidence: float = Field(description="0..1 from the place matcher (not a probability).")
+    action: str = Field(description="auto = applied and shown; suggest = asked first.")
+    role: str | None = Field(description="origin or destination, from the Uzbek ending or a preposition.")
+
+
+class UnderstandingOut(BaseModel):
+    """What T-AI read: the user's text is kept unchanged; corrections are listed with confidence."""
+
+    original: str
+    normalized: str
+    corrected: str = Field(description="The text T-AI interpreted (automatic corrections applied).")
+    language: str = Field(description="uz-Latn, uz-Cyrl, ru, en or unknown.")
+    language_confidence: float
+    mixed_languages: list[str] = Field(default_factory=list)
+    reply_language: str = Field(description="en, uz or ru.")
+    corrections: list[CorrectionOut] = Field(default_factory=list)
+    suggested_text: str | None = Field(
+        default=None, description="Send this back as the request if the user confirms the suggestion."
+    )
+    ambiguous: list[dict] = Field(
+        default_factory=list, description="[{word, candidates:[{id, name, replacement}]}]"
+    )
+
+    @classmethod
+    def of(cls, u: Understanding, catalog) -> UnderstandingOut:
+        def name(lid: str) -> str:
+            loc = catalog.get(lid)
+            return f"{loc.name} ({loc.region})" if loc else lid
+
+        return cls(
+            original=u.original,
+            normalized=u.normalized,
+            corrected=u.corrected,
+            language=u.language.code,
+            language_confidence=u.language.confidence,
+            mixed_languages=list(u.language.others),
+            reply_language=u.language.reply_language,
+            corrections=[
+                CorrectionOut(
+                    original=c.original,
+                    corrected=c.corrected,
+                    location_id=c.location_id,
+                    confidence=c.confidence,
+                    action=c.action,
+                    role=c.role,
+                )
+                for c in u.corrections
+            ],
+            suggested_text=u.suggested_text,
+            ambiguous=[
+                {"word": w, "candidates": [{"id": i, "name": name(i), "replacement": r} for i, r in ids]}
+                for w, ids in u.ambiguous
+            ],
+        )
+
+
+_CONFIRM = {
+    "en": "Did you mean “{text}”?",
+    "uz": "«{text}» demoqchimisiz?",
+    "ru": "Вы имели в виду «{text}»?",
+}
+_WHICH = {
+    "en": "By “{word}”, do you mean {options}?",
+    "uz": "«{word}» deganda qaysi joyni nazarda tutyapsiz: {options}?",
+    "ru": "«{word}» — это {options}?",
+}
+_OR = {"en": " or ", "uz": " yoki ", "ru": " или "}
+
+
+def confirmation_question(u: Understanding, catalog) -> str:
+    lang = u.language.reply_language
+    if u.ambiguous:
+        word, ids = u.ambiguous[0]
+        names = [f"{loc.name} ({loc.region})" for i, _ in ids if (loc := catalog.get(i))]
+        return _WHICH[lang].format(word=word, options=_OR[lang].join(names))
+    return _CONFIRM[lang].format(text=u.suggested_text)
 
 
 class PlaceSourceOut(BaseModel):
@@ -112,6 +196,7 @@ class InterpretResponse(BaseModel):
     explanation: str | None = Field(description="Generated from returned data only.")
     results: SearchResponse | None
     answer: str | None = Field(default=None, description="T-AI's lead-in to the places below.")
+    understanding: UnderstandingOut | None = None
     places: list[PlaceOut] = Field(default_factory=list)
     disclaimer: str = (
         "T-AI only interprets your request. Prices, times and operators come from the listed data "
@@ -155,19 +240,33 @@ async def interpret(
         transfer_preference=intent.transfer_preference,
         prefer_modes=sorted(m.value for m in intent.prefer_modes),
         compare_modes=intent.compare_modes,
+        date_assumed=intent.date_assumed,
     )
     knowledge = PlaceKnowledge.load()
     catalog = request.app.state.catalog
-    lang = knowledge.language(body.text)
-    mentioned = knowledge.find(body.text, catalog)
+    understood = result.understanding
+    text = understood.corrected if understood else body.text  # place names already corrected
+    lang = knowledge.language(text)
+    mentioned = knowledge.find(text, catalog)
     common = dict(
         language=lang,
         engine=result.engine,
         fallback_used=result.outcome in ("fallback", "provider_error", "invalid_output"),
         intent=intent_out,
+        understanding=UnderstandingOut.of(understood, catalog) if understood else None,
     )
+    if understood and understood.needs_confirmation:
+        # A medium-confidence correction or two equally likely places: ask before acting on it.
+        return InterpretResponse(
+            **common,
+            needs_clarification=True,
+            clarification=confirmation_question(understood, catalog),
+            search_query=None,
+            explanation=None,
+            results=None,
+        )
     if not intent.complete:
-        asks = knowledge.asks_about_places(body.text) or knowledge.names_place(body.text)
+        asks = knowledge.asks_about_places(text) or knowledge.names_place(text)
         if mentioned and asks:
             # A question about places (or just a place's name): answer from the knowledge base. A
             # specific problem with the trip (e.g. a foreign-currency budget) is still explained;
@@ -217,7 +316,12 @@ async def interpret(
         needs_clarification=False,
         clarification=None,
         search_query=query_string(intent),
-        explanation=explain(intent, search_result),
+        explanation=(
+            "You didn't give a date, so these are for today; tell me another day to change it. "
+            if intent.date_assumed
+            else ""
+        )
+        + explain(intent, search_result),
         results=SearchResponse.of(search_result),
         **extras,
     )

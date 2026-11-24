@@ -76,13 +76,14 @@ class Settings(BaseSettings):
     max_saved_journeys_per_user: int = Field(default=200, ge=1)
 
     # --- AI interpreter -------------------------------------------------------------------
-    # "rules" = deterministic parser only (no external calls). "anthropic" = LLM with
-    # validated JSON output, falling back to rules on any failure.
-    ai_engine: Literal["rules", "anthropic"] = "rules"
-    ai_api_key: str | None = Field(default=None, repr=False)
-    ai_model: str = "claude-haiku-5-5"
-    ai_timeout_seconds: float = Field(default=8.0, gt=0, le=30)
+    # T-AI uses no external AI inference APIs. "rules" = language layer + deterministic parser.
+    # (The former "anthropic" engine was removed; setting it now fails at start-up.)
+    ai_engine: Literal["rules"] = "rules"
     ai_max_input_chars: int = Field(default=500, ge=20, le=2000)
+    # Typo-correction confidence: at or above `auto` a place name is corrected silently (and shown);
+    # between `suggest` and `auto` T-AI asks "did you mean …?"; below `suggest` it is not used.
+    ai_correction_auto: float = Field(default=0.84, gt=0, le=1)
+    ai_correction_suggest: float = Field(default=0.72, gt=0, le=1)
     # Optional, operator-supplied prices (USD per million tokens) for the cost metric. Unset = no cost
     # metric; T-Port never assumes a price list.
     ai_input_usd_per_mtok: float | None = Field(default=None, ge=0)

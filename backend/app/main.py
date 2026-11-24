@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse, Response
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.ai.llm import AnthropicInterpreter, InterpreterError
+from app.ai.llm import Interpreter
 from app.ai.service import AssistantService
 from app.api.v1.account_routes import router as account_router
 from app.api.v1.ai_routes import router as ai_router
@@ -77,7 +77,7 @@ def create_app(
     clock: Clock | None = None,
     providers: Sequence[ProviderAdapter] | None = None,
     session_factory: sessionmaker[Session] | None = None,
-    llm: AnthropicInterpreter | None = None,
+    llm: Interpreter | None = None,  # an UzLeeder-hosted model; none by default
     seed: bool = True,
     contracts: Sequence[ProviderContract] | None = None,
 ) -> FastAPI:
@@ -130,19 +130,6 @@ def create_app(
         # Injected adapters (tests, future wiring) use the given contracts or the registry's.
         given = {c.info.id: c for c in explicit_contracts}
         contracts = [c for p in providers if (c := given.get(p.id) or contract_for(p.id))]
-
-    if llm is None and settings.ai_engine == "anthropic":
-        if settings.ai_api_key:
-            try:
-                llm = AnthropicInterpreter(
-                    settings.ai_api_key, settings.ai_model, settings.ai_timeout_seconds
-                )
-            except InterpreterError as exc:
-                log.warning("AI engine unavailable (%s); using deterministic parser", exc.code)
-        else:
-            log.warning(
-                "TPORT_AI_ENGINE=anthropic but TPORT_AI_API_KEY is not set; using deterministic parser"
-            )
 
     search = SearchService(
         catalog,
@@ -197,7 +184,12 @@ def create_app(
     app.state.auth = AuthService(timedelta(hours=settings.session_ttl_hours))
     app.state.limiter = shared_limiter = SharedRateLimiter(session_factory)
     app.state.assistant = AssistantService(
-        catalog, search, llm=llm, max_days_ahead=settings.search_max_days_ahead
+        catalog,
+        search,
+        llm=llm,
+        max_days_ahead=settings.search_max_days_ahead,
+        correction_auto=settings.ai_correction_auto,
+        correction_suggest=settings.ai_correction_suggest,
     )
 
     install_error_handlers(app)

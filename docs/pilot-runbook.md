@@ -42,7 +42,7 @@ accuracy. Accuracy metrics start the day an authorized source is enabled.
 - [ ] Privacy notice lists the data stored (email, optional name, password hash, saved journeys, searches
       linked to the account, AI request metadata without text) and the retention period (180 days)
 - [ ] Explains account deletion (dashboard, takes effect immediately)
-- [ ] Discloses, if `TPORT_AI_ENGINE=anthropic`, that request text is sent to the AI provider
+- [ ] States that T-AI runs on T-Port's own servers and sends request text to no external AI service
 - [ ] Terms state that T-Port is a planning tool, does not sell tickets, and that schedules and prices
       come from listed sources and must be confirmed with the operator
 - [ ] Attribution wording required by each enabled provider is displayed

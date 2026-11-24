@@ -352,7 +352,7 @@ class AIRequest(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
-    engine: Mapped[str] = mapped_column(String(32))  # e.g. "rules", "anthropic"
+    engine: Mapped[str] = mapped_column(String(32))  # e.g. "rules" or a local model name
     model: Mapped[str | None] = mapped_column(String(64))
     outcome: Mapped[str] = mapped_column(String(16))
     input_chars: Mapped[int] = mapped_column(Integer)

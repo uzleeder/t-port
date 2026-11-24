@@ -17,8 +17,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Optional LLM interpreter (TPORT_AI_ENGINE=anthropic). Without it, the deterministic parser is used.
-ai = ["anthropic>=1.0"]
 dev = [
     "pytest>=8.3",
     "httpx>=0.27",

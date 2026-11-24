@@ -8,7 +8,14 @@ import { LocationCombobox } from "./LocationCombobox";
 import { ModeIcon } from "./ModeIcon";
 import { TAILogo } from "./TAILogo";
 import { ApiError, clientApi } from "@/lib/api";
-import { understoodAs, type InterpretResponse, type PlaceAnswer } from "@/lib/assistant";
+import {
+  appliedCorrections,
+  confirmChoices,
+  understoodAs,
+  type Choice,
+  type InterpretResponse,
+  type PlaceAnswer,
+} from "@/lib/assistant";
 import { PLACE_IMAGE } from "@/lib/explore";
 import {
   buildSearchQuery,
@@ -21,7 +28,17 @@ import {
 } from "@/lib/format";
 import { ALL_MODES, type Journey, type Location, type Mode, type SearchResponse, type SortKey } from "@/lib/types";
 
-type Message = { role: "user" | "assistant"; text: string; places?: PlaceAnswer[]; lang?: "en" | "uz" };
+type Message = {
+  role: "user" | "assistant";
+  text: string;
+  places?: PlaceAnswer[];
+  lang?: "en" | "uz";
+  /** One-tap answers to a T-AI question (e.g. "Yes: Toshkentdan Samarqandga"). */
+  choices?: Choice[];
+  replyLang?: "en" | "uz" | "ru";
+};
+
+const REPHRASE = { en: "No, I’ll rephrase", uz: "Yo‘q, qayta yozaman", ru: "Нет, напишу иначе" } as const;
 type Tab = "recommended" | "cheapest" | "fastest" | "fewest" | "all";
 
 const PROMPTS = [
@@ -126,7 +143,8 @@ export function Planner() {
         method: "POST",
         body: JSON.stringify({ text: q }),
       });
-      setChips(understoodAs(answer.intent));
+      // Corrections T-AI made on its own are always shown, so the user can see what it read.
+      setChips([...appliedCorrections(answer.understanding), ...understoodAs(answer.intent)]);
       const intro = answer.answer;
       const isTrip = !answer.needs_clarification && !!answer.search_query;
       if (answer.places.length > 0 && intro) {
@@ -137,7 +155,12 @@ export function Planner() {
       if (answer.needs_clarification || !answer.search_query) {
         setMessages((m) => [
           ...m,
-          { role: "assistant", text: answer.clarification ?? answer.explanation ?? "Could you tell me more?" },
+          {
+            role: "assistant",
+            text: answer.clarification ?? answer.explanation ?? "Could you tell me more?",
+            choices: confirmChoices(answer.understanding),
+            replyLang: answer.understanding?.reply_language,
+          },
         ]);
         setResult(null);
       } else {
@@ -233,6 +256,28 @@ export function Planner() {
                     </li>
                   ))}
                 </ul>
+              )}
+              {m.choices && m.choices.length > 0 && i === messages.length - 1 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {m.choices.map((c) => (
+                    <button
+                      key={c.text}
+                      type="button"
+                      onClick={() => void ask(c.text)}
+                      disabled={pending}
+                      className="rounded-full bg-blue px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-hover disabled:opacity-60"
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => inputRef.current?.focus()}
+                    className="rounded-full px-3 py-1.5 text-sm ring-1 ring-line hover:bg-surface-2"
+                  >
+                    {REPHRASE[m.replyLang ?? "en"]}
+                  </button>
+                </div>
               )}
             </Bubble>
           ))}

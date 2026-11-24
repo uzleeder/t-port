@@ -40,6 +40,7 @@ export interface InterpretResponse {
     transfer_preference: string;
     prefer_modes: string[];
     compare_modes: boolean;
+    date_assumed?: boolean;
   };
   needs_clarification: boolean;
   clarification: string | null;
@@ -49,6 +50,51 @@ export interface InterpretResponse {
   answer: string | null;
   places: PlaceAnswer[];
   disclaimer: string;
+  understanding?: Understanding | null;
+}
+
+/** What T-AI read: the original is unchanged; each place correction has a confidence. */
+export interface Understanding {
+  original: string;
+  normalized: string;
+  corrected: string;
+  language: string;
+  language_confidence: number;
+  mixed_languages: string[];
+  reply_language: "en" | "uz" | "ru";
+  corrections: {
+    original: string;
+    corrected: string;
+    location_id: string;
+    confidence: number;
+    action: "auto" | "suggest";
+    role: string | null;
+  }[];
+  suggested_text: string | null;
+  ambiguous: { word: string; candidates: { id: string; name: string; replacement: string }[] }[];
+}
+
+export interface Choice {
+  label: string;
+  text: string; // sent as the next request when chosen
+}
+
+const YES = { en: "Yes", uz: "Ha", ru: "Да" } as const;
+
+/** Buttons for a T-AI confirmation question: accept the suggestion, or pick one of the places. */
+export function confirmChoices(u: Understanding | null | undefined): Choice[] {
+  if (!u) return [];
+  if (u.ambiguous.length) {
+    const { word, candidates } = u.ambiguous[0];
+    return candidates.map((c) => ({ label: c.name, text: u.corrected.replace(word, c.replacement) }));
+  }
+  if (u.suggested_text) return [{ label: `${YES[u.reply_language]}: ${u.suggested_text}`, text: u.suggested_text }];
+  return [];
+}
+
+/** "Toshkntdan → Toshkentdan" for corrections T-AI applied on its own (shown, never hidden). */
+export function appliedCorrections(u: Understanding | null | undefined): string[] {
+  return (u?.corrections ?? []).filter((c) => c.action === "auto").map((c) => `${c.original} → ${c.corrected}`);
 }
 
 /** Short, factual chips describing how the request was understood (validated values only). */
