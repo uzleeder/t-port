@@ -1,4 +1,4 @@
-import type { SearchResponse } from "./types";
+import type { ProviderOption, SearchResponse } from "./types";
 
 /** A place from T-AI's knowledge (quoted from the place-card pack, with its sources). */
 export interface PlaceAnswer {
@@ -54,6 +54,8 @@ export interface InterpretResponse {
   state?: ConversationState | null;
   trip?: TripSummary | null;
   quick_replies?: Choice[];
+  /** Trips abroad: providers to check directly (no data, coverage not confirmed). */
+  provider_options?: ProviderOption[];
 }
 
 /** Opaque to the page except for display; the server re-validates it on every message. */

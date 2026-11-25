@@ -103,8 +103,15 @@ def test_typos_are_corrected_with_roles_and_endings_kept(matcher):
 
 
 def test_everyday_words_and_unknown_places_are_left_alone(matcher):
-    for text in ("mehmonhona kerak", "poyez qachon ketadi", "oilam blan sayohat", "Istambulga bormoqchiman"):
-        assert matcher.correct(text).corrections == [], text
+    for text in ("mehmonhona kerak", "poyez qachon ketadi", "oilam blan sayohat", "Bozorga borish kerak"):
+        r = matcher.correct(text)
+        assert r.corrections == [] and r.abroad == [], text
+
+
+def test_places_abroad_are_recognised_not_forced_onto_uzbekistan(matcher):
+    r = matcher.correct("Istambulga bormoqchiman")
+    assert r.abroad == [("intl-istanbul", "destination")]
+    assert all(not c.location_id.startswith(("district-", "city-")) for c in r.corrections)
 
 
 def test_city_wins_over_a_district_of_the_same_name(matcher):
@@ -125,6 +132,7 @@ def test_benchmark_meets_acceptance_thresholds(catalog):
     assert r.false_positive_rate <= 0.05
     assert r.trip_case_accuracy >= 0.9, r.trip_failures  # AI-03 trip details
     assert r.trip_field_accuracy >= 0.97
+    assert r.abroad_accuracy >= 0.9, r.abroad_failures  # AI-04 places abroad
 
 
 # --- the specification's scenarios through the API ------------------------------------------------

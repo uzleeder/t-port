@@ -13,6 +13,7 @@ raised.
 | `language_cases.jsonl` | 41 (40 scored, 1 known gap) | 11 from the T-AI specification (`owner-spec`), 30 written for the benchmark (`author`) | route extraction, date, language |
 | Synthetic misspellings | 303 | Seeded generator (`synthetic.py`): deletion, insertion, transposition, keyboard substitution, apostrophe variants × endings -dan/-ga/none, for the 14 main cities | place correction |
 | Negatives | 74 | Everyday Uzbek/English/Russian words that are not places | false positives |
+| `abroad_cases.jsonl` (AI-04) | 12 | 2 from the specification, 10 written for the benchmark (incl. 2 that must NOT match) | places abroad |
 | `trip_cases.jsonl` (AI-03) | 19 | 8 from the specification, 11 written for the benchmark | trip details (travellers, ages, dates, days/nights, budget, interests, stay, plan) |
 
 These are test requests, not user data, and contain no travel facts. 41 hand-written cases is a
@@ -34,6 +35,7 @@ real-world phrasing before production claims.
 | p95 latency (language layer) | — | ~20 ms | — |
 | Trip cases fully right (AI-03) | — | **100%** (19) | ≥ 90% |
 | Trip fields right (AI-03) | — | **100%** | ≥ 97% |
+| Places abroad recognised (AI-04) | — | **100%** (12) | ≥ 90% |
 
 Note on the trip set: 2 of the 11 author-written cases failed when first run (a list of child ages
 "5 va 9 yosh"; "yosh" and "with my kids" wrongly read as interests). The extractor was fixed

@@ -47,6 +47,11 @@ _T: dict[str, dict[str, str]] = {
         "uz": "Necha kishi borasiz: nechta katta va nechta bola? Bolalarning yoshi ham yordam beradi.",
         "ru": "Сколько взрослых и детей едут? Возраст детей тоже поможет.",
     },
+    "abroad": {
+        "en": "{place} ({country}) is outside Uzbekistan, and T-Port has no transport data there yet, so I can't compare journeys or prices for this trip. You can check the providers below directly; T-Port has not confirmed that they serve this route. Check entry and visa rules with official sources before you travel.",
+        "uz": "{place} ({country}) O‘zbekistondan tashqarida, T-Portda u yerga transport ma’lumotlari hali yo‘q, shuning uchun bu safar uchun variant va narxlarni solishtira olmayman. Quyidagi provayderlarda o‘zingiz tekshiring; ular bu yo‘nalishga xizmat qilishi T-Port tomonidan tasdiqlanmagan. Kirish va viza qoidalarini rasmiy manbalardan tekshiring.",
+        "ru": "{place} ({country}) находится за пределами Узбекистана, а данных о транспорте туда в T-Port пока нет, поэтому сравнить варианты и цены для этой поездки я не могу. Проверьте у перевозчиков ниже; T-Port не подтверждал, что они обслуживают этот маршрут. Правила въезда и визы уточняйте в официальных источниках.",
+    },
     "unknown_place": {
         "en": "T-AI covers places in Uzbekistan for now, and “{place}” isn't one it knows yet.",
         "uz": "Hozircha T-AI faqat O‘zbekistondagi joylarni biladi, “{place}” esa hali ro‘yxatda yo‘q.",

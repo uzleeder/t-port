@@ -27,6 +27,7 @@ class Understanding:
     suggested_text: str | None = None  # with medium-confidence corrections too: confirm first
     ambiguous: list[tuple[str, list[tuple[str, str]]]] = field(default_factory=list)
     unresolved: list[str] = field(default_factory=list)
+    abroad: list[tuple[str, str | None]] = field(default_factory=list)  # (gazetteer id, role)
     intent: RawIntent | None = None
 
     @property
@@ -76,6 +77,7 @@ class Understander:
             suggested_text=result.suggested_text,
             ambiguous=result.ambiguous,
             unresolved=result.unresolved,
+            abroad=result.abroad,
         )
 
     def understand(self, text: str, today: date, *, confirm_suggestions: bool = False) -> Understanding:

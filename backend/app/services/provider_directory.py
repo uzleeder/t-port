@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from app.data.regions import AIRPORTS, REGIONS, Region
 from app.domain.models import Location, TransportMode
 from app.providers.directory import DirectoryProvider, booking_target, route_options
+from app.services.catalog import _fold
 
 CHECK_WITH_PROVIDER = "check_with_provider"
 COVERAGE_CONFIRMED = "confirmed"
@@ -28,7 +29,11 @@ class ProviderOption:
 
 
 def region_of(location: Location) -> Region | None:
-    return next((r for r in REGIONS if r.catalog_region == location.region), None)
+    """The first-level region of a city, district or region (English or Uzbek region names)."""
+    key = _fold(location.region)
+    if key == _fold("Namangan shahri"):
+        key = _fold("Namangan viloyati")
+    return next((r for r in REGIONS if key in (_fold(r.catalog_region), _fold(r.name_uz))), None)
 
 
 def airport_note(location: Location) -> str | None:

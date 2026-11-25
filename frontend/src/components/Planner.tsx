@@ -8,6 +8,7 @@ import { LocationCombobox } from "./LocationCombobox";
 import { ModeIcon } from "./ModeIcon";
 import { TAILogo } from "./TAILogo";
 import { TripSummaryCard } from "./TripSummaryCard";
+import { ProviderOptions } from "./ProviderOptions";
 import { ApiError, clientApi } from "@/lib/api";
 import {
   appliedCorrections,
@@ -29,7 +30,7 @@ import {
   marketToday,
   MODE_LABEL,
 } from "@/lib/format";
-import { ALL_MODES, type Journey, type Location, type Mode, type SearchResponse, type SortKey } from "@/lib/types";
+import { ALL_MODES, type Journey, type Location, type Mode, type ProviderOption, type SearchResponse, type SortKey } from "@/lib/types";
 
 type Message = {
   role: "user" | "assistant";
@@ -97,6 +98,7 @@ export function Planner() {
   const [tripPlaces, setTripPlaces] = useState<Message | null>(null);
   // Conversation memory lives here (this tab only); T-AI re-validates it on every message.
   const [convo, setConvo] = useState<ConversationState | null>(null);
+  const [abroad, setAbroad] = useState<ProviderOption[]>([]);
   const [trip, setTrip] = useState<{ data: TripSummary; lang: "en" | "uz" | "ru" } | null>(null);
 
   useEffect(() => {
@@ -152,6 +154,7 @@ export function Planner() {
       // Corrections T-AI made on its own are always shown, so the user can see what it read.
       setChips([...appliedCorrections(answer.understanding), ...understoodAs(answer.intent)]);
       setConvo(answer.state ?? null);
+      setAbroad(answer.provider_options ?? []);
       setTrip(answer.trip ? { data: answer.trip, lang: answer.understanding?.reply_language ?? "en" } : null);
       const intro = answer.answer;
       const isTrip = !answer.needs_clarification && !!answer.search_query;
@@ -294,6 +297,11 @@ export function Planner() {
               <TripSummaryCard trip={trip.data} lang={trip.lang} />
             </div>
           )}
+          {abroad.length > 0 && (
+            <div className="pl-12">
+              <ProviderOptions options={abroad} from="" to="" date={null} headingLevel={3} basket={false} />
+            </div>
+          )}
           {chips.length > 0 && (
             <ul aria-label="Understood as" className="flex flex-wrap gap-1.5 pl-12">
               {chips.map((c) => (
@@ -425,6 +433,7 @@ export function Planner() {
             onClick={() => {
               setConvo(null);
               setTrip(null);
+              setAbroad([]);
             }}
             className="mt-2 text-xs text-muted underline hover:text-ink"
           >

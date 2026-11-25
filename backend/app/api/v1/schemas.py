@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from app.api.v1.provider_schemas import CoverageOut, ProviderOptionOut
 from app.domain.models import Journey, Leg, Location, Offer, Station
-from app.services.provider_directory import options_for_route, route_access_notes
+from app.services.provider_directory import options_for_route, region_of, route_access_notes
 from app.services.search import SearchResult, SourceStatus
 
 T = TypeVar("T")
@@ -45,10 +45,23 @@ class LocationOut(BaseModel):
     latitude: float | None
     longitude: float | None
     aliases: list[str]
+    # AI-04 hierarchy: country -> region -> city / district.
+    kind: str = Field(default="city", description="city, district or region")
+    region_id: str | None = Field(default=None, description="The /api/v1/regions id this place belongs to.")
 
     @classmethod
     def of(cls, loc: Location) -> LocationOut:
+        kind = (
+            "region"
+            if loc.id.startswith("region-")
+            else "district"
+            if loc.id.startswith("district-")
+            else "city"
+        )
+        region = region_of(loc)
         return cls(
+            kind=kind,
+            region_id=region.id if region else None,
             id=loc.id,
             name=loc.name,
             country_code=loc.country_code,

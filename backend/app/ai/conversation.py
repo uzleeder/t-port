@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 
 from app.ai.intent import ModeName, RawIntent
 from app.ai.trip import TripDetails
+from app.data.gazetteer import get_abroad
 from app.services.catalog import LocationCatalog
 
 Interest = Literal["history", "kids", "food", "nature", "museums", "shopping"]
@@ -106,6 +107,9 @@ class ConversationState(BaseModel):
     trip: TripState = Field(default_factory=TripState)
     pending: Pending | None = Field(default=None, description="What T-AI asked last, if anything.")
     turns: int = Field(default=0, ge=0, le=1000)
+    # Places outside Uzbekistan (app/data/gazetteer.py ids): recognised, not searchable.
+    abroad_origin_id: str | None = Field(default=None, max_length=64)
+    abroad_destination_id: str | None = Field(default=None, max_length=64)
 
 
 def sanitize(state: ConversationState | None, catalog: LocationCatalog, today: date) -> ConversationState:
@@ -119,6 +123,10 @@ def sanitize(state: ConversationState | None, catalog: LocationCatalog, today: d
         s.destination_id = None
     if s.travel_date and s.travel_date < today:
         s.travel_date = None
+    if s.abroad_origin_id and get_abroad(s.abroad_origin_id) is None:
+        s.abroad_origin_id = None
+    if s.abroad_destination_id and get_abroad(s.abroad_destination_id) is None:
+        s.abroad_destination_id = None
     if s.trip.start_date and s.trip.start_date < today:
         s.trip.start_date = s.trip.end_date = None
     if s.trip.end_date and s.trip.start_date and s.trip.end_date < s.trip.start_date:
@@ -181,5 +189,8 @@ def merge(
         trip=TripState.of(trip),
         pending=None,
         turns=state.turns + 1,
+        # Naming a place in Uzbekistan replaces a remembered place abroad in the same slot.
+        abroad_origin_id=None if raw.origin_id else state.abroad_origin_id,
+        abroad_destination_id=None if raw.destination_id else state.abroad_destination_id,
     )
     return merged, new_state

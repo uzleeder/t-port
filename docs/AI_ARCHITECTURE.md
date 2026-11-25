@@ -44,6 +44,7 @@ confirm, ambiguous words). The API returns it as `understanding`.
 | Trip details | `trip.TripDetails`, `extract_trip`, `check_trip` | rules | Stated values only; dates checked (6 calendar days = 5 nights) |
 | Conversation memory | `conversation.ConversationState`, `merge`, `sanitize` | rules | Held by the page, re-validated each turn; partial updates; reset words |
 | Replies | `messages.say` | templates | English, Uzbek, Russian; values only from data |
+| Places abroad | `app/data/gazetteer.py` + `places.PlaceMatcher` | data + rules | Recognised, named with country, never searched; see TRAVEL_KNOWLEDGE_BASE.md |
 | Benchmark | `app/ai/benchmarks/` | data + code | `python -m app.cli eval-t-ai`; see EVALUATION.md |
 
 ## What T-AI does not do yet

@@ -24,6 +24,8 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 from app.ai.language import UZ_FROM, UZ_TO, transliterate_uz_cyrillic
+from app.data.gazetteer import PLACES as ABROAD
+from app.data.gazetteer import spellings as abroad_spellings
 from app.services.catalog import LocationCatalog, _fold
 
 # Words that look like place names to a fuzzy matcher but are everyday travel words.
@@ -174,6 +176,8 @@ class CorrectionResult:
     ambiguous: list[tuple[str, list[tuple[str, str]]]] = field(default_factory=list)
     # Capitalised words used like a place ("Istambulga", "to Almaty") that match no known place.
     unresolved: list[str] = field(default_factory=list)
+    # Places outside Uzbekistan (app/data/gazetteer.py): (place id, role). Recognised, not searchable.
+    abroad: list[tuple[str, str | None]] = field(default_factory=list)
 
     @property
     def needs_confirmation(self) -> bool:
@@ -206,6 +210,13 @@ class PlaceMatcher:
                 k = _fold(base)
                 if len(k) >= 4 and " " not in k:
                     keys.setdefault((k, loc.id), PlaceKey(k, base, loc.id, is_city))
+        # Places abroad: recognised (and corrected) like Uzbek places, reported separately.
+        for place in ABROAD:
+            for s in abroad_spellings(place):
+                for variant in {s, transliterate_uz_cyrillic(s)}:
+                    k = _fold(variant)
+                    if len(k) >= 4 and " " not in k:
+                        keys.setdefault((k, place.id), PlaceKey(k, place.names["en"], place.id, True))
         self._keys = list(keys.values())
         self._exact: dict[str, set[str]] = {}
         self._loc_keys: dict[str, set[str]] = {}
@@ -275,6 +286,10 @@ class PlaceMatcher:
             if folded in self._protected or any(st in self._protected for st, _ in self._stems(folded)):
                 continue  # part of a landmark T-AI knows (Poi Kalon, Rishtan Ceramics): not a typo
             if self.is_known(word):
+                for pid in self.exact_ids(word):
+                    if pid.startswith("intl-"):
+                        ending = next((e for st, e in self._stems(folded) if st in self._exact), "")
+                        result.abroad.append((pid, self._role(ending, here_prev)))
                 base = self.declined_base(word)
                 if base:  # grammar, not a typo: the parser reads the base form; list no correction
                     start, end = m.span()
@@ -348,6 +363,8 @@ class PlaceMatcher:
                 continue
             replacement = _restore_case(word, pk.display + _ending_after(pk.display, ending, word))
             action = "auto" if score >= self.auto else "suggest"
+            if pk.location_id.startswith("intl-") and action == "auto":
+                result.abroad.append((pk.location_id, self._role(ending, here_prev)))
             result.corrections.append(
                 Correction(
                     word, replacement, pk.location_id, round(score, 3), action, self._role(ending, here_prev)

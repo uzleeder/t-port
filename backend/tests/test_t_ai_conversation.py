@@ -191,9 +191,14 @@ def test_scenario_2_international_destination_is_named_not_guessed(client):
         "I want to travel from Tashkent to Istanbul from May 15 to May 20 with two adults and a six-year-old "
         "child. Our budget excluding flights is $1,500.",
     )
-    assert "Istanbul" in body["clarification"] and "Uzbekistan" in body["clarification"]
-    assert body["results"] is None
+    # AI-04: Istanbul is recognised abroad and answered honestly (no data, no guess).
+    assert body["needs_clarification"] is False and body["results"] is None
+    assert body["explanation"].startswith("Istanbul (Türkiye) is outside Uzbekistan")
+    assert body["provider_options"] and all(
+        o["coverage"] == "not_confirmed" for o in body["provider_options"]
+    )
     trip = body["trip"]
+    assert trip["destination"] == "Istanbul (Türkiye)" and trip["origin"] == "Tashkent"
     assert trip["calendar_days"] == 6 and trip["nights"] == 5
     assert any("6 calendar days and 5 nights" in n for n in trip["notes"])
     assert trip["budget"]["excludes"] == ["flights"] and trip["itinerary_available"] is False
@@ -231,3 +236,45 @@ def test_explanations_follow_the_users_language(client, text, start):
 def test_budget_excluding_flights_does_not_mean_travel_by_air(client):
     (body,) = _turns(client, "Tashkent to Samarkand with 2 adults, budget $1,500 excluding flights")
     assert body["intent"]["modes"] == []
+
+
+# --- AI-04: geography ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("text", "place", "start"),
+    [
+        ("Istambulga bormoqchiman", "intl-istanbul", "Istanbul (Turkiya)"),
+        ("Как добраться из Ташкента в Алматы завтра", "intl-almaty", "Алматы (Казахстан)"),
+        ("Toshkentdan Olmaotaga", "intl-almaty", "Olmaota (Qozog‘iston)"),
+        ("Flights to Dubai next week", "intl-dubai", "Dubai (United Arab Emirates)"),
+    ],
+)
+def test_places_abroad_are_named_with_their_country_in_the_users_language(client, text, place, start):
+    (body,) = _turns(client, text)
+    assert body["state"]["abroad_destination_id"] == place
+    assert body["explanation"].startswith(start)
+    assert body["results"] is None  # no transport data abroad: nothing searched, nothing invented
+
+
+def test_choosing_a_place_in_uzbekistan_replaces_the_one_abroad(client):
+    _, second = _turns(client, "Toshkentdan Istanbulga", "Actually, let's go to Samarkand instead, tomorrow")
+    assert second["state"]["abroad_destination_id"] is None
+    assert second["intent"]["destination_id"] == "samarkand" and second["results"] is not None
+
+
+def test_forged_abroad_id_is_dropped(client):
+    (body,) = _turns(client, "ertaga", context={"abroad_destination_id": "intl-atlantis"})
+    assert body["state"]["abroad_destination_id"] is None
+
+
+def test_every_location_belongs_to_one_of_the_14_regions(client):
+    from app.data.reference import LOCATIONS
+    from app.services.provider_directory import region_of
+
+    assert all(region_of(loc) for loc in LOCATIONS)
+    xiva = client.get("/api/v1/locations", params={"q": "Xiva"}).json()["items"]
+    assert {(x["id"], x["kind"], x["region_id"]) for x in xiva} >= {
+        ("khiva", "city", "khorezm"),
+        ("district-xorazm-xiva", "district", "khorezm"),
+    }

@@ -18,10 +18,15 @@ from app.ai.service import AssistantService, clarification, explain, query_strin
 from app.ai.trip import TripDetails, check_trip
 from app.ai.understanding import Understanding
 from app.api.deps import Principal, optional_principal
+from app.api.v1.provider_schemas import ProviderOptionOut
 from app.api.v1.schemas import SearchResponse
 from app.core.errors import AppError, ValidationFailed
+from app.data.gazetteer import COUNTRIES, get_abroad
 from app.db.repositories import ActivityRepository
 from app.db.session import transaction
+from app.domain.models import TransportMode
+from app.providers.directory import booking_target, route_options
+from app.services.provider_directory import ProviderOption
 
 router = APIRouter(prefix="/api/v1")
 
@@ -144,6 +149,30 @@ def confirmation_question(u: Understanding, catalog) -> str:
     return _CONFIRM[lang].format(text=u.suggested_text)
 
 
+def abroad_ids(state) -> tuple[str | None, str | None]:
+    return (state.abroad_origin_id, state.abroad_destination_id) if state else (None, None)
+
+
+def _abroad_name(place_id: str | None, lang: str) -> str | None:
+    place = get_abroad(place_id)
+    if place is None:
+        return None
+    country = COUNTRIES[place.country].names
+    return f"{place.name(lang)} ({country.get(lang) or country['en']})"
+
+
+def abroad_options() -> list[ProviderOptionOut]:
+    """Flight, rail and bus providers to check for a trip abroad (coverage never confirmed)."""
+    modes = frozenset({TransportMode.FLIGHT, TransportMode.TRAIN, TransportMode.BUS})
+    out = []
+    for p in route_options(modes):
+        url = booking_target(p)
+        if url:
+            served = tuple(m for m in TransportMode if m in p.modes and m in modes)
+            out.append(ProviderOptionOut.of(ProviderOption(p, url, served, "not_confirmed")))
+    return out
+
+
 _PROBLEM_KEYS = {
     "The starting point isn't a city T-Port covers yet.": "p_origin_unknown",
     "The destination isn't a city T-Port covers yet.": "p_destination_unknown",
@@ -258,7 +287,9 @@ class TripOut(BaseModel):
     itinerary_available: bool = Field(default=False, description="Day-by-day planning is not built yet.")
 
     @classmethod
-    def of(cls, t: TripDetails, intent, catalog, lang: str, today: date) -> TripOut:
+    def of(
+        cls, t: TripDetails, intent, catalog, lang: str, today: date, abroad: tuple = (None, None)
+    ) -> TripOut:
         notes = []
         for n in check_trip(t, today).notes:
             kind, *v = n.split(":")
@@ -272,18 +303,20 @@ class TripOut(BaseModel):
         missing = [
             k
             for k, known in (
-                ("destination", intent.destination_id),
-                ("origin", intent.origin_id),
+                ("destination", intent.destination_id or abroad[1]),
+                ("origin", intent.origin_id or abroad[0]),
                 ("dates", intent.travel_date or t.start_date or t.days),
                 ("travellers", t.travellers or t.family is False),
             )
             if not known
         ]
         return cls(
-            origin=place_name(catalog.get(intent.origin_id), lang) if intent.origin_id else None,
+            origin=place_name(catalog.get(intent.origin_id), lang)
+            if intent.origin_id
+            else _abroad_name(abroad[0], lang),
             destination=place_name(catalog.get(intent.destination_id), lang)
             if intent.destination_id
-            else None,
+            else _abroad_name(abroad[1], lang),
             start_date=t.start_date or intent.travel_date,
             end_date=t.end_date,
             days=t.days,
@@ -326,6 +359,10 @@ class InterpretResponse(BaseModel):
         default=None, description="Send back as `context` with the next message (conversation memory)."
     )
     trip: TripOut | None = None
+    provider_options: list[ProviderOptionOut] = Field(
+        default_factory=list,
+        description="Providers to check directly (trips abroad). Not offers: no prices, times or seats.",
+    )
     quick_replies: list[QuickReply] = Field(default_factory=list)
     places: list[PlaceOut] = Field(default_factory=list)
     disclaimer: str = (
@@ -390,7 +427,9 @@ async def interpret(
             intent=intent_out,
             understanding=UnderstandingOut.of(understood, catalog) if understood else None,
             state=st,
-            trip=TripOut.of(trip, intent, catalog, reply, today) if trip and trip.is_trip else None,
+            trip=TripOut.of(trip, intent, catalog, reply, today, abroad_ids(st))
+            if trip and (trip.is_trip or abroad_ids(st) != (None, None))
+            else None,
             **{"search_query": None, "explanation": None, "results": None, **kw},
         )
 
@@ -430,8 +469,30 @@ async def interpret(
             answer=knowledge.intro(mentioned, lang),
             places=[PlaceOut.of(p, lang, knowledge) for p in mentioned],
         )
+    if understood and understood.abroad:
+        dest = next((pid for pid, role in understood.abroad if role != "origin"), None)
+        orig = next((pid for pid, role in understood.abroad if role == "origin"), None)
+        state = state.model_copy(
+            update={
+                "abroad_destination_id": dest or state.abroad_destination_id,
+                "abroad_origin_id": orig or state.abroad_origin_id,
+                "destination_id": None if dest else state.destination_id,
+                "origin_id": None if orig else state.origin_id,
+            }
+        )
     if understood and understood.unresolved and intent.destination_id is None:
         return ask(say("unknown_place", reply, place=understood.unresolved[0]), "destination")
+    far_origin, far_dest = abroad_ids(state)
+    if far_dest or far_origin:
+        # A trip abroad: name it, say plainly there is no data, point to providers. Never invent.
+        place = get_abroad(far_dest or far_origin)
+        country = COUNTRIES[place.country].names.get(reply) or COUNTRIES[place.country].names["en"]
+        return respond(
+            needs_clarification=False,
+            clarification=None,
+            explanation=say("abroad", reply, place=place.name(reply), country=country),
+            provider_options=abroad_options(),
+        )
 
     check = check_trip(trip, today) if trip else None
     if check and check.conflict:

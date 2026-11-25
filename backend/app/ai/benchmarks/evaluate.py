@@ -16,6 +16,7 @@ from app.services.catalog import LocationCatalog
 
 CASES = Path(__file__).with_name("language_cases.jsonl")
 TRIP_CASES = Path(__file__).with_name("trip_cases.jsonl")
+ABROAD_CASES = Path(__file__).with_name("abroad_cases.jsonl")
 TRIP_FIELDS = (
     "adults", "people", "children", "child_ages", "family", "days", "nights", "start_date", "end_date",
     "budget_amount", "budget_currency", "budget_excludes", "interests", "stay", "plan_requested",
@@ -43,6 +44,8 @@ class Report:
     trip_case_accuracy: float  # trip-detail cases where every extracted field is exactly right
     trip_field_accuracy: float  # share of expected fields extracted correctly (and nothing extra)
     trip_total: int
+    abroad_accuracy: float  # AI-04: places outside Uzbekistan recognised (and not invented)
+    abroad_failures: list[str]
     trip_failures: list[str]
     p95_latency_ms: float
 
@@ -107,6 +110,16 @@ def evaluate(catalog: LocationCatalog, *, auto: float | None = None, suggest: fl
         else:
             trip_failures.append(f"{c['id']}: got {got}, expected {want}")
 
+    abroad_ok = 0
+    abroad_failures: list[str] = []
+    abroad_cases = [json.loads(x) for x in ABROAD_CASES.read_text(encoding="utf-8").splitlines() if x.strip()]
+    for c in abroad_cases:
+        got = [pid for pid, _ in u.prepare(c["text"]).abroad]
+        if (got[:1] or [None])[0] == c["abroad"]:
+            abroad_ok += 1
+        else:
+            abroad_failures.append(f"{c['id']}: got {got}, expected {c['abroad']}")
+
     timings.sort()
     return Report(
         route_accuracy=round(route_ok / len(cases), 3),
@@ -123,6 +136,8 @@ def evaluate(catalog: LocationCatalog, *, auto: float | None = None, suggest: fl
         trip_case_accuracy=round(trip_ok / len(trip_cases), 3),
         trip_field_accuracy=round(field_ok / field_n, 3) if field_n else 1.0,
         trip_total=len(trip_cases),
+        abroad_accuracy=round(abroad_ok / len(abroad_cases), 3),
+        abroad_failures=abroad_failures,
         trip_failures=trip_failures,
         p95_latency_ms=round(timings[int(len(timings) * 0.95) - 1], 1),
     )

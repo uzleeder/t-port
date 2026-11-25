@@ -63,5 +63,11 @@ a missing date is now asked for instead of assumed (see below)._
   checked for that date yet (`needs_clarification: false`, no results).
 * **Language** — `clarification`, `explanation`, quick replies and trip notes are in
   `understanding.reply_language` (en, uz or ru).
+* **Places abroad** (AI-04) — when a message names a city in `app/data/gazetteer.py` (Istanbul,
+  Almaty, Bishkek …), `state.abroad_destination_id` / `abroad_origin_id` hold it (validated
+  against the gazetteer), `explanation` names the city and country and says T-Port has no transport
+  data there, `provider_options` lists railway/airline/bus providers with `coverage:
+  not_confirmed`, and no search is run. Naming a place in Uzbekistan clears it.
+* **`/api/v1/locations`** items now include `kind` (city, district, region) and `region_id`.
 * `confidence` is the place matcher's score (0..1), not a calibrated probability.
 * `engine` is always `rules`; no external AI API is called.

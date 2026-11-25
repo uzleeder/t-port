@@ -127,3 +127,15 @@ test("T-AI keeps earlier answers when only one detail changes", async ({ page })
   await expect(card).toContainText("2 adults, 1 child");
   await expect(card).toContainText("3 days");
 });
+
+test("T-AI names a trip abroad honestly and points to providers without inventing", async ({ page }) => {
+  await page.goto("/planner");
+  await page.getByLabel("Ask T-AI").fill("Istambulga bormoqchiman");
+  await page.getByRole("button", { name: "Send" }).click();
+  const chat = page.getByRole("region", { name: "Conversation with T-AI" });
+  await expect(chat).toContainText("Istanbul (Turkiya) O‘zbekistondan tashqarida");
+  const providers = page.getByRole("region", { name: "Search directly with providers" });
+  await expect(providers).toBeVisible();
+  await expect(providers).toContainText("Coverage not confirmed");
+  await expect(providers).not.toContainText("UZS");
+});
