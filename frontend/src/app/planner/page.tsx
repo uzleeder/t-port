@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { DemoNotice } from "@/components/Notices";
 import { PageBanner } from "@/components/PageBanner";
 import { Planner } from "@/components/Planner";
+import { T } from "@/components/T";
+import { TAI } from "@/lib/tai-i18n";
 
 export const metadata: Metadata = { title: "T-AI travel assistant" };
 
@@ -11,8 +13,8 @@ export default function PlannerPage() {
       <PageBanner
         icon="ai"
         title="T-AI"
-        accent="Travel Assistant"
-        subtitle="Plans your trips and knows Uzbekistan's 14 regions and 28 places to visit."
+        accent={<T tr={TAI.bannerAccent} />}
+        subtitle={<T tr={TAI.bannerSub} />}
       />
       <DemoNotice />
       <Planner />

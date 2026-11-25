@@ -8,6 +8,7 @@ from decimal import Decimal
 import pytest
 
 from app.ai.conversation import ConversationState, sanitize
+from app.ai.language import uz_out
 from app.ai.trip import check_trip, extract_trip
 
 from .conftest import TODAY
@@ -91,7 +92,7 @@ def test_scenario_1_family_request_asks_when_in_uzbek(client):
     assert first["needs_clarification"] and first["results"] is None
     assert first["clarification"].startswith("Samarqand")  # asked in Uzbek
     assert [r["text"] for r in first["quick_replies"]] == ["bugun", "ertaga"]
-    assert first["trip"]["travellers"]["family"] is True and first["trip"]["origin"] == "Toshkent"
+    assert first["trip"]["travellers"]["family"] is True and first["trip"]["origin"] == uz_out("Toshkent")
     # Answering only "ertaga" completes the request from memory.
     assert second["intent"]["origin_id"] == "tashkent" and second["intent"]["destination_id"] == "samarkand"
     assert second["results"] is not None and second["explanation"]
@@ -145,7 +146,7 @@ def test_reset_starts_a_new_trip(client):
     _, reset, after = _turns(client, "Toshkentdan Buxoroga ertaga", "yangi sayohat", "Xivaga")
     assert reset["state"]["origin_id"] is None and reset["state"]["destination_id"] is None
     assert after["intent"]["destination_id"] == "khiva" and after["intent"]["origin_id"] is None
-    assert after["clarification"] == "Qayerdan yo‘lga chiqasiz?"
+    assert after["clarification"] == uz_out("Qayerdan yoʻlga chiqasiz?")
 
 
 def test_answering_where_from_with_a_bare_place_fills_the_origin(client):
@@ -230,7 +231,7 @@ def test_dollar_fare_limit_without_trip_still_asks_for_uzs(client):
 )
 def test_explanations_follow_the_users_language(client, text, start):
     (body,) = _turns(client, text)
-    assert start in body["explanation"]
+    assert uz_out(start) in body["explanation"]  # Uzbek answers use the configured alphabet
 
 
 def test_budget_excluding_flights_does_not_mean_travel_by_air(client):
@@ -246,14 +247,15 @@ def test_budget_excluding_flights_does_not_mean_travel_by_air(client):
     [
         ("Istambulga bormoqchiman", "intl-istanbul", "Istanbul (Turkiya)"),
         ("Как добраться из Ташкента в Алматы завтра", "intl-almaty", "Алматы (Казахстан)"),
-        ("Toshkentdan Olmaotaga", "intl-almaty", "Olmaota (Qozog‘iston)"),
+        ("Toshkentdan Olmaotaga", "intl-almaty", "Olmaota (Qozogʻiston)"),
         ("Flights to Dubai next week", "intl-dubai", "Dubai (United Arab Emirates)"),
     ],
 )
 def test_places_abroad_are_named_with_their_country_in_the_users_language(client, text, place, start):
     (body,) = _turns(client, text)
     assert body["state"]["abroad_destination_id"] == place
-    assert body["explanation"].startswith(start)
+    uz = body["understanding"]["reply_language"] == "uz"
+    assert body["explanation"].startswith(uz_out(start) if uz else start)
     assert body["results"] is None  # no transport data abroad: nothing searched, nothing invented
 
 

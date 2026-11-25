@@ -1,4 +1,18 @@
 import Link from "next/link";
+import { T } from "./T";
+
+const DEMO = {
+  title: {
+    en: "Demonstration data.",
+    uz: "Namoyish maʼlumotlari.",
+    ru: "Демонстрационные данные.",
+  },
+  text: {
+    en: "Schedules, fares and operators shown are simulated and are not real travel information. T-Port is a planning tool and does not sell tickets.",
+    uz: "Koʻrsatilgan jadvallar, narxlar va tashuvchilar namoyish uchun yaratilgan, haqiqiy sayohat maʼlumoti emas. T-Port — rejalashtirish vositasi, chipta sotmaydi.",
+    ru: "Показанные расписания, цены и перевозчики смоделированы и не являются реальной информацией. T-Port — инструмент планирования и не продаёт билеты.",
+  },
+};
 
 export function DemoNotice() {
   return (
@@ -6,8 +20,10 @@ export function DemoNotice() {
       role="note"
       className="rounded-2xl bg-amber/15 px-4 py-3 text-sm text-gold"
     >
-      <strong>Demonstration data.</strong> Schedules, fares and operators shown are simulated and
-      are not real travel information. T-Port is a planning tool and does not sell tickets.
+      <strong>
+        <T tr={DEMO.title} />
+      </strong>{" "}
+      <T tr={DEMO.text} />
     </div>
   );
 }

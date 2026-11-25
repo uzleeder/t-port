@@ -2,12 +2,12 @@
 
 import { useLang } from "../LanguageSelect";
 import { SearchForm, type SearchLabels } from "../SearchForm";
-import { I18N, type Key } from "@/lib/i18n";
+import { I18N, inLang, type Key } from "@/lib/i18n";
 
 /** The real journey search (autocomplete, swap, dates), with landing categories and translated labels. */
 export function TransportSearch() {
   const lang = useLang();
-  const t = (k: Key) => I18N[k][lang];
+  const t = (k: Key) => inLang(I18N[k], lang);
   const labels: SearchLabels = {
     title: t("search.title"),
     modes: t("search.modes"),

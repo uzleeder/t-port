@@ -13,17 +13,17 @@ export const metadata: Metadata = { title: "Privacy" };
 const POINTS: Tr[] = [
   {
     en: "Searching, exploring and asking T-AI work without an account.",
-    uz: "Qidirish, joylarni ko‘rish va T-AI dan so‘rash uchun hisob kerak emas.",
+    uz: "Qidirish, joylarni koʻrish va T-AI dan soʻrash uchun hisob kerak emas.",
     ru: "Поиск, просмотр мест и вопросы T-AI доступны без аккаунта.",
   },
   {
     en: "With an account, T-PORT keeps your email, the name and photo you choose, your saved journeys and your search preferences. Your name, email and photo are shown only to you.",
-    uz: "Hisob ochsangiz, T-PORT elektron pochtangiz, siz tanlagan ism va rasm, saqlangan yo‘nalishlar va qidiruv sozlamalarini saqlaydi. Ism, pochta va rasm faqat sizga ko‘rinadi.",
+    uz: "Hisob ochsangiz, T-PORT elektron pochtangiz, siz tanlagan ism va rasm, saqlangan yoʻnalishlar va qidiruv sozlamalarini saqlaydi. Ism, pochta va rasm faqat sizga koʻrinadi.",
     ru: "С аккаунтом T-PORT хранит ваш email, выбранные имя и фото, сохранённые маршруты и настройки поиска. Имя, email и фото видны только вам.",
   },
   {
     en: "Passwords are stored only as a salted hash, never as text.",
-    uz: "Parollar faqat tuzlangan xesh ko‘rinishida saqlanadi, matn sifatida emas.",
+    uz: "Parollar faqat tuzlangan xesh koʻrinishida saqlanadi, matn sifatida emas.",
     ru: "Пароли хранятся только в виде хеша с солью, а не текстом.",
   },
   {
@@ -33,17 +33,17 @@ const POINTS: Tr[] = [
   },
   {
     en: "When you continue to a transport provider, T-PORT counts the hand-off per provider and day, never linked to you.",
-    uz: "Tashuvchi saytiga o‘tganingizda T-PORT buni faqat tashuvchi va kun bo‘yicha sanaydi, siz bilan bog‘lamaydi.",
+    uz: "Tashuvchi saytiga oʻtganingizda T-PORT buni faqat tashuvchi va kun boʻyicha sanaydi, siz bilan bogʻlamaydi.",
     ru: "При переходе к перевозчику T-PORT лишь считает переходы по перевозчику и дню, не связывая их с вами.",
   },
   {
     en: "You can delete your account at any time in Profile & Settings; this removes your photo, saved journeys and preferences.",
-    uz: "Hisobingizni istalgan vaqtda «Profil va sozlamalar»da o‘chirishingiz mumkin; bunda rasm, saqlangan yo‘nalishlar va sozlamalar o‘chiriladi.",
+    uz: "Hisobingizni istalgan vaqtda «Profil va sozlamalar»da oʻchirishingiz mumkin; bunda rasm, saqlangan yoʻnalishlar va sozlamalar oʻchiriladi.",
     ru: "Удалить аккаунт можно в любой момент в «Профиле и настройках»; при этом удаляются фото, маршруты и настройки.",
   },
   {
     en: "Your theme, language and recent searches on this device stay in your browser.",
-    uz: "Mavzu, til va so‘nggi qidiruvlar shu qurilmadagi brauzeringizda qoladi.",
+    uz: "Mavzu, til va soʻnggi qidiruvlar shu qurilmadagi brauzeringizda qoladi.",
     ru: "Тема, язык и недавние поиски хранятся в вашем браузере на этом устройстве.",
   },
 ];

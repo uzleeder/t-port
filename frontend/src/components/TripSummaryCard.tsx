@@ -1,10 +1,11 @@
 import type { TripSummary } from "@/lib/assistant";
+import { uzOut } from "@/lib/uz-alphabet";
 
 type Lang = "en" | "uz" | "ru";
 
 const L = {
   title: { en: "Your trip so far", uz: "Sayohatingiz", ru: "Ваша поездка" },
-  route: { en: "Route", uz: "Yo‘nalish", ru: "Маршрут" },
+  route: { en: "Route", uz: "Yoʻnalish", ru: "Маршрут" },
   dates: { en: "Dates", uz: "Sanalar", ru: "Даты" },
   length: { en: "Length", uz: "Davomiyligi", ru: "Длительность" },
   travellers: { en: "Travellers", uz: "Sayohatchilar", ru: "Путешественники" },
@@ -40,7 +41,7 @@ const TAGS: Record<string, Record<Lang, string>> = {
   near_metro: { en: "near the metro", uz: "metroga yaqin", ru: "у метро" },
   family_room: { en: "family room", uz: "oilaviy xona", ru: "семейный номер" },
   destination: { en: "destination", uz: "borish joyi", ru: "куда" },
-  origin: { en: "starting point", uz: "jo‘nash joyi", ru: "откуда" },
+  origin: { en: "starting point", uz: "joʻnash joyi", ru: "откуда" },
   dates: { en: "dates", uz: "sanalar", ru: "даты" },
   travellers: { en: "who is travelling", uz: "kim boradi", ru: "кто едет" },
 };
@@ -53,8 +54,9 @@ function money(amount: string, currency: string): string {
 
 /** What T-AI understood about a trip: stated values only, with what is still missing. */
 export function TripSummaryCard({ trip, lang }: { trip: TripSummary; lang: Lang }) {
-  const t = (k: keyof typeof L) => L[k][lang];
-  const tag = (k: string) => TAGS[k]?.[lang] ?? k;
+  const out = (s: string) => (lang === "uz" ? uzOut(s) : s);
+  const t = (k: keyof typeof L) => out(L[k][lang]);
+  const tag = (k: string) => out(TAGS[k]?.[lang] ?? k);
   const tr = trip.travellers;
   const who = [
     tr.adults != null && `${tr.adults} ${t(tr.adults === 1 ? "adult" : "adults")}`,

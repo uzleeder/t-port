@@ -38,6 +38,10 @@ _COMMON = {
     "saqla", "lekin", "budjetni", "tushir", "dollarga", "dollar", "sum", "so'm", "kishi", "kun",
     "kecha", "hafta", "oyda", "yaqin", "qayerda", "boring", "tuzib", "bering", "menga", "biz",
     "bizga", "qilmoqchiman", "qilmoqchimiz", "safar", "safarga", "yo'l", "yo'lga", "uyga",
+    # everyday verbs and question words, folded (no apostrophes): "ko'rish" is not Forish
+    "korish", "korishim", "korishga", "korsat", "korsating", "kormoqchiman", "mumkin", "nima",
+    "nimalar", "nimalarni", "qilish", "borsam", "bormoqchimiz", "yolga", "rejasi", "rejani", "kunlik",
+    "byudjet", "byudjeti", "tezroq", "eng",
     # English
     "train", "trains", "flight", "flights", "plane", "family", "tomorrow", "today", "travel",
     "trip", "from", "with", "want", "cheap", "cheapest", "fastest", "morning", "evening", "night",

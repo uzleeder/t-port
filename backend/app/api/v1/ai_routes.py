@@ -3,9 +3,10 @@ plus what T-AI knows about the places mentioned (from the place-card pack, with 
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
@@ -14,6 +15,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.ai.budget import trip_days
 from app.ai.conversation import ConversationState
 from app.ai.knowledge import Lang, Place, PlaceKnowledge
+from app.ai.language import uz_out
 from app.ai.messages import day, place_name, say
 from app.ai.service import AssistantService, clarification, explain, query_string
 from app.ai.trip import TripDetails, check_trip
@@ -55,6 +57,11 @@ class InterpretRequest(BaseModel):
 
     context: ConversationState | None = Field(
         default=None, description="The `state` from T-AI's previous answer; omit to start fresh."
+    )
+    ui_language: Literal["en", "uz", "ru"] | None = Field(
+        default=None,
+        description="The page's language. Used for the reply only when the message itself shows no "
+        "language (e.g. just a place name); a message in English, Uzbek or Russian is answered in kind.",
     )
 
 
@@ -170,7 +177,7 @@ def _abroad_name(place_id: str | None, lang: str) -> str | None:
     return f"{place.name(lang)} ({country.get(lang) or country['en']})"
 
 
-def abroad_options() -> list[ProviderOptionOut]:
+def abroad_options(lang: str = "en") -> list[ProviderOptionOut]:
     """Flight, rail and bus providers to check for a trip abroad (coverage never confirmed)."""
     modes = frozenset({TransportMode.FLIGHT, TransportMode.TRAIN, TransportMode.BUS})
     out = []
@@ -178,8 +185,43 @@ def abroad_options() -> list[ProviderOptionOut]:
         url = booking_target(p)
         if url:
             served = tuple(m for m in TransportMode if m in p.modes and m in modes)
-            out.append(ProviderOptionOut.of(ProviderOption(p, url, served, "not_confirmed")))
+            out.append(ProviderOptionOut.of(ProviderOption(p, url, served, "not_confirmed"), lang))
     return out
+
+
+# Never rewritten: the user's own words, ids, codes, links, search data and provider names.
+_KEEP = {
+    "understanding", "intent", "state", "search_query", "results", "engine", "assistant", "language",
+    "disclaimer", "url", "source", "explore_url", "image", "sources", "website_domain", "provider_id",
+    "provider_name", "provider_type", "data_status", "coverage", "slug", "key", "region_id", "city_id",
+    "category", "kind", "status", "basis", "currency", "missing", "interests", "stay", "excludes",
+}  # fmt: skip
+
+
+def _letters(node, keep_places: bool):
+    if isinstance(node, str):
+        return uz_out(node)
+    if isinstance(node, list):
+        return [_letters(v, keep_places) for v in node]
+    if isinstance(node, dict):
+        return {
+            k: v if k in _KEEP or (k == "places" and keep_places) else _letters(v, keep_places)
+            for k, v in node.items()
+        }
+    return node
+
+
+def in_uzbek_letters(out: InterpretResponse, reply: str) -> InterpretResponse:
+    """Uzbek answers in the configured official alphabet (2027: Ö, Ğ, Ş, Ç). Place cards follow
+    their own language (``out.language``); everything listed in ``_KEEP`` is left exactly as is."""
+    if reply != "uz" and out.language != "uz":
+        return out
+    data = out.model_dump(mode="json")
+    if reply == "uz":
+        data = _letters(data, keep_places=out.language != "uz")
+    else:
+        data["places"] = _letters(data["places"], keep_places=False)
+    return InterpretResponse.model_validate(data)
 
 
 _PROBLEM_KEYS = {
@@ -430,6 +472,17 @@ async def interpret(
     understood = result.understanding
     text = understood.corrected if understood else body.text  # place names already corrected
     lang = knowledge.language(text)
+    guess = understood.language if understood else None
+    if (
+        guess
+        and body.ui_language in ("uz", "ru")
+        and guess.code in ("en", "unknown")
+        and guess.confidence <= 0.2
+    ):
+        # No language markers at all ("Samarqand", "3 kun?"): answer in the page's language.
+        understood.language = replace(guess, code="uz-Latn" if body.ui_language == "uz" else "ru")
+        if body.ui_language == "uz":
+            lang = "uz"
     reply = understood.language.reply_language if understood else "en"
     mentioned = knowledge.find(text, catalog)
     trip = result.trip
@@ -453,7 +506,7 @@ async def interpret(
         )
         if out.itinerary and out.trip:
             out.trip.itinerary_available = True
-        return out
+        return in_uzbek_letters(out, reply)
 
     def ask(question: str, pending: str | None, replies: list[QuickReply] | None = None) -> InterpretResponse:
         st = state.model_copy(update={"pending": pending}) if state else state
@@ -513,7 +566,7 @@ async def interpret(
             needs_clarification=False,
             clarification=None,
             explanation=say("abroad", reply, place=place.name(reply), country=country),
-            provider_options=abroad_options(),
+            provider_options=abroad_options(reply),
         )
 
     check = check_trip(trip, today) if trip else None

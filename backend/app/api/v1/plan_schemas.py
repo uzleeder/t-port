@@ -12,7 +12,7 @@ from decimal import Decimal
 from pydantic import BaseModel, Field
 
 from app.ai.budget import Budget, Fare, build_budget
-from app.ai.itinerary import Itinerary, Stop, build_itinerary
+from app.ai.itinerary import Itinerary, Stop, build_itinerary, intro_in, translated
 from app.ai.messages import (
     BUDGET_LINE,
     BUDGET_REASON,
@@ -33,23 +33,26 @@ class StopOut(BaseModel):
     slug: str
     name: str
     category: str = Field(description="heritage, culture or outdoors (the guide's categories).")
-    text: str = Field(description="The guide's own text (English).")
+    text: str = Field(description="The guide's text, in Uzbek when replying in Uzbek (translated).")
     source: str = Field(description="Where the guide's text comes from.")
     location: str | None
     outing: bool = Field(description="The guide describes it as a separate excursion.")
     explore_url: str
+    language: str = Field(description="Language of name, text and location: en, or uz (translated).")
 
     @classmethod
-    def of(cls, s: Stop, region_id: str) -> StopOut:
+    def of(cls, s: Stop, region_id: str, lang: str = "en") -> StopOut:
+        uz = translated(region_id, s.slug, lang)
         return cls(
             slug=s.slug,
-            name=s.name,
+            name=uz["name"] if uz else s.name,
             category=s.category,
-            text=s.text,
+            text=uz["text"] if uz and s.text else s.text,
             source=s.source,
-            location=s.location,
+            location=(uz.get("location") if uz else None) or s.location,
             outing=s.outing,
             explore_url=f"/explore/{region_id}",
+            language="uz" if uz else "en",
         )
 
 
@@ -86,7 +89,7 @@ class ItineraryOut(BaseModel):
             region_id=it.region_id,
             region=name,
             basis=it.basis,
-            intro=it.intro,
+            intro=intro_in(it.region_id, lang) or it.intro,
             days=[
                 PlanDayOut(
                     number=d.number,
@@ -94,11 +97,11 @@ class ItineraryOut(BaseModel):
                     kind=d.kind,
                     label=pick(DAY_KIND, "options" if d.options else d.kind, lang),
                     options=d.options,
-                    stops=[StopOut.of(s, it.region_id) for s in d.stops],
+                    stops=[StopOut.of(s, it.region_id, lang) for s in d.stops],
                 )
                 for d in it.days
             ],
-            more=[StopOut.of(s, it.region_id) for s in it.more],
+            more=[StopOut.of(s, it.region_id, lang) for s in it.more],
             notes=notes,
         )
 

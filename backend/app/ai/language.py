@@ -10,6 +10,7 @@ trained language-identification model (milestone AI-08) must beat on the benchma
 
 from __future__ import annotations
 
+import os
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -39,6 +40,10 @@ _UZ_LATN = {
     "arzon", "tez", "bola", "bolalar", "katta", "kattalar", "samolyot", "avtobus", "taksi", "yo'q",
     "qilmoqchiman", "kim", "nima", "qayerda", "yaqin", "eng", "rejamni", "saqla", "lekin",
     "budjetni", "tushir", "dollarga",
+    # questions about places, plans and money
+    "haqida", "aytib", "bering", "ber", "nimalar", "nimalarni", "mumkin", "qayerga",
+    "qayerdan", "kunlik", "rejasi", "reja", "byudjet", "kishi", "necha", "qancha", "yangi", "va",
+    "juma", "shanba", "yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba",
 }  # fmt: skip
 _UZ_CYRL = {
     "мен", "бораман", "бормоқчиман", "керак", "эртага", "бугун", "қандай", "қачон", "оилам",
@@ -76,10 +81,73 @@ class LanguageGuess:
 
 def normalize(text: str) -> str:
     """NFC, one apostrophe character ('), single spaces, no control characters. Case is kept."""
-    text = unicodedata.normalize("NFC", text)
+    text = from_new_uz_letters(unicodedata.normalize("NFC", text))  # Ö/Ş (2027) == Oʻ/Sh
     text = "".join(ch for ch in text if ch == "\n" or not unicodedata.category(ch).startswith("C"))
     text = _APOS_RE.sub("'", text)
     return _SPACES.sub(" ", text).strip()
+
+
+# Official Uzbek Latin letters for output: oʻ and gʻ take the turned comma U+02BB (ʻ), and the
+# tutuq belgisi (maʼlum, sanʼat) takes the modifier apostrophe U+02BC (ʼ). Input may use any of
+# APOSTROPHES; everything T-AI writes in Uzbek goes through ``official_uz``.
+OKINA = "ʻ"
+TUTUQ = "ʼ"
+_UZ_OG = re.compile(rf"([oOgG])[{re.escape(APOSTROPHES)}](?=[^\W\d_])")
+_UZ_TUTUQ = re.compile(rf"(?<=[^\W\d_])[{re.escape(APOSTROPHES.replace(OKINA, ''))}](?=[^\W\d_])")
+
+
+def official_uz(text: str) -> str:
+    """Uzbek Latin text with the official oʻ, gʻ and tutuq characters ("yo‘l" -> "yoʻl",
+    "ma’lum" -> "maʼlum"). Only for Uzbek text: English "it's" would become "itʼs"."""
+    return _UZ_TUTUQ.sub(TUTUQ, _UZ_OG.sub(rf"\g<1>{OKINA}", text))
+
+
+# The 2026 alphabet law (O'RQ-1184, signed 21 October 2026, in force from April 2027) replaces
+# Oʻ, Gʻ, Sh and Ch with Ö, Ğ, Ş and Ç; the tutuq (ʼ) stays. T-AI's Uzbek text is kept in the
+# current official Latin and converted on the way out; TPORT_UZ_ALPHABET=1995 keeps the old letters.
+UZ_ALPHABET = os.environ.get("TPORT_UZ_ALPHABET", "2027")
+_NEW_LETTERS = {
+    "Oʻ": "Ö",
+    "oʻ": "ö",
+    "Gʻ": "Ğ",
+    "gʻ": "ğ",
+    "SH": "Ş",
+    "Sh": "Ş",
+    "sh": "ş",
+    "CH": "Ç",
+    "Ch": "Ç",
+    "ch": "ç",
+}
+_NEW_RE = re.compile("|".join(map(re.escape, _NEW_LETTERS)))
+_WORD = re.compile(r"[^\W\d_][\wʻʼ'-]*")
+# Letters Uzbek Latin does not use on their own: a word with c (not ch) or w is a foreign name
+# ("Demo Coach Lines", "AvtoTicket") and keeps its spelling.
+_FOREIGN = re.compile(r"[wW]|[cC](?![hH])")
+
+
+def new_uz_letters(text: str) -> str:
+    """Official 1995 Latin -> the 2027 alphabet: "Oʻzbekiston" -> "Özbekiston", "choy" -> "çoy"."""
+
+    def word(m: re.Match[str]) -> str:
+        w = m.group()
+        return w if _FOREIGN.search(w) else _NEW_RE.sub(lambda x: _NEW_LETTERS[x.group()], w)
+
+    return _WORD.sub(word, official_uz(text))
+
+
+def uz_out(text: str) -> str:
+    """Uzbek text as T-AI writes it: the official letters of the configured alphabet."""
+    return new_uz_letters(text) if UZ_ALPHABET == "2027" else official_uz(text)
+
+
+# Input in the 2027 letters is read as the current spelling, so places and words match either way.
+_FROM_NEW = str.maketrans(
+    {"Ö": "Oʻ", "ö": "oʻ", "Ğ": "Gʻ", "ğ": "gʻ", "Ş": "Sh", "ş": "sh", "Ç": "Ch", "ç": "ch"}
+)
+
+
+def from_new_uz_letters(text: str) -> str:
+    return text.translate(_FROM_NEW)
 
 
 def transliterate_uz_cyrillic(text: str) -> str:

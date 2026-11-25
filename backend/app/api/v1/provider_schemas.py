@@ -99,21 +99,24 @@ class ProviderOptionOut(BaseModel):
     coverage_note: str
 
     @classmethod
-    def of(cls, o: ProviderOption) -> ProviderOptionOut:
+    def of(cls, o: ProviderOption, lang: str = "en") -> ProviderOptionOut:
+        """``lang``: uz or ru gives T-AI's translated texts (directory_i18n); names stay as they are."""
+        from app.providers import directory_i18n as tr
+
         p = o.provider
         return cls(
             provider_id=p.id,
             provider_name=p.display_name,
             provider_type=p.provider_type.value,
             transport_modes=[m.value for m in o.modes],
-            description=p.description,
-            action_label=p.action_label,
+            description=tr.description(p.id, p.description, lang),
+            action_label=tr.action_label(p.action_label, lang),
             url=o.url,
             website_domain=(urlsplit(o.url).hostname or "").removeprefix("www."),
             integration_level=int(p.integration_level),
             data_status=o.data_status,
             coverage=o.coverage,
-            coverage_note=p.coverage_note if o.coverage != "confirmed" else "",
+            coverage_note=tr.coverage_note(p.coverage_note, lang) if o.coverage != "confirmed" else "",
         )
 
 

@@ -88,3 +88,7 @@ a missing date is now asked for instead of assumed (see below)._
 * **`/api/v1/locations`** items now include `kind` (city, district, region) and `region_id`.
 * `confidence` is the place matcher's score (0..1), not a calibrated probability.
 * `engine` is always `rules`; no external AI API is called.
+* **`ui_language`** (request, optional: en, uz, ru) — the page's language, used for the reply only
+  when the message itself shows no language. Uzbek replies are written in the 2027 alphabet
+  (Ö, Ğ, Ş, Ç; see LANGUAGE_INTELLIGENCE.md); ids, links, provider names and the user's own text are
+  never rewritten. Plan stops carry `language` (`uz` when the translated guide text is used).

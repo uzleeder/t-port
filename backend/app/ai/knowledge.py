@@ -14,6 +14,7 @@ from functools import cache
 from pathlib import Path
 from typing import Literal
 
+from app.ai.language import official_uz
 from app.ai.rules import _find_locations
 from app.services.catalog import LocationCatalog, _fold
 
@@ -168,7 +169,10 @@ class PlaceKnowledge:
                 city_id=p["city_id"],
                 city_name=p["city_name"],
                 sources=tuple((s["label"], s["url"]) for s in p["sources"]),
-                text={lang: PlaceText(**p[lang]) for lang in ("en", "uz")},
+                text={
+                    "en": PlaceText(**p["en"]),
+                    "uz": PlaceText(**{k: official_uz(v) for k, v in p["uz"].items()}),
+                },
                 aliases=tuple(p["aliases"]),
             )
             for p in data["places"]
@@ -235,7 +239,7 @@ class PlaceKnowledge:
     # --- wording ---------------------------------------------------------------------------------
     def region_name(self, key: str, lang: Lang) -> str:
         r = self.regions[key]
-        return r.name_uz if lang == "uz" else r.name
+        return official_uz(r.name_uz) if lang == "uz" else r.name
 
     def intro(self, places: list[Place], lang: Lang, *, for_trip: bool = False) -> str:
         names = [p.text[lang].name for p in places]
@@ -244,7 +248,7 @@ class PlaceKnowledge:
         regions = list(dict.fromkeys(p.region for p in places))
         if lang == "uz":
             if for_trip:
-                return f"Manzilingizda ko‘rish mumkin bo‘lgan joylar: {joined}."
+                return f"Manzilingizda koʻrish mumkin boʻlgan joylar: {joined}."
             if len(places) == 1:
                 return f"{joined} haqida bilganlarim:"
             if len(regions) == 1:
@@ -261,5 +265,5 @@ class PlaceKnowledge:
     @staticmethod
     def follow_up(lang: Lang) -> str:
         if lang == "uz":
-            return "U yerga borishni xohlaysizmi? Qayerdan va qachon yo‘lga chiqishingizni yozing."
+            return "U yerga borishni xohlaysizmi? Qayerdan va qachon yoʻlga chiqishingizni yozing."
         return "Want to go there? Tell me where you're starting from and when."

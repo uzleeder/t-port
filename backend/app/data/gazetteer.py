@@ -39,8 +39,8 @@ class AbroadPlace:
 COUNTRIES: dict[str, Country] = {
     c.code: c
     for c in (
-        Country("KZ", {"en": "Kazakhstan", "uz": "Qozog‘iston", "ru": "Казахстан"}),
-        Country("KG", {"en": "Kyrgyzstan", "uz": "Qirg‘iziston", "ru": "Киргизия"}),
+        Country("KZ", {"en": "Kazakhstan", "uz": "Qozogʻiston", "ru": "Казахстан"}),
+        Country("KG", {"en": "Kyrgyzstan", "uz": "Qirgʻiziston", "ru": "Киргизия"}),
         Country("TJ", {"en": "Tajikistan", "uz": "Tojikiston", "ru": "Таджикистан"}),
         Country("TM", {"en": "Turkmenistan", "uz": "Turkmaniston", "ru": "Туркменистан"}),
         Country("TR", {"en": "Türkiye", "uz": "Turkiya", "ru": "Турция"}),
@@ -57,10 +57,10 @@ PLACES: tuple[AbroadPlace, ...] = (
     AbroadPlace("intl-turkistan", "KZ", {"en": "Turkistan", "uz": "Turkiston", "ru": "Туркестан"}),
     # Kyrgyzstan
     AbroadPlace("intl-bishkek", "KG", {"en": "Bishkek", "uz": "Bishkek", "ru": "Бишкек"}),
-    AbroadPlace("intl-osh", "KG", {"en": "Osh", "uz": "O‘sh", "ru": "Ош"}),
+    AbroadPlace("intl-osh", "KG", {"en": "Osh", "uz": "Oʻsh", "ru": "Ош"}),
     # Tajikistan
     AbroadPlace("intl-dushanbe", "TJ", {"en": "Dushanbe", "uz": "Dushanbe", "ru": "Душанбе"}),
-    AbroadPlace("intl-khujand", "TJ", {"en": "Khujand", "uz": "Xo‘jand", "ru": "Худжанд"}),
+    AbroadPlace("intl-khujand", "TJ", {"en": "Khujand", "uz": "Xoʻjand", "ru": "Худжанд"}),
     # Turkmenistan
     AbroadPlace("intl-ashgabat", "TM", {"en": "Ashgabat", "uz": "Ashxobod", "ru": "Ашхабад"}),
     AbroadPlace("intl-turkmenabat", "TM", {"en": "Turkmenabat", "uz": "Turkmanobod", "ru": "Туркменабад"}),

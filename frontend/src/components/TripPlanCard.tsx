@@ -1,43 +1,45 @@
 import Link from "next/link";
 import type { Itinerary, TripBudget } from "@/lib/assistant";
 
+import { uzOut } from "@/lib/uz-alphabet";
+
 type Lang = "en" | "uz" | "ru";
 
 const L = {
   plan: { en: "Day-by-day plan", uz: "Kunlik reja", ru: "План по дням" },
   basisRoute: {
     en: "Following the route suggested in T-Port's guide to",
-    uz: "T-Port qo‘llanmasidagi yo‘nalish asosida:",
+    uz: "T-Port qoʻllanmasidagi yoʻnalish asosida:",
     ru: "По маршруту из путеводителя T-Port:",
   },
   basisGuide: {
     en: "Places from T-Port's guide to",
-    uz: "T-Port qo‘llanmasidagi joylar:",
+    uz: "T-Port qoʻllanmasidagi joylar:",
     ru: "Места из путеводителя T-Port:",
   },
   source: { en: "Source", uz: "Manba", ru: "Источник" },
   outing: { en: "Trip out", uz: "Shahardan tashqariga", ru: "Выезд" },
   free: {
     en: "No more places in the guide for this day.",
-    uz: "Bu kun uchun qo‘llanmada boshqa joy yo‘q.",
+    uz: "Bu kun uchun qoʻllanmada boshqa joy yoʻq.",
     ru: "Для этого дня в путеводителе больше нет мест.",
   },
   more: {
     en: "Also in the guide",
-    uz: "Qo‘llanmada yana",
+    uz: "Qoʻllanmada yana",
     ru: "Ещё в путеводителе",
   },
   guide: {
     en: "Open the guide",
-    uz: "Qo‘llanmani ochish",
+    uz: "Qoʻllanmani ochish",
     ru: "Открыть путеводитель",
   },
   costs: { en: "Costs", uz: "Xarajatlar", ru: "Расходы" },
-  unknown: { en: "unknown", uz: "noma’lum", ru: "неизвестно" },
-  notAdded: { en: "not added", uz: "qo‘shilmadi", ru: "не учтено" },
+  unknown: { en: "unknown", uz: "nomaʼlum", ru: "неизвестно" },
+  notAdded: { en: "not added", uz: "qoʻshilmadi", ru: "не учтено" },
   known: {
     en: "Known costs",
-    uz: "Ma’lum xarajatlar",
+    uz: "Maʼlum xarajatlar",
     ru: "Известные расходы",
   },
   budget: { en: "Your budget", uz: "Byudjetingiz", ru: "Ваш бюджет" },
@@ -83,7 +85,7 @@ function amount(a: string, currency: string): string {
 
 /** A plan made only from the guide's places; every stop links to the guide's source. */
 export function TripPlanCard({ plan, lang }: { plan: Itinerary; lang: Lang }) {
-  const t = (k: keyof typeof L) => L[k][lang];
+  const t = (k: keyof typeof L) => (lang === "uz" ? uzOut(L[k].uz) : L[k][lang]);
   return (
     <section
       aria-label={t("plan")}
@@ -192,7 +194,7 @@ export function TripBudgetCard({
   budget: TripBudget;
   lang: Lang;
 }) {
-  const t = (k: keyof typeof L) => L[k][lang];
+  const t = (k: keyof typeof L) => (lang === "uz" ? uzOut(L[k].uz) : L[k][lang]);
   return (
     <section
       aria-label={t("costs")}

@@ -134,7 +134,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         description=(
             "Check train schedules, current fares and available seats on the official railway website."
         ),
-        attribution_text="JSC O‘zbekiston temir yo‘llari (Uzbekistan Railways)",
+        attribution_text="JSC Oʻzbekiston temir yoʻllari (Uzbekistan Railways)",
         source_reference=(
             "railway.uz and eticket.railway.uz (forwards to eticket.uzrailpass.uz), opened 2026-11-24."
         ),

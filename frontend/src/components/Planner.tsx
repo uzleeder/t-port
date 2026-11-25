@@ -8,6 +8,7 @@ import { LocationCombobox } from "./LocationCombobox";
 import { ModeIcon } from "./ModeIcon";
 import { TAILogo } from "./TAILogo";
 import { TripSummaryCard } from "./TripSummaryCard";
+import { useLang } from "./LanguageSelect";
 import { TripBudgetCard, TripPlanCard } from "./TripPlanCard";
 import { ProviderOptions } from "./ProviderOptions";
 import { ApiError, clientApi } from "@/lib/api";
@@ -24,15 +25,10 @@ import {
   type PlaceAnswer,
 } from "@/lib/assistant";
 import { PLACE_IMAGE } from "@/lib/explore";
-import {
-  buildSearchQuery,
-  formatDuration,
-  formatMoney,
-  formatPriceRange,
-  localTime,
-  marketToday,
-  MODE_LABEL,
-} from "@/lib/format";
+import { fill, inLang, type Lang } from "@/lib/i18n";
+import { uzOut } from "@/lib/uz-alphabet";
+import { durationIn, TAI, TAI_MODE, TAI_PROMPTS, type TaiKey } from "@/lib/tai-i18n";
+import { buildSearchQuery, formatMoney, formatPriceRange, localTime, marketToday } from "@/lib/format";
 import { ALL_MODES, type Journey, type Location, type Mode, type ProviderOption, type SearchResponse, type SortKey } from "@/lib/types";
 
 type Message = {
@@ -45,22 +41,23 @@ type Message = {
   replyLang?: "en" | "uz" | "ru";
 };
 
-const REPHRASE = { en: "No, I’ll rephrase", uz: "Yo‘q, qayta yozaman", ru: "Нет, напишу иначе" } as const;
 type Tab = "recommended" | "cheapest" | "fastest" | "fewest" | "all";
 
-const PROMPTS = [
-  "Find the cheapest route from Tashkent to Samarkand tomorrow",
-  "What can I see in Khiva?",
-  "Fastest way from Tashkent to Bukhara on Friday",
-  "Buxoro haqida aytib bering",
+const PRIORITIES: { value: SortKey; label: TaiKey }[] = [
+  { value: "recommended", label: "priRecommended" },
+  { value: "price", label: "priPrice" },
+  { value: "duration", label: "priDuration" },
+  { value: "transfers", label: "priTransfers" },
 ];
 
-const PRIORITIES: { value: SortKey; label: string }[] = [
-  { value: "recommended", label: "Balanced (recommended)" },
-  { value: "price", label: "Cheapest" },
-  { value: "duration", label: "Fastest" },
-  { value: "transfers", label: "Fewest changes" },
-];
+/** Interface text in the page's language (the site's language switch). */
+function useTai() {
+  const lang = useLang();
+  const tr = (k: TaiKey, vars?: Record<string, string | number>) => fill(inLang(TAI[k], lang), vars);
+  return { lang, tr };
+}
+
+const modeName = (m: Mode, lang: Lang) => inLang(TAI_MODE[m], lang);
 
 interface Picks {
   recommended: Journey;
@@ -82,6 +79,7 @@ function pick(items: Journey[]): Picks | null {
 
 export function Planner() {
   const id = useId();
+  const { lang, tr } = useTai();
   const inputRef = useRef<HTMLInputElement>(null);
   const [origin, setOrigin] = useState<Location | null>(null);
   const [destination, setDestination] = useState<Location | null>(null);
@@ -136,8 +134,8 @@ export function Planner() {
         text:
           explanation ??
           (res.total
-            ? `I found ${res.total} option(s) from ${res.query.origin.name} to ${res.query.destination.name} and compared them for you.`
-            : `I couldn't find a matching journey for "${userText}" in the data T-Port currently has.`),
+            ? tr("found", { n: res.total, from: res.query.origin.name, to: res.query.destination.name })
+            : tr("notFound", { q: userText })),
       },
     ]);
   }
@@ -153,7 +151,8 @@ export function Planner() {
     try {
       const answer = await clientApi<InterpretResponse>("/api/v1/ai/interpret", {
         method: "POST",
-        body: JSON.stringify({ text: q, context: convo }),
+        // The page language decides the reply only when the message itself shows no language.
+        body: JSON.stringify({ text: q, context: convo, ui_language: lang }),
       });
       // Corrections T-AI made on its own are always shown, so the user can see what it read.
       setChips([...appliedCorrections(answer.understanding), ...understoodAs(answer.intent)]);
@@ -177,7 +176,7 @@ export function Planner() {
           ...m,
           {
             role: "assistant",
-            text: answer.clarification ?? answer.explanation ?? "Could you tell me more?",
+            text: answer.clarification ?? answer.explanation ?? tr("tellMore"),
             choices: [...confirmChoices(answer.understanding), ...(answer.quick_replies ?? [])],
             replyLang: answer.understanding?.reply_language,
           },
@@ -187,7 +186,7 @@ export function Planner() {
         await runSearch(answer.search_query, q, answer.explanation);
       }
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "T-AI is unavailable right now.");
+      setError(e instanceof ApiError ? e.message : tr("unavailable"));
     } finally {
       setPending(false);
     }
@@ -195,13 +194,18 @@ export function Planner() {
 
   async function planFromForm(e: React.FormEvent) {
     e.preventDefault();
-    if (!origin || !destination) return setError("Choose where you start and where you're going.");
-    if (origin.id === destination.id) return setError("Origin and destination must be different.");
-    const summary = `I want to go from ${origin.name} to ${destination.name} on ${date}${
-      mode === "all" ? "" : ` by ${MODE_LABEL[mode].toLowerCase()}`
-    }. Priority: ${PRIORITIES.find((p) => p.value === priority)?.label.toLowerCase()}, up to ${maxTransfers} change${
-      maxTransfers === 1 ? "" : "s"
-    }${maxPrice ? `, under ${Number(maxPrice).toLocaleString("en-US")} UZS` : ""}.`;
+    if (!origin || !destination) return setError(tr("chooseBoth"));
+    if (origin.id === destination.id) return setError(tr("sameOD"));
+    const pri = PRIORITIES.find((p) => p.value === priority)?.label ?? "priRecommended";
+    const summary = tr("formSummary", {
+      from: origin.name,
+      to: destination.name,
+      date,
+      mode: mode === "all" ? "" : tr("formMode", { mode: modeName(mode, lang).toLowerCase() }),
+      priority: tr(pri).toLowerCase(),
+      n: maxTransfers,
+      budget: maxPrice ? tr("formBudget", { amount: Number(maxPrice).toLocaleString("en-US") }) : "",
+    });
     setPending(true);
     setError(null);
     setChips([]);
@@ -219,39 +223,39 @@ export function Planner() {
       });
       await runSearch(qs, summary);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Search failed. Please try again.");
+      setError(err instanceof ApiError ? err.message : tr("searchFailed"));
     } finally {
       setPending(false);
     }
   }
 
   const tabs: [Tab, string, IconName][] = [
-    ["recommended", "Recommended", "sparkle"],
-    ["cheapest", "Cheapest", "coin"],
-    ["fastest", "Fastest", "clock"],
-    ["fewest", "Fewest changes", "route"],
-    ["all", `All options (${result?.total ?? 0})`, "compass"],
+    ["recommended", tr("tabRecommended"), "sparkle"],
+    ["cheapest", tr("tabCheapest"), "coin"],
+    ["fastest", tr("tabFastest"), "clock"],
+    ["fewest", tr("tabFewest"), "route"],
+    ["all", tr("tabAll", { n: result?.total ?? 0 }), "compass"],
   ];
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_21rem]">
       <section
-        aria-label="Conversation with T-AI"
+        aria-label={tr("conversation")}
         className="flex min-h-[36rem] flex-col rounded-3xl bg-surface p-5 shadow-soft"
       >
         <div className="flex-1 space-y-4" aria-live="polite">
           <Bubble role="assistant">
-            Hi! I&apos;m <strong>T-AI</strong>, T-Port&apos;s travel assistant. Tell me your trip and I&apos;ll find and
-            compare real options, or ask me about any of Uzbekistan&apos;s 14 regions and what to see there. I never
-            invent prices, times or facts: everything comes from listed sources.
+            {tr("hiBefore")}
+            <strong>T-AI</strong>
+            {tr("hiAfter")}
           </Bubble>
           {messages.length === 0 && (
             <div>
               <p className="mb-2 flex items-center gap-1.5 text-sm text-gold">
-                <Icon name="ai" className="h-4 w-4" /> Try asking
+                <Icon name="ai" className="h-4 w-4" /> {tr("tryAsking")}
               </p>
               <ul className="flex flex-wrap gap-2">
-                {PROMPTS.map((p) => (
+                {TAI_PROMPTS[lang].map((p) => (lang === "uz" ? uzOut(p) : p)).map((p) => (
                   <li key={p}>
                     <button
                       type="button"
@@ -295,7 +299,7 @@ export function Planner() {
                     onClick={() => inputRef.current?.focus()}
                     className="rounded-full px-3 py-1.5 text-sm ring-1 ring-line hover:bg-surface-2"
                   >
-                    {REPHRASE[m.replyLang ?? "en"]}
+                    {inLang(TAI.rephrase, m.replyLang ?? lang)}
                   </button>
                 </div>
               )}
@@ -322,7 +326,7 @@ export function Planner() {
             </div>
           )}
           {chips.length > 0 && (
-            <ul aria-label="Understood as" className="flex flex-wrap gap-1.5 pl-12">
+            <ul aria-label={tr("understoodAs")} className="flex flex-wrap gap-1.5 pl-12">
               {chips.map((c) => (
                 <li key={c} className="flex items-center gap-1 rounded-full bg-card px-2.5 py-1 text-xs">
                   <Icon name="check" className="h-3.5 w-3.5 text-success" /> {c}
@@ -332,7 +336,7 @@ export function Planner() {
           )}
           {pending && (
             <div role="status" className="flex items-center gap-3 pl-12 text-sm text-muted">
-              <TAILogo size={32} /> T-AI is thinking…
+              <TAILogo size={32} /> {tr("thinking")}
             </div>
           )}
           {error && (
@@ -343,7 +347,7 @@ export function Planner() {
 
           {picks && result && (
             <>
-              <div role="tablist" aria-label="Recommendation views" className="flex gap-2 overflow-x-auto pb-1">
+              <div role="tablist" aria-label={tr("views")} className="flex gap-2 overflow-x-auto pb-1">
                 {tabs.map(([key, label, icon]) => (
                   <button
                     key={key}
@@ -376,7 +380,7 @@ export function Planner() {
                           {j.legs.map((l) => l.operator).join(" + ")}
                         </span>
                         <span className="text-sm text-muted tabular-nums">
-                          {localTime(j.legs[0].departure_local)} · {formatDuration(j.total_minutes)}
+                          {localTime(j.legs[0].departure_local)} · {durationIn(j.total_minutes, lang)}
                         </span>
                         <span className="font-semibold text-gold tabular-nums">
                           {formatPriceRange(j.price, j.price_max, j.currency)}
@@ -387,19 +391,19 @@ export function Planner() {
                 </ul>
               ) : (
                 <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
-                  <PickCard kind="recommended" journey={picks.recommended} active={tab === "recommended"} />
-                  <PickCard kind="cheapest" journey={picks.cheapest} active={tab === "cheapest"} />
-                  <PickCard kind="fastest" journey={picks.fastest} active={tab === "fastest"} />
-                  <PickCard kind="fewest" journey={picks.fewest} active={tab === "fewest"} />
+                  <PickCard kind="recommended" journey={picks.recommended} active={tab === "recommended"} lang={lang} />
+                  <PickCard kind="cheapest" journey={picks.cheapest} active={tab === "cheapest"} lang={lang} />
+                  <PickCard kind="fastest" journey={picks.fastest} active={tab === "fastest"} lang={lang} />
+                  <PickCard kind="fewest" journey={picks.fewest} active={tab === "fewest"} lang={lang} />
                 </div>
               )}
-              <Insight picks={picks} result={result} />
+              <Insight picks={picks} result={result} lang={lang} />
               {query && (
                 <Link
                   href={`/search?${query}`}
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-sky hover:underline"
                 >
-                  See all {result.total} results with filters <Icon name="arrowRight" className="h-4 w-4" />
+                  {tr("seeAll", { n: result.total })} <Icon name="arrowRight" className="h-4 w-4" />
                 </Link>
               )}
             </>
@@ -426,7 +430,7 @@ export function Planner() {
         >
           <Icon name="ai" className="h-5 w-5 shrink-0" />
           <label htmlFor={`${id}-ask`} className="sr-only">
-            Ask T-AI
+            {tr("askLabel")}
           </label>
           <input
             ref={inputRef}
@@ -434,7 +438,7 @@ export function Planner() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={500}
-            placeholder="Ask T-AI about a trip or a place…"
+            placeholder={tr("placeholder")}
             className="min-w-0 flex-1 bg-transparent py-2 text-sm text-ink outline-none placeholder:text-muted/80"
           />
           <button
@@ -443,7 +447,7 @@ export function Planner() {
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue text-white disabled:opacity-40"
           >
             <Icon name="send" className="h-4 w-4" />
-            <span className="sr-only">Send</span>
+            <span className="sr-only">{tr("send")}</span>
           </button>
         </form>
         {convo && (
@@ -457,40 +461,40 @@ export function Planner() {
             }}
             className="mt-2 text-xs text-muted underline hover:text-ink"
           >
-            New trip (forget this conversation)
+            {tr("newTrip")}
           </button>
         )}
       </section>
 
       <form
         onSubmit={planFromForm}
-        aria-label="Plan your trip"
+        aria-label={tr("planTitle")}
         className="grid h-fit gap-4 rounded-3xl bg-surface p-5 shadow-soft md:grid-cols-2 md:gap-x-6 xl:sticky xl:top-24 xl:grid-cols-1"
       >
         <div className="flex items-start gap-3 md:col-span-2 xl:col-span-1">
           <Icon name="compass" className="mt-0.5 h-6 w-6 text-sky" />
           <div>
-            <p className="text-lg font-semibold">Plan your trip</p>
-            <p className="text-sm text-muted">Tell T-AI your travel preferences.</p>
+            <p className="text-lg font-semibold">{tr("planTitle")}</p>
+            <p className="text-sm text-muted">{tr("planSub")}</p>
           </div>
         </div>
         <div className="h-fit space-y-3 rounded-2xl bg-card p-3">
           <LocationCombobox
-            label="From"
+            label={tr("from_")}
             name="origin"
             value={origin}
             onChange={setOrigin}
-            placeholder="City or region"
+            placeholder={tr("cityOrRegion")}
           />
           <LocationCombobox
-            label="To"
+            label={tr("to")}
             name="destination"
             value={destination}
             onChange={setDestination}
-            placeholder="City or region"
+            placeholder={tr("cityOrRegion")}
           />
           <label htmlFor={`${id}-date`} className="block text-xs font-medium text-muted">
-            Travel date
+            {tr("date")}
             <input
               id={`${id}-date`}
               type="date"
@@ -502,40 +506,40 @@ export function Planner() {
         </div>
         <div className="space-y-3">
           <p className="flex items-center gap-2 text-sm font-semibold">
-            <Icon name="sparkle" className="h-4 w-4 text-gold" /> Travel preferences
+            <Icon name="sparkle" className="h-4 w-4 text-gold" /> {tr("prefs")}
           </p>
           <Select
             id={`${id}-mode`}
-            label="Preferred transport"
+            label={tr("mode")}
             value={mode}
             onChange={(v) => setMode(v as Mode | "all")}
           >
-            <option value="all">Any (all modes)</option>
+            <option value="all">{tr("anyMode")}</option>
             {ALL_MODES.map((m) => (
               <option key={m} value={m}>
-                {MODE_LABEL[m]}
+                {modeName(m, lang)}
               </option>
             ))}
           </Select>
-          <Select id={`${id}-priority`} label="Priority" value={priority} onChange={(v) => setPriority(v as SortKey)}>
+          <Select id={`${id}-priority`} label={tr("priority")} value={priority} onChange={(v) => setPriority(v as SortKey)}>
             {PRIORITIES.map((p) => (
               <option key={p.value} value={p.value}>
-                {p.label}
+                {tr(p.label)}
               </option>
             ))}
           </Select>
           <Select
             id={`${id}-changes`}
-            label="Max transfers"
+            label={tr("maxTransfers")}
             value={String(maxTransfers)}
             onChange={(v) => setMaxTransfers(Number(v) as 0 | 1 | 2)}
           >
-            <option value="0">Direct only</option>
-            <option value="1">Up to 1 transfer</option>
-            <option value="2">Up to 2 transfers</option>
+            <option value="0">{tr("directOnly")}</option>
+            <option value="1">{tr("upTo1")}</option>
+            <option value="2">{tr("upTo2")}</option>
           </Select>
           <label htmlFor={`${id}-budget`} className="block text-xs font-medium text-muted">
-            Budget (UZS, optional)
+            {tr("budget")}
             <input
               id={`${id}-budget`}
               type="number"
@@ -544,7 +548,7 @@ export function Planner() {
               step={1000}
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              placeholder="Any"
+              placeholder={tr("any")}
               className="mt-1 w-full rounded-xl border border-line bg-card px-3 py-2.5 text-sm text-ink"
             />
           </label>
@@ -554,7 +558,7 @@ export function Planner() {
           disabled={pending}
           className="btn-gold flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 font-bold disabled:opacity-60 md:col-span-2 xl:col-span-1"
         >
-          <Icon name="ai" className="h-5 w-5" /> Plan with T-AI
+          <Icon name="ai" className="h-5 w-5" /> {tr("submit")}
         </button>
       </form>
     </div>
@@ -591,6 +595,7 @@ function Select({
 
 function Bubble({ role, children }: { role: "user" | "assistant"; children: React.ReactNode }) {
   const mine = role === "user";
+  const { tr } = useTai();
   return (
     <div className={`flex items-start gap-3 ${mine ? "flex-row-reverse" : ""}`}>
       {mine ? (
@@ -603,23 +608,34 @@ function Bubble({ role, children }: { role: "user" | "assistant"; children: Reac
       <div
         className={`max-w-[46rem] rounded-2xl px-4 py-3 text-sm leading-relaxed ${mine ? "bg-blue/20 ring-1 ring-blue/40" : "bg-card"}`}
       >
-        <span className="sr-only">{mine ? "You: " : "T-AI: "}</span>
+        <span className="sr-only">{mine ? tr("you") : "T-AI: "}</span>
         {children}
       </div>
     </div>
   );
 }
 
-const KIND: Record<"recommended" | "cheapest" | "fastest" | "fewest", { title: string; icon: IconName; tone: string }> =
+const KIND: Record<"recommended" | "cheapest" | "fastest" | "fewest", { title: TaiKey; icon: IconName; tone: string }> =
   {
-    recommended: { title: "Recommended", icon: "sparkle", tone: "btn-gold" },
-    cheapest: { title: "Cheapest", icon: "coin", tone: "bg-success text-white" },
-    fastest: { title: "Fastest", icon: "clock", tone: "bg-blue text-white" },
-    fewest: { title: "Fewest changes", icon: "route", tone: "bg-violet text-white" },
+    recommended: { title: "kindRecommended", icon: "sparkle", tone: "btn-gold" },
+    cheapest: { title: "kindCheapest", icon: "coin", tone: "bg-success text-white" },
+    fastest: { title: "kindFastest", icon: "clock", tone: "bg-blue text-white" },
+    fewest: { title: "kindFewest", icon: "route", tone: "bg-violet text-white" },
   };
 
-function PickCard({ kind, journey, active }: { kind: keyof typeof KIND; journey: Journey; active: boolean }) {
+function PickCard({
+  kind,
+  journey,
+  active,
+  lang,
+}: {
+  kind: keyof typeof KIND;
+  journey: Journey;
+  active: boolean;
+  lang: Lang;
+}) {
   const k = KIND[kind];
+  const tr = (key: TaiKey, vars?: Record<string, string | number>) => fill(inLang(TAI[key], lang), vars);
   const first = journey.legs[0];
   const last = journey.legs[journey.legs.length - 1];
   return (
@@ -631,13 +647,13 @@ function PickCard({ kind, journey, active }: { kind: keyof typeof KIND; journey:
       <div className="relative flex h-20 items-end bg-gradient-to-br from-[#14306e] via-[#1d3f8f] to-[#3a2a7a] p-3">
         <ModeIcon mode={journey.modes[0]} className="absolute right-3 top-3 h-10 w-10 text-white/25" />
         <span className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${k.tone}`}>
-          <Icon name={k.icon} className="h-3.5 w-3.5" /> {k.title}
+          <Icon name={k.icon} className="h-3.5 w-3.5" /> {tr(k.title)}
         </span>
       </div>
       <div className="flex flex-1 flex-col p-4">
         <p className="flex items-center gap-2 font-semibold">
           <ModeIcon mode={journey.modes[0]} className="h-4 w-4 text-sky" />
-          {journey.modes.map((m) => MODE_LABEL[m]).join(" + ")}
+          {journey.modes.map((m) => modeName(m, lang)).join(" + ")}
         </p>
         <p className="text-xs text-muted">
           {first.origin.name} → {last.destination.name}
@@ -646,19 +662,19 @@ function PickCard({ kind, journey, active }: { kind: keyof typeof KIND; journey:
           <span className="font-semibold tabular-nums">
             {first.departure_local
               ? `${localTime(first.departure_local)} – ${localTime(last.arrival_local)}`
-              : "Flexible"}
+              : tr("flexible")}
           </span>
-          <span className="text-muted">{formatDuration(journey.total_minutes)}</span>
+          <span className="text-muted">{durationIn(journey.total_minutes, lang)}</span>
         </p>
         <p className="mt-2 flex flex-wrap gap-1.5 text-xs">
           <span className="rounded-full bg-surface-2 px-2 py-0.5">
-            {journey.transfers === 0 ? "Direct" : `${journey.transfers} change(s)`}
+            {journey.transfers === 0 ? tr("direct") : tr("changes", { n: journey.transfers })}
           </span>
-          {journey.is_demo && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-gold">Demo data</span>}
+          {journey.is_demo && <span className="rounded-full bg-gold/15 px-2 py-0.5 text-gold">{tr("demo")}</span>}
         </p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-4">
           <span className="text-sm text-muted">
-            from{" "}
+            {tr("from")}{" "}
             <span className="text-lg font-bold text-gold tabular-nums">
               {formatPriceRange(journey.price, journey.price_max, journey.currency)}
             </span>
@@ -668,7 +684,7 @@ function PickCard({ kind, journey, active }: { kind: keyof typeof KIND; journey:
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full btn-gold"
           >
             <Icon name="arrowRight" className="h-4 w-4" />
-            <span className="sr-only">Select route</span>
+            <span className="sr-only">{tr("selectRoute")}</span>
           </Link>
         </div>
       </div>
@@ -677,26 +693,34 @@ function PickCard({ kind, journey, active }: { kind: keyof typeof KIND; journey:
 }
 
 /** Facts about the recommended pick, computed from the results (no invented claims). */
-function Insight({ picks, result }: { picks: Picks; result: SearchResponse }) {
+function Insight({ picks, result, lang }: { picks: Picks; result: SearchResponse; lang: Lang }) {
+  const tr = (key: TaiKey, vars?: Record<string, string | number>) => fill(inLang(TAI[key], lang), vars);
+  const d = (min: number) => durationIn(min, lang);
   const r = picks.recommended;
   const facts: string[] = [];
-  if (r.id === picks.fastest.id) facts.push(`${formatDuration(r.total_minutes)} — the fastest option`);
-  else facts.push(`${formatDuration(r.total_minutes)} (fastest is ${formatDuration(picks.fastest.total_minutes)})`);
-  facts.push(r.transfers === 0 ? "Direct (no transfers)" : `${r.transfers} transfer(s), connections checked`);
-  if (r.id === picks.cheapest.id) facts.push("Cheapest listed fare");
-  else facts.push(`${formatMoney(Number(r.price) - Number(picks.cheapest.price), r.currency)} more than the cheapest`);
+  if (r.id === picks.fastest.id) facts.push(tr("fastestOption", { d: d(r.total_minutes) }));
+  else facts.push(tr("fastestIs", { d: d(r.total_minutes), f: d(picks.fastest.total_minutes) }));
+  facts.push(r.transfers === 0 ? tr("directNoTransfers") : tr("transfersChecked", { n: r.transfers }));
+  if (r.id === picks.cheapest.id) facts.push(tr("cheapestFare"));
+  else
+    facts.push(
+      tr("moreThanCheapest", { amount: formatMoney(Number(r.price) - Number(picks.cheapest.price), r.currency) }),
+    );
   return (
     <section
-      aria-label="T-AI insight"
+      aria-label={tr("insight")}
       className="flex flex-wrap items-center gap-4 rounded-2xl bg-gradient-to-r from-violet/20 via-blue/10 to-transparent p-4 ring-1 ring-violet/40"
     >
       <p className="flex items-center gap-2 font-semibold">
-        <Icon name="ai" className="h-6 w-6" /> T-AI Insight
+        <Icon name="ai" className="h-6 w-6" /> {tr("insight")}
       </p>
       <div className="min-w-0 flex-1 text-sm sm:border-l sm:border-line sm:pl-4">
         <p>
-          I recommend the <strong>{r.modes.map((m) => MODE_LABEL[m]).join(" + ")}</strong> by{" "}
-          {r.legs.map((l) => l.operator).join(" + ")} — the top result for your priority among {result.total} option(s).
+          {tr("insightText", {
+            modes: r.modes.map((m) => modeName(m, lang)).join(" + "),
+            ops: r.legs.map((l) => l.operator).join(" + "),
+            n: result.total,
+          })}
         </p>
         <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           {facts.map((f) => (
@@ -722,18 +746,18 @@ const PLACE_LABELS = {
   },
   uz: {
     history: "Tarix va ahamiyat",
-    see: "Nimalarni ko‘rish mumkin",
+    see: "Nimalarni koʻrish mumkin",
     tip: "Tashrif uchun maslahat",
     more: "Batafsil",
     sources: "Manbalar",
-    journeys: "Yo‘nalishlar:",
+    journeys: "Yoʻnalishlar:",
     art: "Rasm · UzLeeder Studio",
   },
 } as const;
 
 /** One place from T-AI's knowledge: quoted text, its sources, and where to go next. */
 function PlaceAnswerCard({ place: p, lang }: { place: PlaceAnswer; lang: "en" | "uz" }) {
-  const t = PLACE_LABELS[lang];
+  const t = lang === "uz" ? Object.fromEntries(Object.entries(PLACE_LABELS.uz).map(([k, v]) => [k, uzOut(v)])) as Record<keyof typeof PLACE_LABELS.uz, string> : PLACE_LABELS.en;
   const origin = p.city_id === "tashkent" ? "samarkand" : "tashkent";
   return (
     <article lang={lang} aria-label={p.name} className="overflow-hidden rounded-2xl bg-surface ring-1 ring-line">

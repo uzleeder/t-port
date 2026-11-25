@@ -3,6 +3,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { clientApi } from "@/lib/api";
 import type { Location, Page } from "@/lib/types";
+import { T } from "./T";
+
+const NO_MATCH = { en: "No matching location.", uz: "Mos joy topilmadi.", ru: "Подходящее место не найдено." };
 
 interface Props {
   label: string;
@@ -117,7 +120,9 @@ export function LocationCombobox({ label, name, value, onChange, placeholder }: 
         >
           {error && <li className="px-3 py-2 text-sm text-danger">{error}</li>}
           {!error && items.length === 0 && (
-            <li className="px-3 py-2 text-sm text-muted">No matching location.</li>
+            <li className="px-3 py-2 text-sm text-muted">
+              <T tr={NO_MATCH} />
+            </li>
           )}
           {items.map((loc, i) => (
             <li

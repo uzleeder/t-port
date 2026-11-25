@@ -23,6 +23,8 @@ from functools import cache
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "region_guide.json"
+# The same guide in Uzbek (official Latin), translated from the English text; see its "about".
+DATA_UZ = DATA.with_name("region_guide_uz.json")
 
 MAX_DAYS = 14
 STOPS_PER_DAY = 3
@@ -105,6 +107,22 @@ def _guides() -> dict[str, _Guide]:
             )
         out[rid] = _Guide(intro=g["intro"], route=g["route"], stops=tuple(stops))
     return out
+
+
+@cache
+def _uzbek() -> dict:
+    return json.loads(DATA_UZ.read_text(encoding="utf-8"))["regions"]
+
+
+def translated(region_id: str, slug: str, lang: str) -> dict[str, str] | None:
+    """Name, text and location of a guide place in ``lang`` (only Uzbek besides English)."""
+    if lang != "uz":
+        return None
+    return _uzbek().get(region_id, {}).get("places", {}).get(slug)
+
+
+def intro_in(region_id: str, lang: str) -> str | None:
+    return _uzbek().get(region_id, {}).get("intro") if lang == "uz" else None
 
 
 def guide_regions() -> frozenset[str]:

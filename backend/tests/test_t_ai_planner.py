@@ -13,6 +13,7 @@ import pytest
 
 from app.ai.budget import Fare, build_budget, trip_days, trip_nights
 from app.ai.itinerary import DATA, MAX_DAYS, build_itinerary, guide_regions, guide_stops
+from app.ai.language import uz_out
 from app.ai.trip import Rate, TripDetails, extract_trip, without_prices
 from app.api.v1.plan_schemas import cheapest_real_fare
 from app.data.regions import REGIONS
@@ -273,7 +274,7 @@ def test_plan_in_russian_and_uzbek(client):
         and uz["itinerary"]["days"][2]["label"] == "Bittasini tanlang"
     )
     lodging = next(line for line in uz["budget"]["lines"] if line["category"] == "lodging")
-    assert lodging["amount"] == "1500000" and lodging["detail"] == "500 000 UZS × 3 kecha"
+    assert lodging["amount"] == "1500000" and lodging["detail"] == uz_out("500 000 UZS × 3 kecha")
 
 
 def test_the_plan_follows_the_conversation(client):
