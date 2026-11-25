@@ -55,8 +55,9 @@ a missing date is now asked for instead of assumed (see below)._
 * **Missing date** — with origin and destination known but no date, T-AI asks ("Which day do you
   want to travel from Tashkent to Bukhara?") with Today/Tomorrow replies, and runs no search.
   (AI-01/02's `intent.date_assumed` was removed.)
-* **Questions are chosen in this order**: confirm a correction → place not known (e.g. "T-AI covers
-  places in Uzbekistan for now, and “Istanbul” isn't one it knows yet") → dates that contradict the
+* **Questions are chosen in this order**: confirm a correction → place not known at all (e.g. "T-AI
+  covers places in Uzbekistan for now, and “Reykjavik” isn't one it knows yet"; known places abroad
+  get the answer described below) → dates that contradict the
   stated days/nights → other validation problems → destination → dates/origin → date. Only one
   question per turn.
 * **Trips beyond the search window** (90 days): the trip is kept and T-AI says transport can't be
