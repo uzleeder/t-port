@@ -91,3 +91,39 @@ test("T-AI asks before acting on an uncertain correction, in Russian", async ({ 
   // After the yes, T-AI searches: an answer about options (or the provider fallback) follows.
   await expect(chat).toContainText(/option|verify/i);
 });
+
+test("T-AI remembers the trip, asks for the date and searches when it is given", async ({ page }) => {
+  await page.goto("/planner");
+  await page.getByLabel("Ask T-AI").fill("Toshkntdan samrqandga oilam blan boraman");
+  await page.getByRole("button", { name: "Send" }).click();
+  const chat = page.getByRole("region", { name: "Conversation with T-AI" });
+  // Asked in Uzbek, with one-tap answers; nothing is searched or invented yet.
+  await expect(chat).toContainText("Samarqand: sayohat qachon va necha kunga?");
+  const card = page.getByRole("region", { name: "Sayohatingiz" });
+  await expect(card).toContainText("Toshkent → Samarqand");
+  await expect(card).toContainText("oila bilan");
+  await chat.getByRole("button", { name: "Ertaga" }).click();
+  // The answer "ertaga" completes the remembered trip and runs the search.
+  await expect(chat).toContainText("Toshkent → Samarqand, ");
+  await expect(card).toContainText("Toshkent → Samarqand");
+  await page.getByRole("button", { name: /New trip/ }).click();
+  await expect(card).toHaveCount(0);
+});
+
+test("T-AI keeps earlier answers when only one detail changes", async ({ page }) => {
+  await page.goto("/planner");
+  const send = async (text: string) => {
+    await page.getByLabel("Ask T-AI").fill(text);
+    await page.getByRole("button", { name: "Send" }).click();
+  };
+  await send("I want to visit Samarkand.");
+  await expect(page.getByRole("region", { name: "Conversation with T-AI" })).toContainText("Want to go there?");
+  await send("For three days, two adults and one child");
+  const card = page.getByRole("region", { name: "Your trip so far" });
+  await expect(card).toContainText("Samarkand");
+  await expect(card).toContainText("3 days");
+  await send("Reduce the budget to $300.");
+  await expect(card).toContainText("$300");
+  await expect(card).toContainText("2 adults, 1 child");
+  await expect(card).toContainText("3 days");
+});

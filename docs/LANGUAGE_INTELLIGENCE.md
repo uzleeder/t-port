@@ -26,8 +26,10 @@ case endings, common words). Returns `uz-Latn | uz-Cyrl | ru | en | unknown`, a 
 of evidence), whether the message is mixed, and the reply language (`uz` for both Uzbek scripts,
 `ru`, `en`). Benchmark accuracy: 100% on 40 hand-written cases (small set; see EVALUATION.md).
 
-T-AI's confirmation questions use the reply language. Search explanations are still English-only;
-localising them is milestone AI-03.
+Since AI-03 everything T-AI writes uses the reply language: questions, quick replies, validation
+problems, trip notes and search explanations (`app/ai/messages.py`). Place names are shown in the
+reply language when the catalogue has that spelling (Toshkent, Ташкент); a route is written
+"Toshkent → Samarqand" so no grammatical case endings have to be generated.
 
 ## Privacy
 

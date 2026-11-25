@@ -154,7 +154,10 @@ def merge(
     if travel_date is None and trip.start_date:
         travel_date = trip.start_date.isoformat()
 
-    modes = list(raw.modes) if (raw.modes or raw.excluded_modes) else list(state.modes)
+    raw_modes = list(raw.modes)
+    if "flights" in trip_new.budget_excludes and raw_modes == ["flight"]:
+        raw_modes = []  # "budget excluding flights" names flights; it doesn't ask to fly
+    modes = raw_modes if (raw_modes or raw.excluded_modes) else list(state.modes)
     updates: dict = {
         "origin_id": origin,
         "destination_id": destination,

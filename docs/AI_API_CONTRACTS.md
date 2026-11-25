@@ -1,37 +1,67 @@
 # T-AI API contract
 
-_`POST /api/v1/ai/interpret` · milestone AI-01/02 additions are backward-compatible._
+_`POST /api/v1/ai/interpret` · additions in AI-01/02 and AI-03 are backward-compatible, except that
+a missing date is now asked for instead of assumed (see below)._
 
-Request: `{"text": "Toshkntdan samrqandga ertaga"}` (1–500 characters after trimming; rate limited).
+## Request
 
-New in the response:
+```json
+{"text": "Toshkntdan samrqandga oilam blan boraman", "context": null}
+```
+
+* `text`: 1–500 characters after trimming; rate limited.
+* `context` (AI-03): the `state` object from T-AI's previous answer, or omitted/null to start
+  fresh. It is **re-validated on every request**: unknown place ids and past dates are dropped,
+  numbers are bounded (e.g. adults ≤ 30), vocabularies are fixed; out-of-range values → 422.
+  Nothing about the conversation is stored on the server.
+
+## Response (fields added by the AI milestones)
 
 ```json
 "understanding": {
-  "original": "Toshkntdan samrqandga ertaga",
-  "normalized": "Toshkntdan samrqandga ertaga",
-  "corrected": "Toshkentdan Samarqandga ertaga",
-  "language": "uz-Latn",
-  "language_confidence": 1.0,
-  "mixed_languages": [],
-  "reply_language": "uz",
-  "corrections": [
-    {"original": "Toshkntdan", "corrected": "Toshkentdan", "location_id": "tashkent",
-     "confidence": 0.909, "action": "auto", "role": "origin"},
-    {"original": "samrqandga", "corrected": "Samarqandga", "location_id": "samarkand",
-     "confidence": 0.924, "action": "auto", "role": "destination"}
-  ],
+  "original": "Toshkntdan samrqandga oilam blan boraman",
+  "normalized": "Toshkntdan samrqandga oilam blan boraman",
+  "corrected": "Toshkentdan Samarqandga oilam blan boraman",
+  "language": "uz-Latn", "language_confidence": 1.0, "mixed_languages": [], "reply_language": "uz",
+  "corrections": [{"original": "Toshkntdan", "corrected": "Toshkentdan", "location_id": "tashkent",
+                   "confidence": 0.909, "action": "auto", "role": "origin"}, …],
   "suggested_text": null,
   "ambiguous": []
+},
+"needs_clarification": true,
+"clarification": "Samarqand: sayohat qachon va necha kunga?",
+"quick_replies": [{"label": "Bugun", "text": "bugun"}, {"label": "Ertaga", "text": "ertaga"}],
+"state": {"origin_id": "tashkent", "destination_id": "samarkand", "travel_date": null, "modes": [],
+          "trip": {"family": true, …}, "pending": "trip_dates", "turns": 1},
+"trip": {
+  "origin": "Toshkent", "destination": "Samarqand", "start_date": null, "end_date": null,
+  "days": null, "nights": null, "calendar_days": null,
+  "travellers": {"adults": null, "children": null, "child_ages": [], "people": null, "family": true},
+  "budget": null, "interests": [], "stay": [], "plan_requested": false,
+  "notes": [], "missing": ["dates", "travellers"], "itinerary_available": false
 }
-"intent": { …, "date_assumed": false }
 ```
 
-* `confidence` is the matcher's score (0..1), not a calibrated probability.
-* When `suggested_text` is set or `ambiguous` is non-empty, `needs_clarification` is `true`,
-  `clarification` holds the question in the user's language, and no search is run. To confirm,
-  send `suggested_text` (or the corrected text with a candidate's `replacement`) as the next
-  request. `ambiguous[].candidates[]` = `{id, name, replacement}`.
-* `intent.date_assumed` is `true` when no date was given; the explanation then starts with
-  "You didn't give a date, so these are for today…".
-* `engine` is always `rules` today. The external `anthropic` engine was removed.
+* **`state`** — send it back as `context` with the next message. A new message changes only what it
+  states ("Reduce the budget to $300" keeps destination, dates and travellers). Reset words
+  ("new trip", "yangi sayohat", "заново") clear it. `pending` records what T-AI just asked, so a
+  bare answer ("Toshkent", "ertaga") fills that slot.
+* **`trip`** — present when the conversation is about a trip (travellers, length, dates range,
+  interests, stay or a plan request). Only stated values; `budget.currency` is as stated and never
+  converted; `notes` are facts in the reply language ("6 calendar days and 5 nights", "No year was
+  given, so I assumed 2027"); `missing` lists what is still unknown. `itinerary_available` is false:
+  day-by-day plans and cost estimates are not built yet.
+* **`quick_replies`** — one-tap answers; send `text` as the next message (with `state`).
+* **Missing date** — with origin and destination known but no date, T-AI asks ("Which day do you
+  want to travel from Tashkent to Bukhara?") with Today/Tomorrow replies, and runs no search.
+  (AI-01/02's `intent.date_assumed` was removed.)
+* **Questions are chosen in this order**: confirm a correction → place not known (e.g. "T-AI covers
+  places in Uzbekistan for now, and “Istanbul” isn't one it knows yet") → dates that contradict the
+  stated days/nights → other validation problems → destination → dates/origin → date. Only one
+  question per turn.
+* **Trips beyond the search window** (90 days): the trip is kept and T-AI says transport can't be
+  checked for that date yet (`needs_clarification: false`, no results).
+* **Language** — `clarification`, `explanation`, quick replies and trip notes are in
+  `understanding.reply_language` (en, uz or ru).
+* `confidence` is the place matcher's score (0..1), not a calibrated probability.
+* `engine` is always `rules`; no external AI API is called.

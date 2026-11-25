@@ -6,13 +6,20 @@ import json
 import time
 from dataclasses import dataclass
 from datetime import date, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 from app.ai.benchmarks.synthetic import NEGATIVES, synthetic_cases
+from app.ai.trip import TripDetails, extract_trip
 from app.ai.understanding import Understander
 from app.services.catalog import LocationCatalog
 
 CASES = Path(__file__).with_name("language_cases.jsonl")
+TRIP_CASES = Path(__file__).with_name("trip_cases.jsonl")
+TRIP_FIELDS = (
+    "adults", "people", "children", "child_ages", "family", "days", "nights", "start_date", "end_date",
+    "budget_amount", "budget_currency", "budget_excludes", "interests", "stay", "plan_requested",
+)  # fmt: skip
 TODAY = date(2026, 11, 24)
 
 
@@ -33,6 +40,10 @@ class Report:
     synthetic_total: int
     false_positive_rate: float  # everyday words T-AI asked about ("did you mean …?")
     false_positive_auto_rate: float  # everyday words silently turned into places (must be 0)
+    trip_case_accuracy: float  # trip-detail cases where every extracted field is exactly right
+    trip_field_accuracy: float  # share of expected fields extracted correctly (and nothing extra)
+    trip_total: int
+    trip_failures: list[str]
     p95_latency_ms: float
 
     def as_dict(self) -> dict:
@@ -82,6 +93,20 @@ def evaluate(catalog: LocationCatalog, *, auto: float | None = None, suggest: fl
     fp = sum(bool(c) for c in neg)
     fp_auto = sum(any(x.action == "auto" for x in c) for c in neg)
 
+    trip_ok = field_ok = field_n = 0
+    trip_failures: list[str] = []
+    trip_cases = [json.loads(x) for x in TRIP_CASES.read_text(encoding="utf-8").splitlines() if x.strip()]
+    for c in trip_cases:
+        got = _trip_fields(extract_trip(c["text"], TODAY))
+        want = c["expect"]
+        keys = set(got) | set(want)
+        field_n += len(keys)
+        field_ok += sum(got.get(k) == want.get(k) for k in keys)
+        if got == want:
+            trip_ok += 1
+        else:
+            trip_failures.append(f"{c['id']}: got {got}, expected {want}")
+
     timings.sort()
     return Report(
         route_accuracy=round(route_ok / len(cases), 3),
@@ -95,5 +120,26 @@ def evaluate(catalog: LocationCatalog, *, auto: float | None = None, suggest: fl
         synthetic_total=len(syn),
         false_positive_rate=round(fp / len(NEGATIVES), 3),
         false_positive_auto_rate=round(fp_auto / len(NEGATIVES), 3),
+        trip_case_accuracy=round(trip_ok / len(trip_cases), 3),
+        trip_field_accuracy=round(field_ok / field_n, 3) if field_n else 1.0,
+        trip_total=len(trip_cases),
+        trip_failures=trip_failures,
         p95_latency_ms=round(timings[int(len(timings) * 0.95) - 1], 1),
     )
+
+
+def _trip_fields(t: TripDetails) -> dict:
+    """Comparable view of the stated trip fields (dates as MM-DD, since the year is inferred)."""
+    out: dict = {}
+    for f in TRIP_FIELDS:
+        v = getattr(t, f)
+        if v in (None, (), False):
+            continue
+        if isinstance(v, date):
+            v = v.strftime("%m-%d")
+        elif isinstance(v, Decimal):
+            v = format(v.normalize(), "f")
+        elif isinstance(v, tuple):
+            v = sorted(v) if v and isinstance(v[0], str) else list(v)
+        out[f] = v
+    return out

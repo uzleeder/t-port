@@ -123,6 +123,8 @@ def test_benchmark_meets_acceptance_thresholds(catalog):
     assert r.synthetic_wrong == 0.0  # never the wrong place
     assert r.false_positive_auto_rate == 0.0  # never silently turn a word into a place
     assert r.false_positive_rate <= 0.05
+    assert r.trip_case_accuracy >= 0.9, r.trip_failures  # AI-03 trip details
+    assert r.trip_field_accuracy >= 0.97
 
 
 # --- the specification's scenarios through the API ------------------------------------------------

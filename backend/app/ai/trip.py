@@ -50,8 +50,8 @@ _MONTH_RE = (
 
 _INTERESTS = {
     "history": r"histor|heritage|tarix|истори|достопримечат|ancient|qadimiy",
-    "kids": r"child(?:ren)?'?s? (?:attraction|activit|park)|kids|bolalar uchun|детск|для детей|aquapark|zoo|hayvonot",
-    "food": r"\bfood|cuisine|restaurant|taom|oshxona|ovqat|кухн|\bеда|ресторан|plov|osh\b",
+    "kids": r"child(?:ren)?'?s? (?:attraction|activit|park)|kids'? (?:attraction|activit|park|club)|for (?:the )?kids|bolalar uchun|детск|для детей|aquapark|zoo|hayvonot",
+    "food": r"\bfood|cuisine|restaurant|taom|oshxona|ovqat|кухн|\bеда|ресторан|plov|\bosh\b",
     "nature": r"nature|mountain|lake|tabiat|tog'|tog\b|ko'l|природ|горы|озер",
     "museums": r"museum|muzey|музе",
     "shopping": r"shopping|bazaar|market|bozor|рынок|базар|шопинг",
@@ -215,12 +215,12 @@ def extract_trip(text: str, today: date) -> TripDetails:
     m = re.search(rf"{_NUM}\s*(?:[- ]?)?(?:\w+[- ]year[- ]old\s+|yoshli\s+|летн\w+\s+)?{_CHILD}", t)
     if m:
         out["children"] = _num(m.group(1))
-    ages = [
-        _num(a)
-        for a in re.findall(
-            rf"{_NUM}[- ]?(?:years?[- ]old|yosh(?:li|da)?|(?:-?ти|-?х)?\s*лет(?:н\w+)?|год(?:а|ик)?)", t
-        )
-    ]
+    age_unit = r"(?:years?[- ]old|yosh(?:li|da)?|(?:-?ти|-?х)?\s*лет(?:н\w+)?|год(?:а|ик)?)"
+    ages = []
+    # "5 va 9 yosh", "5 and 9 years old", "5 и 9 лет": every number before the unit is an age.
+    for group in re.finditer(rf"((?:{_NUM}\s*(?:,|va|and|и)\s*)+){_NUM}[- ]?{age_unit}", t):
+        ages += [_num(a) for a in re.findall(rf"\b{_NUM}\b", group.group(1))]
+    ages += [_num(a) for a in re.findall(rf"{_NUM}[- ]?{age_unit}", t)]
     ages = [a for a in ages if a is not None and a < 18]
     if ages:
         out["child_ages"] = tuple(ages)

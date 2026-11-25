@@ -15,7 +15,9 @@ const L = {
   days: { en: "days", uz: "kun", ru: "дн." },
   nights: { en: "nights", uz: "kecha", ru: "ноч." },
   adults: { en: "adults", uz: "katta", ru: "взр." },
+  adult: { en: "adult", uz: "katta", ru: "взр." },
   children: { en: "children", uz: "bola", ru: "дет." },
+  child: { en: "child", uz: "bola", ru: "реб." },
   people: { en: "people", uz: "kishi", ru: "чел." },
   family: { en: "family", uz: "oila bilan", ru: "с семьёй" },
   flights: { en: "flights excluded", uz: "aviachiptalarsiz", ru: "без перелёта" },
@@ -55,9 +57,9 @@ export function TripSummaryCard({ trip, lang }: { trip: TripSummary; lang: Lang 
   const tag = (k: string) => TAGS[k]?.[lang] ?? k;
   const tr = trip.travellers;
   const who = [
-    tr.adults != null && `${tr.adults} ${t("adults")}`,
+    tr.adults != null && `${tr.adults} ${t(tr.adults === 1 ? "adult" : "adults")}`,
     tr.children != null &&
-      `${tr.children} ${t("children")}${tr.child_ages.length ? ` (${tr.child_ages.join(", ")})` : ""}`,
+      `${tr.children} ${t(tr.children === 1 ? "child" : "children")}${tr.child_ages.length ? ` (${tr.child_ages.join(", ")})` : ""}`,
     tr.adults == null && tr.children == null && tr.people != null && `${tr.people} ${t("people")}`,
     tr.family && tr.adults == null && tr.children == null && tr.people == null && t("family"),
   ].filter(Boolean);
