@@ -30,7 +30,7 @@ from app.ai.messages import (
     place_name,
     say,
 )
-from app.ai.trip import TripDetails, extract_trip
+from app.ai.trip import TripDetails, extract_trip, without_prices
 from app.ai.understanding import Understander, Understanding
 from app.domain.models import Freshness, Journey, PriceType, TransportMode
 from app.providers.directory import route_options
@@ -99,7 +99,7 @@ class AssistantService:
                 outcome = "invalid_output" if exc.code == "invalid_output" else "provider_error"
                 log.warning("LLM interpreter failed (%s); using rules", exc.code)
         if raw is None:
-            raw = rules.parse(text, self.catalog, today)
+            raw = rules.parse(without_prices(text), self.catalog, today)
             if self.llm is not None:
                 engine = "rules"
         reset = wants_reset(understanding.corrected)

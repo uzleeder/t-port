@@ -22,9 +22,9 @@ const L = {
   family: { en: "family", uz: "oila bilan", ru: "с семьёй" },
   flights: { en: "flights excluded", uz: "aviachiptalarsiz", ru: "без перелёта" },
   itinerary: {
-    en: "Day-by-day itineraries and cost estimates are not built into T-AI yet. Nothing here is a booking.",
-    uz: "Kunlik reja va xarajat hisobi T-AIda hali yo‘q. Bu yerda hech narsa bron qilinmaydi.",
-    ru: "Планы по дням и расчёт расходов в T-AI пока не готовы. Здесь ничего не бронируется.",
+    en: "Tell me how many days the trip is for a day-by-day plan. Nothing here is a booking.",
+    uz: "Kunlik reja uchun sayohat necha kunligini ayting. Bu yerda hech narsa bron qilinmaydi.",
+    ru: "Скажите, на сколько дней поездка, чтобы получить план по дням. Здесь ничего не бронируется.",
   },
 } as const;
 

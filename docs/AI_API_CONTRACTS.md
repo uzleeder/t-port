@@ -1,6 +1,6 @@
 # T-AI API contract
 
-_`POST /api/v1/ai/interpret` · additions in AI-01/02 and AI-03 are backward-compatible, except that
+_`POST /api/v1/ai/interpret` · additions in AI-01/02 to AI-06/07 are backward-compatible, except that
 a missing date is now asked for instead of assumed (see below)._
 
 ## Request
@@ -39,7 +39,9 @@ a missing date is now asked for instead of assumed (see below)._
   "travellers": {"adults": null, "children": null, "child_ages": [], "people": null, "family": true},
   "budget": null, "interests": [], "stay": [], "plan_requested": false,
   "notes": [], "missing": ["dates", "travellers"], "itinerary_available": false
-}
+},
+"itinerary": null,
+"budget": null
 ```
 
 * **`state`** — send it back as `context` with the next message. A new message changes only what it
@@ -49,8 +51,22 @@ a missing date is now asked for instead of assumed (see below)._
 * **`trip`** — present when the conversation is about a trip (travellers, length, dates range,
   interests, stay or a plan request). Only stated values; `budget.currency` is as stated and never
   converted; `notes` are facts in the reply language ("6 calendar days and 5 nights", "No year was
-  given, so I assumed 2027"); `missing` lists what is still unknown. `itinerary_available` is false:
-  day-by-day plans and cost estimates are not built yet.
+  given, so I assumed 2027"); `missing` lists what is still unknown. `itinerary_available` is true
+  when the answer carries an `itinerary`.
+* **`itinerary`** (AI-06) — present once a trip in Uzbekistan has a destination and a length:
+  `{region_id, region, basis: "owner_route"|"guide", intro, days: [{number, date, kind:
+  "route"|"guide"|"outing"|"free", label, options, stops: [{slug, name, category, text, source,
+  location, outing, explore_url}]}], more: [...], notes: [...]}`. Every stop is a place from T-Port's
+  regional guide with the guide's source; `date` is filled from the trip's start date; there are no
+  clock times. Place text is in English; labels and notes are in the reply language.
+* **`budget`** (AI-07) — present when a budget or a price ("hotel $50 a night", "ovqatga kuniga
+  150 ming so'm") was stated: `{lines: [{category, label, status: "counted"|"range"|"excluded"|
+  "unknown", amount, currency, detail}], totals: [{amount, currency, text}], budget, remaining,
+  notes}`. Only real (non-demo) fares and stated prices are counted; `remaining` is given only when
+  the budget and all known costs share one currency. See TRIP_PLANNING.md.
+* **Stated prices** are kept in `state.trip.rates` (`{kind: lodging|meals|daily, amount, currency,
+  per: night|day, per_person}`, at most 3, re-validated); a new hotel price replaces only the hotel
+  price.
 * **`quick_replies`** — one-tap answers; send `text` as the next message (with `state`).
 * **Missing date** — with origin and destination known but no date, T-AI asks ("Which day do you
   want to travel from Tashkent to Bukhara?") with Today/Tomorrow replies, and runs no search.

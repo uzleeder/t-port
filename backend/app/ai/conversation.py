@@ -20,13 +20,25 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.ai.intent import ModeName, RawIntent
-from app.ai.trip import TripDetails
+from app.ai.trip import Rate, TripDetails
 from app.data.gazetteer import get_abroad
 from app.services.catalog import LocationCatalog
 
 Interest = Literal["history", "kids", "food", "nature", "museums", "shopping"]
 Stay = Literal["hotel", "central", "near_metro", "family_room"]
 Pending = Literal["date", "origin", "destination", "trip_dates"]
+Currency = Literal["UZS", "USD", "EUR", "RUB"]
+
+
+class RateState(BaseModel):
+    """A price the user stated (hotel per night, food per day ...), kept as stated."""
+
+    kind: Literal["lodging", "meals", "daily"]
+    amount: Decimal = Field(ge=0, le=Decimal("1e12"), max_digits=16, decimal_places=2)
+    currency: Currency
+    per: Literal["night", "day"]
+    per_person: bool = False
+
 
 _RESET = re.compile(
     r"\b(?:new trip|start over|start again|reset|forget (?:it|that|everything)|yangi (?:reja|sayohat|safar)|"
@@ -49,11 +61,12 @@ class TripState(BaseModel):
     budget_amount: Decimal | None = Field(
         default=None, ge=0, le=Decimal("1e12"), max_digits=16, decimal_places=2
     )
-    budget_currency: Literal["UZS", "USD", "EUR", "RUB"] | None = None
+    budget_currency: Currency | None = None
     budget_excludes: list[Literal["flights"]] = Field(default_factory=list, max_length=1)
     interests: list[Interest] = Field(default_factory=list, max_length=6)
     stay: list[Stay] = Field(default_factory=list, max_length=4)
     plan_requested: bool = False
+    rates: list[RateState] = Field(default_factory=list, max_length=3)
 
     @classmethod
     def of(cls, t: TripDetails) -> TripState:
@@ -74,6 +87,13 @@ class TripState(BaseModel):
             interests=list(t.interests),
             stay=list(t.stay),
             plan_requested=t.plan_requested,
+            rates=[
+                RateState(
+                    kind=r.kind, amount=r.amount, currency=r.currency, per=r.per, per_person=r.per_person
+                )
+                for r in t.rates
+                if r.amount <= Decimal("1e12")
+            ],
         )
 
     def details(self) -> TripDetails:
@@ -94,6 +114,7 @@ class TripState(BaseModel):
             interests=tuple(self.interests),
             stay=tuple(self.stay),
             plan_requested=self.plan_requested,
+            rates=tuple(Rate(r.kind, r.amount, r.currency, r.per, r.per_person) for r in self.rates),
         )
 
 

@@ -96,6 +96,7 @@ class TripDetails:
     interests: tuple[str, ...] = ()
     stay: tuple[str, ...] = ()
     plan_requested: bool = False
+    rates: tuple[Rate, ...] = ()  # stated prices: hotel per night, food per day ...
 
     @property
     def travellers(self) -> int | None:
@@ -129,6 +130,10 @@ class TripDetails:
         # A new budget replaces the old one as a whole (amount, currency and exclusions).
         if "budget_amount" in changes and "budget_excludes" not in changes:
             changes["budget_excludes"] = ()
+        # A new hotel price replaces the old hotel price; other stated prices are kept.
+        if "rates" in changes:
+            kinds = {r.kind for r in newer.rates}
+            changes["rates"] = tuple(r for r in self.rates if r.kind not in kinds) + newer.rates
         return replace(self, **changes)
 
 
@@ -202,6 +207,108 @@ def _finish(
     return start, end, assumed
 
 
+_MONEY = re.compile(
+    r"(\$|usd|us dollars?|dollar(?:s|ga|lik)?|доллар\w*|€|eur(?:o|os)?|евро|so'm|сум|uzs|rub\b|руб\w*)\s*"
+    r"(\d[\d\s,.]*\d|\d)\s*(k|ming|тыс\w*|million|mln|млн)?|"
+    r"(\d[\d\s,.]*\d|\d)\s*(k|ming|тыс\w*|million|mln|млн)?\s*"
+    r"(\$|usd|dollar(?:s|ga|lik)?|доллар\w*|€|eur(?:o|os)?|евро|so'm|som\b|sum\b|сум|uzs|rub(?:les?)?\b|руб\w*)"
+)
+# A stated rate: "hotel $50 a night", "ovqatga kuniga 200 ming so'm", "еда 30$ в день на человека".
+_PER_NIGHT = r"(?:a|per|each|/)\s*night|nightly|kechasiga|bir kechaga|(?:за|в)\s*ноч[ьи]|/\s*ночь"
+_PER_DAY = r"(?:a|per|each|/)\s*day|daily|kuniga|bir kunga|(?:в|за)\s*(?:день|сутки)|sutkasiga|/\s*день"
+_PER_PERSON = (
+    r"per (?:person|head)|each|a head|kishi boshiga|har bir kishi|на (?:человека|персону)|с человека"
+)
+_LODGING = r"hotel|stay|room|accommodation|hostel|guest ?house|mehmon[xh]ona|xona|turar joy|гостиниц|отел|номер|жиль[её]|проживан"
+_MEALS = r"food|meals?|eat|dining|ovqat|taom|еда|питани|ед[уы]\b"
+_CLAUSE_END = r"[;!?]|[,.](?!\d)|\band\b|\bva\b"
+
+
+@dataclass(frozen=True, slots=True)
+class Rate:
+    """A price the user stated for part of the trip (never looked up, never converted)."""
+
+    kind: str  # "lodging" (per night), "meals" (per day), "daily" (other spending per day)
+    amount: Decimal
+    currency: str
+    per: str  # "night" or "day"
+    per_person: bool
+
+
+def _money(t: str) -> list[tuple[Decimal, str, int, int]]:
+    found = []
+    for m in _MONEY.finditer(t):
+        if m.group(1):
+            cur, amount, mult = m.group(1), m.group(2), m.group(3)
+        else:
+            amount, mult, cur = m.group(4), m.group(5), m.group(6)
+        digits = re.sub(r"[\s,]", "", amount).rstrip(".")
+        try:
+            value = Decimal(digits)
+        except ArithmeticError:
+            continue
+        if mult and mult[0] in "kmт" and not mult.startswith(("mil", "mln", "млн")):
+            value *= 1000
+        elif mult and mult.startswith(("mil", "mln", "млн")):
+            value *= 1_000_000
+        currency = (
+            "USD" if cur.startswith(("$", "usd", "us ", "dollar", "доллар"))
+            else "EUR" if cur.startswith(("€", "eur", "евро"))
+            else "RUB" if cur.startswith(("rub", "руб"))
+            else "UZS"
+        )  # fmt: skip
+        found.append((value, currency, m.start(), m.end()))
+    return found
+
+
+def _rate(t: str, start: int, end: int, value: Decimal, currency: str) -> Rate | None:
+    """The money at t[start:end] as a per-night / per-day rate, judged within its own clause."""
+    before = re.split(_CLAUSE_END, t[:start])[-1]
+    after = re.split(_CLAUSE_END, t[end:])[0]
+    clause = f"{before} {after}"
+    night = re.search(_PER_NIGHT, clause)
+    per_day = re.search(_PER_DAY, clause)
+    if not (night or per_day):
+        return None
+    lodging = re.search(_LODGING, clause)
+    if night or (lodging and re.search(r"сутки|sutkasiga", clause)):
+        return Rate("lodging", value, currency, "night", bool(re.search(_PER_PERSON, clause)))
+    kind = "meals" if re.search(_MEALS, clause) else "lodging" if lodging else "daily"
+    per = "night" if kind == "lodging" else "day"
+    return Rate(kind, value, currency, per, bool(re.search(_PER_PERSON, clause)))
+
+
+def _blank_prices(t: str) -> str:
+    """``t`` with each stated-rate clause ("hotel $50 a night") blanked out, same length."""
+    out = t
+    for value, currency, start, end in _money(t):
+        if _rate(t, start, end, value, currency):
+            lo = start - len(re.split(_CLAUSE_END, t[:start])[-1])
+            hi = end + len(re.split(_CLAUSE_END, t[end:])[0])
+            out = out[:lo] + " " * (hi - lo) + out[hi:]
+    return out
+
+
+def without_prices(text: str) -> str:
+    """The message without its stated prices, for the transport parser: "hotel $50 a night" must
+    not ask for night departures, and "food $20 a day" sets no fare limit."""
+    t = text.lower().replace("ʻ", "'").replace("’", "'")
+    if len(t) != len(text):
+        return text
+    blanked = _blank_prices(t)
+    return "".join(c if b != " " or c == " " else " " for c, b in zip(text, blanked, strict=True))
+
+
+def _length(t: str, unit: str) -> int | None:
+    """Trip length in nights/days. "a night" / "a day" count only as "for a night", since
+    "$50 a night" or "$20 a day" are prices, not the trip's length."""
+    for m in re.finditer(rf"{_NUM}\s*(?:[- ]?){unit}", t):
+        if m.group(1) in ("a", "an") and not re.search(r"\bfor\s+$", t[: m.start()]):
+            continue
+        return _num(m.group(1))
+    return None
+
+
 def extract_trip(text: str, today: date) -> TripDetails:
     t = text.lower().replace("ʻ", "'").replace("’", "'")
     out: dict = {}
@@ -229,12 +336,8 @@ def extract_trip(text: str, today: date) -> TripDetails:
     if re.search(_FAMILY, t):
         out["family"] = True
 
-    m = re.search(rf"{_NUM}\s*(?:[- ]?){_NIGHTS}", t)
-    if m:
-        out["nights"] = _num(m.group(1))
-    m = re.search(rf"{_NUM}\s*(?:[- ]?){_DAYS}", t)
-    if m:
-        out["days"] = _num(m.group(1))
+    out["nights"] = _length(t, _NIGHTS)
+    out["days"] = _length(t, _DAYS)
 
     start, end, assumed = _date_range(t, today)
     if start:
@@ -242,38 +345,21 @@ def extract_trip(text: str, today: date) -> TripDetails:
     if end:
         out["end_date"] = end
 
-    money = re.search(
-        r"(\$|usd|us dollars?|dollar(?:s|ga|lik)?|доллар\w*|€|eur(?:o|os)?|евро|so'm|сум|uzs)\s*"
-        r"(\d[\d\s,.]*\d|\d)\s*(k|ming|тыс\w*|million|mln|млн)?|"
-        r"(\d[\d\s,.]*\d|\d)\s*(k|ming|тыс\w*|million|mln|млн)?\s*"
-        r"(\$|usd|dollar(?:s|ga|lik)?|доллар\w*|€|eur(?:o|os)?|евро|so'm|som\b|сум|uzs)",
-        t,
-    )
-    if money:
-        if money.group(1):
-            cur, amount, mult = money.group(1), money.group(2), money.group(3)
-        else:
-            amount, mult, cur = money.group(4), money.group(5), money.group(6)
-        digits = re.sub(r"[\s,]", "", amount).rstrip(".")
-        try:
-            value = Decimal(digits)
-        except ArithmeticError:
-            value = None
-        if value is not None:
-            if mult and mult[0] in "kmт" and not mult.startswith(("mil", "mln", "млн")):
-                value *= 1000
-            elif mult and mult.startswith(("mil", "mln", "млн")):
-                value *= 1_000_000
-            currency = (
-                "USD" if cur.startswith(("$", "usd", "us ", "dollar", "доллар"))
-                else "EUR" if cur.startswith(("€", "eur", "евро"))
-                else "UZS"
-            )  # fmt: skip
+    rates = []
+    for value, currency, start, end in _money(t):
+        rate = _rate(t, start, end, value, currency)
+        if rate:
+            if not any(r.kind == rate.kind for r in rates):
+                rates.append(rate)
+        elif "budget_amount" not in out:
             out["budget_amount"], out["budget_currency"] = value, currency
+    priced = _blank_prices(t)  # "food $20 a day" is a price, not an interest in food
+    if rates:
+        out["rates"] = tuple(rates)
     if re.search(_FLIGHTS_EXCLUDED, t):
         out["budget_excludes"] = ("flights",)
 
-    out["interests"] = tuple(k for k, rx in _INTERESTS.items() if re.search(rx, t))
+    out["interests"] = tuple(k for k, rx in _INTERESTS.items() if re.search(rx, priced))
     out["stay"] = tuple(k for k, rx in _STAY.items() if re.search(rx, t))
     out["plan_requested"] = bool(re.search(_PLAN, t))
     return TripDetails(**out)

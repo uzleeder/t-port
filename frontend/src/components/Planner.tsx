@@ -8,6 +8,7 @@ import { LocationCombobox } from "./LocationCombobox";
 import { ModeIcon } from "./ModeIcon";
 import { TAILogo } from "./TAILogo";
 import { TripSummaryCard } from "./TripSummaryCard";
+import { TripBudgetCard, TripPlanCard } from "./TripPlanCard";
 import { ProviderOptions } from "./ProviderOptions";
 import { ApiError, clientApi } from "@/lib/api";
 import {
@@ -17,6 +18,8 @@ import {
   type Choice,
   type ConversationState,
   type TripSummary,
+  type Itinerary,
+  type TripBudget,
   type InterpretResponse,
   type PlaceAnswer,
 } from "@/lib/assistant";
@@ -100,6 +103,7 @@ export function Planner() {
   const [convo, setConvo] = useState<ConversationState | null>(null);
   const [abroad, setAbroad] = useState<ProviderOption[]>([]);
   const [trip, setTrip] = useState<{ data: TripSummary; lang: "en" | "uz" | "ru" } | null>(null);
+  const [plan, setPlan] = useState<{ itinerary: Itinerary | null; budget: TripBudget | null; lang: "en" | "uz" | "ru" } | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- "tomorrow" uses the visitor's clock, after mount
@@ -156,6 +160,11 @@ export function Planner() {
       setConvo(answer.state ?? null);
       setAbroad(answer.provider_options ?? []);
       setTrip(answer.trip ? { data: answer.trip, lang: answer.understanding?.reply_language ?? "en" } : null);
+      setPlan(
+        answer.itinerary || answer.budget
+          ? { itinerary: answer.itinerary ?? null, budget: answer.budget ?? null, lang: answer.understanding?.reply_language ?? "en" }
+          : null,
+      );
       const intro = answer.answer;
       const isTrip = !answer.needs_clarification && !!answer.search_query;
       if (answer.places.length > 0 && intro) {
@@ -297,6 +306,16 @@ export function Planner() {
               <TripSummaryCard trip={trip.data} lang={trip.lang} />
             </div>
           )}
+          {plan?.itinerary && (
+            <div className="pl-12">
+              <TripPlanCard plan={plan.itinerary} lang={plan.lang} />
+            </div>
+          )}
+          {plan?.budget && (
+            <div className="pl-12">
+              <TripBudgetCard budget={plan.budget} lang={plan.lang} />
+            </div>
+          )}
           {abroad.length > 0 && (
             <div className="pl-12">
               <ProviderOptions options={abroad} from="" to="" date={null} headingLevel={3} basket={false} />
@@ -433,6 +452,7 @@ export function Planner() {
             onClick={() => {
               setConvo(null);
               setTrip(null);
+              setPlan(null);
               setAbroad([]);
             }}
             className="mt-2 text-xs text-muted underline hover:text-ink"

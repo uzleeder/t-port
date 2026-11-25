@@ -139,3 +139,25 @@ test("T-AI names a trip abroad honestly and points to providers without inventin
   await expect(providers).toContainText("Coverage not confirmed");
   await expect(providers).not.toContainText("UZS");
 });
+
+test("T-AI plans days from the guide and counts only known costs", async ({ page }) => {
+  await page.goto("/planner");
+  await page
+    .getByLabel("Ask T-AI")
+    .fill("Plan 3 days in Bukhara from Tashkent tomorrow, 2 adults, budget $400, hotel $50 a night, food $20 a day per person");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  const plan = page.getByRole("region", { name: "Day-by-day plan" });
+  await expect(plan).toContainText("Places from T-Port's guide to Bukhara Region");
+  await expect(plan.getByRole("listitem").filter({ hasText: "Day 1" }).first()).toContainText("Poi Kalon");
+  await expect(plan.getByRole("link", { name: "Source" }).first()).toHaveAttribute("href", /^https:\/\//);
+  await expect(plan).toContainText("T-Port has no opening hours");
+
+  const costs = page.getByRole("region", { name: "Costs" });
+  await expect(costs).toContainText("50 USD × 2 night(s)");
+  await expect(costs).toContainText("20 USD per person × 6 person-day(s)");
+  await expect(costs).toContainText("unknown"); // fares, entrance tickets, local transport
+  await expect(costs).toContainText("180 USD");
+  // "a night" is the hotel price, not a request for night departures.
+  await expect(page.getByText(/leave after/)).toHaveCount(0);
+});

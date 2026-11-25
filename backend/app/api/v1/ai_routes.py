@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator
 
+from app.ai.budget import trip_days
 from app.ai.conversation import ConversationState
 from app.ai.knowledge import Lang, Place, PlaceKnowledge
 from app.ai.messages import day, place_name, say
@@ -18,6 +19,14 @@ from app.ai.service import AssistantService, clarification, explain, query_strin
 from app.ai.trip import TripDetails, check_trip
 from app.ai.understanding import Understanding
 from app.api.deps import Principal, optional_principal
+from app.api.v1.plan_schemas import (
+    BudgetOut,
+    ItineraryOut,
+    budget_for,
+    cheapest_real_fare,
+    plan_for,
+    region_name,
+)
 from app.api.v1.provider_schemas import ProviderOptionOut
 from app.api.v1.schemas import SearchResponse
 from app.core.errors import AppError, ValidationFailed
@@ -26,7 +35,7 @@ from app.db.repositories import ActivityRepository
 from app.db.session import transaction
 from app.domain.models import TransportMode
 from app.providers.directory import booking_target, route_options
-from app.services.provider_directory import ProviderOption
+from app.services.provider_directory import ProviderOption, region_of
 
 router = APIRouter(prefix="/api/v1")
 
@@ -284,7 +293,9 @@ class TripOut(BaseModel):
     plan_requested: bool
     notes: list[str] = Field(description="Facts worth stating, in the reply language.")
     missing: list[str] = Field(description="Still unknown: destination, origin, dates, travellers.")
-    itinerary_available: bool = Field(default=False, description="Day-by-day planning is not built yet.")
+    itinerary_available: bool = Field(
+        default=False, description="True when the answer includes a day-by-day plan (`itinerary`)."
+    )
 
     @classmethod
     def of(
@@ -364,6 +375,12 @@ class InterpretResponse(BaseModel):
         description="Providers to check directly (trips abroad). Not offers: no prices, times or seats.",
     )
     quick_replies: list[QuickReply] = Field(default_factory=list)
+    itinerary: ItineraryOut | None = Field(
+        default=None, description="Day-by-day plan from T-Port's regional guide (sourced places only)."
+    )
+    budget: BudgetOut | None = Field(
+        default=None, description="Known costs only (real fares, stated prices); the rest is marked unknown."
+    )
     places: list[PlaceOut] = Field(default_factory=list)
     disclaimer: str = (
         "T-AI only interprets your request. Prices, times and operators come from the listed data "
@@ -418,9 +435,11 @@ async def interpret(
     trip = result.trip
     state = result.state
 
+    plan: dict = {}  # itinerary / budget, once the trip is known well enough
+
     def respond(**kw) -> InterpretResponse:
         st = kw.pop("state", state)
-        return InterpretResponse(
+        out = InterpretResponse(
             language=lang,
             engine=result.engine,
             fallback_used=result.outcome in ("fallback", "provider_error", "invalid_output"),
@@ -430,8 +449,11 @@ async def interpret(
             trip=TripOut.of(trip, intent, catalog, reply, today, abroad_ids(st))
             if trip and (trip.is_trip or abroad_ids(st) != (None, None))
             else None,
-            **{"search_query": None, "explanation": None, "results": None, **kw},
+            **{"search_query": None, "explanation": None, "results": None, **plan, **kw},
         )
+        if out.itinerary and out.trip:
+            out.trip.itinerary_available = True
+        return out
 
     def ask(question: str, pending: str | None, replies: list[QuickReply] | None = None) -> InterpretResponse:
         st = state.model_copy(update={"pending": pending}) if state else state
@@ -508,6 +530,22 @@ async def interpret(
             return ask(say(kind, reply, start=start, end=end, nights=nums[0], span=nums[1]), "trip_dates")
         return ask(say("end_before_start", reply), "trip_dates")
 
+    # A day-by-day plan (sourced guide places) and known costs, shown with every answer from here on.
+    destination = catalog.get(intent.destination_id) if intent.destination_id else None
+    region = region_of(destination) if destination else None
+    if trip and trip.is_trip:
+        plan["itinerary"] = plan_for(
+            trip, region, trip_days(trip), reply, with_travel=bool(intent.origin_id), start=intent.travel_date
+        )
+        plan["budget"] = budget_for(trip, None, reply)
+    plan_lead = ""
+    if plan.get("itinerary"):
+        it = plan["itinerary"]
+        key = "plan_lead_route" if it.basis == "owner_route" else "plan_lead"
+        plan_lead = say(key, reply, days=len(it.days), region=region_name(region, reply)) + " "
+    if plan.get("budget"):
+        plan_lead += say("budget_lead", reply) + " "
+
     max_days = request.app.state.settings.search_max_days_ahead
     beyond = (
         trip
@@ -521,7 +559,7 @@ async def interpret(
         return respond(
             needs_clarification=False,
             clarification=None,
-            explanation=say("trip_beyond_window", reply, days=max_days, date=when),
+            explanation=plan_lead + say("trip_beyond_window", reply, days=max_days, date=when),
         )
     if intent.unsupported_reason or intent.problems:
         return ask(localized_problems(intent, reply, max_days), None)
@@ -560,7 +598,10 @@ async def interpret(
         search_result = await assistant.run_search(intent)
     except AppError as exc:  # e.g. providers unavailable: say so plainly
         return respond(needs_clarification=False, clarification=None, explanation=exc.message, **extras)
-    lead = say("itinerary_soon", reply) + " " if is_trip else ""
+    if is_trip and trip:
+        plan["budget"] = budget_for(trip, cheapest_real_fare(search_result), reply)
+    needs_days = is_trip and not (trip and trip_days(trip))
+    lead = plan_lead or (say("plan_need_days", reply) + " " if needs_days else "")
     return respond(
         needs_clarification=False,
         clarification=None,

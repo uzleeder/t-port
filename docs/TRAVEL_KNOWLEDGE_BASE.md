@@ -28,6 +28,7 @@ country ─┬─ Uzbekistan
 | Rail/bus stations in `reference.py` | Generic demo anchors | **Not verified**: not shown as facts |
 | Places abroad (16 cities, 7 countries) | Names and countries entered by hand | `unverified` until checked against a licensed gazetteer (e.g. GeoNames, CC BY 4.0) |
 | Place descriptions and sources | Owner's descriptions and the place-card pack | Sources shown with each place |
+| Regional guide (120 places, used for day-by-day plans) | Owner's guide text with its sources, exported from the website by `scripts/export_region_guide.mjs` | In use (AI-06); a test keeps the copy in sync |
 
 ## Places abroad: what T-AI does
 

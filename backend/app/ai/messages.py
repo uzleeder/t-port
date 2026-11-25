@@ -112,10 +112,76 @@ _T: dict[str, dict[str, str]] = {
         "uz": "Hamma bolalarning yoshi aytilmadi.",
         "ru": "Указан возраст не всех детей.",
     },
-    "itinerary_soon": {
-        "en": "Day-by-day itineraries and budgets are not available in T-AI yet; below are the transport options I can check.",
-        "uz": "Kunlik reja va byudjet hisobi T-AIda hali yo‘q; quyida tekshira oladigan transport variantlari.",
-        "ru": "Подробные планы по дням и бюджеты в T-AI пока недоступны; ниже — варианты транспорта, которые я могу проверить.",
+    "plan_need_days": {
+        "en": "Tell me how many days the trip is and I'll make a day-by-day plan from T-Port's guide.",
+        "uz": "Sayohat necha kunligini ayting, T-Port qo‘llanmasidan kunlik reja tuzib beraman.",
+        "ru": "Скажите, на сколько дней поездка, и я составлю план по дням по путеводителю T-Port.",
+    },
+    # --- itinerary and budget (AI-06/07) ------------------------------------------------------
+    "plan_lead": {
+        "en": "Here is a {days}-day plan made from T-Port's guide to {region}.",
+        "uz": "T-Portning {region} bo‘yicha qo‘llanmasidan tuzilgan {days} kunlik reja.",
+        "ru": "Вот план на {days} дн., составленный по путеводителю T-Port «{region}».",
+    },
+    "plan_lead_route": {
+        "en": "Here is a {days}-day plan following the route suggested in T-Port's guide to {region}.",
+        "uz": "T-Portning {region} qo‘llanmasidagi tavsiya etilgan yo‘nalish asosida {days} kunlik reja.",
+        "ru": "Вот план на {days} дн. по маршруту, предложенному в путеводителе T-Port «{region}».",
+    },
+    "plan_no_guide": {
+        "en": "T-Port has no travel guide for {region} yet, so I can't suggest places there.",
+        "uz": "T-Portda {region} uchun hali qo‘llanma yo‘q, shuning uchun joylarni taklif qila olmayman.",
+        "ru": "У T-Port пока нет путеводителя по региону «{region}», поэтому предложить места я не могу.",
+    },
+    "budget_lead": {
+        "en": "The cost breakdown counts only known prices; everything else is marked unknown.",
+        "uz": "Xarajatlar hisobida faqat ma’lum narxlar bor; qolganlari “noma’lum” deb belgilangan.",
+        "ru": "В расчёте расходов только известные цены; всё остальное отмечено как неизвестное.",
+    },
+    "n_no_hours": {
+        "en": "T-Port has no opening hours or travel times between places: check them locally before you go.",
+        "uz": "T-Portda ish vaqti va joylar orasidagi yo‘l vaqti yo‘q: borishdan oldin joyida aniqlang.",
+        "ru": "У T-Port нет часов работы и времени в пути между местами: уточните их на месте заранее.",
+    },
+    "n_travel_days": {
+        "en": "Day 1 includes the journey there, and T-Port doesn't know your arrival time, so keep that day light.",
+        "uz": "1-kun yo‘l bilan o‘tadi va T-Port yetib kelish vaqtingizni bilmaydi, shuning uchun u kunni yengil rejalang.",
+        "ru": "В первый день — дорога, а время вашего прибытия T-Port не знает, поэтому не перегружайте этот день.",
+    },
+    "n_outing_transport": {
+        "en": "Days marked “Trip out” are places the guide describes as a separate excursion: check how to get there first.",
+        "uz": "“Shahardan tashqariga” deb belgilangan kunlar — qo‘llanmada alohida sayohat deb yozilgan joylar: avval qanday borishni aniqlang.",
+        "ru": "Дни с пометкой «Выезд» — места, которые путеводитель описывает как отдельную поездку: сначала узнайте, как туда добраться.",
+    },
+    "n_guide_exhausted": {
+        "en": "T-Port's guide has no more places for {region}, so the remaining days are left free.",
+        "uz": "T-Port qo‘llanmasida {region} bo‘yicha boshqa joy yo‘q, shuning uchun qolgan kunlar bo‘sh qoldirildi.",
+        "ru": "Других мест в путеводителе «{region}» нет, поэтому оставшиеся дни свободны.",
+    },
+    "n_interests_unmatched": {
+        "en": "The guide has nothing specific for: {interests}.",
+        "uz": "Qo‘llanmada quyidagilar uchun alohida joy yo‘q: {interests}.",
+        "ru": "В путеводителе нет ничего конкретного для: {interests}.",
+    },
+    "n_text_en": {
+        "en": "",
+        "uz": "Joylar tavsifi hozircha ingliz tilida.",
+        "ru": "Описания мест пока на английском языке.",
+    },
+    "b_mixed_currency": {
+        "en": "The costs are in different currencies and T-Port doesn't convert currencies, so there is no single total.",
+        "uz": "Xarajatlar turli valyutalarda, T-Port esa valyuta ayirboshlamaydi, shuning uchun umumiy summa yo‘q.",
+        "ru": "Расходы в разных валютах, а T-Port не конвертирует валюты, поэтому общей суммы нет.",
+    },
+    "b_per_traveller": {
+        "en": "The fare is for one ticket: tell me how many people are travelling to count all tickets.",
+        "uz": "Narx bitta chipta uchun: hamma chiptalarni hisoblash uchun necha kishi borishini ayting.",
+        "ru": "Цена указана за один билет: скажите, сколько человек едет, чтобы посчитать все билеты.",
+    },
+    "b_budget_excludes_flights": {
+        "en": "Your budget excludes flights.",
+        "uz": "Byudjetingizga aviachiptalar kirmaydi.",
+        "ru": "Ваш бюджет не включает авиаперелёты.",
     },
     "trip_saved": {
         "en": "Got it: {summary}.",
@@ -272,6 +338,105 @@ _WHY = {
     "expired": {"en": "{n} were hidden because their data is out of date", "uz": "{n} tasi ma’lumoti eskirgani uchun yashirildi", "ru": "{n} скрыты: данные устарели"},
     "failed": {"en": "{names} could not be reached", "uz": "{names} javob bermadi", "ru": "{names} не ответили"},
 }  # fmt: skip
+
+
+DAY_KIND = {
+    "route": {"en": "Guide's route", "uz": "Qo‘llanma yo‘nalishi", "ru": "Маршрут путеводителя"},
+    "guide": {"en": "From the guide", "uz": "Qo‘llanmadan", "ru": "Из путеводителя"},
+    "outing": {"en": "Trip out", "uz": "Shahardan tashqariga", "ru": "Выезд"},
+    "free": {"en": "Free day", "uz": "Bo‘sh kun", "ru": "Свободный день"},
+    "options": {"en": "Choose one", "uz": "Bittasini tanlang", "ru": "Выберите одно"},
+}
+INTEREST = {
+    "history": {"en": "history", "uz": "tarix", "ru": "история"},
+    "kids": {"en": "children's activities", "uz": "bolalar uchun", "ru": "для детей"},
+    "food": {"en": "food", "uz": "taomlar", "ru": "еда"},
+    "nature": {"en": "nature", "uz": "tabiat", "ru": "природа"},
+    "museums": {"en": "museums", "uz": "muzeylar", "ru": "музеи"},
+    "shopping": {"en": "shopping", "uz": "xarid", "ru": "покупки"},
+}
+BUDGET_LINE = {
+    "transport_out": {"en": "Transport there", "uz": "Borish yo‘li", "ru": "Дорога туда"},
+    "children_tickets": {"en": "Children's tickets", "uz": "Bolalar chiptalari", "ru": "Детские билеты"},
+    "transport_back": {"en": "Return journey", "uz": "Qaytish yo‘li", "ru": "Обратная дорога"},
+    "lodging": {"en": "Accommodation", "uz": "Turar joy", "ru": "Проживание"},
+    "meals": {"en": "Food", "uz": "Ovqat", "ru": "Питание"},
+    "daily": {"en": "Daily spending", "uz": "Kunlik xarajat", "ru": "Расходы в день"},
+    "sights": {"en": "Entrance tickets", "uz": "Kirish chiptalari", "ru": "Входные билеты"},
+    "local_transport": {"en": "Local transport", "uz": "Mahalliy transport", "ru": "Местный транспорт"},
+}
+BUDGET_REASON = {
+    "no_fare": {"en": "no real fare found", "uz": "haqiqiy narx topilmadi", "ru": "реальная цена не найдена"},
+    "not_searched": {"en": "not searched", "uz": "qidirilmagan", "ru": "не искали"},
+    "not_in_data": {
+        "en": "not in T-Port's data",
+        "uz": "T-Port ma’lumotlarida yo‘q",
+        "ru": "нет в данных T-Port",
+    },
+    "no_rate": {"en": "no price given", "uz": "narx aytilmagan", "ru": "цена не указана"},
+    "no_nights": {
+        "en": "number of nights unknown",
+        "uz": "kechalar soni noma’lum",
+        "ru": "число ночей неизвестно",
+    },
+    "no_days": {"en": "number of days unknown", "uz": "kunlar soni noma’lum", "ru": "число дней неизвестно"},
+    "no_travellers": {
+        "en": "number of travellers unknown",
+        "uz": "sayohatchilar soni noma’lum",
+        "ru": "число путешественников неизвестно",
+    },
+    "budget_excludes_flights": {
+        "en": "not in your budget (flights excluded)",
+        "uz": "byudjetga kirmaydi (aviachiptalarsiz)",
+        "ru": "не входит в бюджет (без перелётов)",
+    },
+    "estimate": {
+        "en": "price range, not added",
+        "uz": "taxminiy narx, qo‘shilmadi",
+        "ru": "диапазон цен, не учтён",
+    },
+}
+BUDGET_UNIT = {
+    "ticket": {
+        "en": "{price} × {count} ticket(s)",
+        "uz": "{price} × {count} ta chipta",
+        "ru": "{price} × {count} билет(а)",
+    },
+    "night": {
+        "en": "{price} × {count} night(s)",
+        "uz": "{price} × {count} kecha",
+        "ru": "{price} × {count} ноч.",
+    },
+    "night_person": {
+        "en": "{price} per person × {count} person-night(s)",
+        "uz": "kishi boshiga {price} × {count}",
+        "ru": "{price} с человека × {count}",
+    },
+    "day": {"en": "{price} × {count} day(s)", "uz": "{price} × {count} kun", "ru": "{price} × {count} дн."},
+    "day_person": {
+        "en": "{price} per person × {count} person-day(s)",
+        "uz": "kishi boshiga {price} × {count}",
+        "ru": "{price} с человека × {count}",
+    },
+    "rate": {"en": "{price} a {unit}", "uz": "{price} / {unit}", "ru": "{price} / {unit}"},
+    "range": {
+        "en": "{low}–{high} per ticket",
+        "uz": "chipta uchun {low}–{high}",
+        "ru": "{low}–{high} за билет",
+    },
+}
+UNIT_WORD = {
+    "night": {"en": "night", "uz": "kecha", "ru": "ночь"},
+    "day": {"en": "day", "uz": "kun", "ru": "день"},
+    "ticket": {"en": "ticket", "uz": "chipta", "ru": "билет"},
+}
+
+
+def money(amount, currency: str) -> str:
+    """1 500 000 UZS, 50 USD, 12.50 EUR: digits grouped with spaces; never converted."""
+    q = amount.quantize(1) if amount == amount.to_integral_value() else amount.quantize(type(amount)("0.01"))
+    text = f"{q:,}".replace(",", " ")
+    return f"{text} {currency}"
 
 
 def say(key: str, lang: Lang, **values) -> str:

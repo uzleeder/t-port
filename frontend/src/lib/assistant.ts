@@ -56,6 +56,45 @@ export interface InterpretResponse {
   quick_replies?: Choice[];
   /** Trips abroad: providers to check directly (no data, coverage not confirmed). */
   provider_options?: ProviderOption[];
+  /** Day-by-day plan from T-Port's regional guide (sourced places only). */
+  itinerary?: Itinerary | null;
+  /** Known costs only; everything else is marked unknown. Currencies are never converted. */
+  budget?: TripBudget | null;
+}
+
+export interface PlanStop {
+  slug: string;
+  name: string;
+  category: "heritage" | "culture" | "outdoors";
+  text: string;
+  source: string;
+  location: string | null;
+  outing: boolean;
+  explore_url: string;
+}
+
+export interface Itinerary {
+  region_id: string;
+  region: string;
+  basis: "owner_route" | "guide";
+  intro: string;
+  days: { number: number; date: string | null; kind: "route" | "guide" | "outing" | "free"; label: string; options: boolean; stops: PlanStop[] }[];
+  more: PlanStop[];
+  notes: string[];
+}
+
+export interface Money {
+  amount: string;
+  currency: string;
+  text: string;
+}
+
+export interface TripBudget {
+  lines: { category: string; label: string; status: "counted" | "range" | "excluded" | "unknown"; amount: string | null; currency: string | null; detail: string }[];
+  totals: Money[];
+  budget: Money | null;
+  remaining: Money | null;
+  notes: string[];
 }
 
 /** Opaque to the page except for display; the server re-validates it on every message. */

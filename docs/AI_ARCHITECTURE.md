@@ -25,7 +25,12 @@ user text (kept unchanged)
   -> grounded explanation  app/ai/service.py      every name/time/price read from results;
                                                    provider names only from the directory;
                                                    wording from app/ai/messages.py (en/uz/ru)
+  -> day-by-day plan       app/ai/itinerary.py    guide places only (AI-06), see TRIP_PLANNING.md
+  -> known costs           app/ai/budget.py       Decimal; real fares + stated prices (AI-07)
 ```
+
+Stated prices ("hotel $50 a night") are removed from the text before the transport parser sees it
+(`trip.without_prices`), so a hotel price never becomes a fare limit or a night-departure filter.
 
 `app/ai/understanding.py` ties the first steps together and returns an `Understanding`
 (original, normalised, corrected text, language, corrections with confidence, a suggested text to
@@ -45,10 +50,12 @@ confirm, ambiguous words). The API returns it as `understanding`.
 | Conversation memory | `conversation.ConversationState`, `merge`, `sanitize` | rules | Held by the page, re-validated each turn; partial updates; reset words |
 | Replies | `messages.say` | templates | English, Uzbek, Russian; values only from data |
 | Places abroad | `app/data/gazetteer.py` + `places.PlaceMatcher` | data + rules | Recognised, named with country, never searched; see TRAVEL_KNOWLEDGE_BASE.md |
+| Itinerary | `itinerary.build_itinerary` | rules + guide data | `app/data/region_guide.json`, generated from the website's guide |
+| Budget | `budget.build_budget` | Decimal arithmetic | Known figures only; per-currency totals; never converts |
 | Benchmark | `app/ai/benchmarks/` | data + code | `python -m app.cli eval-t-ai`; see EVALUATION.md |
 
 ## What T-AI does not do yet
 
-No trained ML models, datasets, itineraries, cost estimates, hotels, international places or admin
-area. Those are later milestones (AI_ROADMAP.md). Language
+No trained ML models, datasets, hotel or restaurant data, opening hours, exchange rates, transport
+data abroad or admin area. Those are later milestones (AI_ROADMAP.md). Language
 detection and correction are deterministic today and are the baselines trained models must beat.
