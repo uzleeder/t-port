@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from app.ai.knowledge import PlaceKnowledge
+from app.ai.language import uz_out
 
 INTERPRET = "/api/v1/ai/interpret"
 REPO = Path(__file__).resolve().parents[2]
@@ -109,7 +110,7 @@ def test_t_ai_answers_in_uzbek_when_asked_in_uzbek(client):
     (place,) = body["places"]
     assert place["name"] == "Registon maydoni" and place["region_name"] == "Samarqand viloyati"
     assert "madrasa" in place["history"]
-    assert "yo‘lga chiqishingizni" in body["clarification"]
+    assert uz_out("yoʻlga chiqishingizni") in body["clarification"]
 
 
 def test_trip_requests_also_describe_the_destination(client):

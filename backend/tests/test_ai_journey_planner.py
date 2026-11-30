@@ -195,7 +195,7 @@ def test_prompt_injection_in_request_text_is_inert(client):
 
 
 class RecordingLLM:
-    engine = "anthropic"
+    engine = "local-model"
     model = "fake-model"
 
     def __init__(self, result: RawIntent) -> None:
@@ -211,7 +211,7 @@ def test_llm_sees_only_user_text_and_catalog(app_factory):
     llm = RecordingLLM(_raw(destination_id="samarkand", transfer_preference="fewest"))
     with TestClient(app_factory(llm=llm)) as c:
         body = c.post("/api/v1/ai/interpret", json={"text": "  to   Samarkand  "}).json()
-    assert body["engine"] == "anthropic" and body["intent"]["sort"] == "transfers"
+    assert body["engine"] == "local-model" and body["intent"]["sort"] == "transfers"
     ((text, today, locations),) = llm.calls
     assert text == "to Samarkand" and today == TODAY
     # Only catalogue locations: no departures, operators, prices or other provider text.
@@ -257,7 +257,7 @@ def test_ai_metrics_counters(app_factory, settings):
         c.post("/api/v1/ai/interpret", json={"text": "to Samarkand"})
         c.post("/api/v1/ai/interpret", json={"text": "to Samarkand"})
         text = c.app.state.metrics.render()
-    assert 'tport_ai_requests_total{engine="anthropic",outcome="ok"} 2' in text
+    assert 'tport_ai_requests_total{engine="local-model",outcome="ok"} 2' in text
     assert 'tport_ai_tokens_total{direction="input",model="fake-model"} 2400' in text
     assert 'tport_ai_tokens_total{direction="output",model="fake-model"} 160' in text
     # 2 x (1200 x $1 + 80 x $5) / 1M

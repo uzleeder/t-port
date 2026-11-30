@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Icon } from "./Icons";
-import { I18N, isLang, LANG_KEY, LANG_LABEL, LANG_SHORT, LANGS, type Key, type Lang } from "@/lib/i18n";
+import { I18N, inLang, isLang, LANG_KEY, LANG_LABEL, LANG_SHORT, LANGS, type Key, type Lang } from "@/lib/i18n";
 
 /*
  * The visitor's interface language lives on <html lang> (set before first paint by the script in
@@ -38,7 +38,7 @@ export function useLang(): Lang {
 /** A translated string for attributes (placeholders, aria-labels) in client components. */
 export function useT(): (k: Key) => string {
   const lang = useLang();
-  return (k) => I18N[k][lang];
+  return (k) => inLang(I18N[k], lang);
 }
 
 export function LanguageSelect({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
@@ -48,14 +48,14 @@ export function LanguageSelect({ compact = false, className = "" }: { compact?: 
       <Icon name="globe" className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted" />
       {/* A plain-string name: browsers compute names from hidden multi-language labels unreliably. */}
       <select
-        aria-label={I18N["nav.language"][lang]}
+        aria-label={inLang(I18N["nav.language"], lang)}
         value={lang}
         onChange={(e) => isLang(e.target.value) && setLang(e.target.value)}
         className="h-9 cursor-pointer appearance-none rounded-full bg-surface-2 py-1 pl-8 pr-3 text-sm font-medium text-ink ring-1 ring-line hover:ring-blue/60"
       >
         {LANGS.map((l) => (
           <option key={l} value={l} lang={l} className="bg-navy text-ink">
-            {compact ? LANG_SHORT[l] : LANG_LABEL[l]}
+            {compact ? LANG_SHORT[l] : inLang(LANG_LABEL, l)}
           </option>
         ))}
       </select>

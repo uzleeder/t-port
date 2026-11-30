@@ -6,6 +6,8 @@ import { Icon } from "@/components/Icons";
 import { PageBanner } from "@/components/PageBanner";
 import { SearchSummary } from "@/components/SearchSummary";
 import { JourneyRow } from "@/components/JourneyRow";
+import { DataStatus, ProviderOptions } from "@/components/ProviderOptions";
+import { T } from "@/components/T";
 import { DemoNotice, LabelsHelp, StateMessage } from "@/components/Notices";
 import { RetryButton } from "@/components/RetryButton";
 import { ResultsControls, ResultsTabs } from "@/components/ResultsControls";
@@ -39,11 +41,17 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
   await connection(); // a missing date defaults to "tomorrow", which depends on the request time
   const params = parseSearchParams(raw);
   if (!params) {
+    // e.g. "Search journeys" from a region page: ?destination=<id> pre-fills the form.
+    const preset = typeof raw.destination === "string" ? await lookup(raw.destination.slice(0, 64)) : null;
     return (
       <div className="space-y-6">
         <h1 className="text-2xl font-bold">Search journeys</h1>
-        <SearchForm />
-        <DemoNotice />
+        <SearchForm initialDestination={preset} />
+        <p role="note" className="rounded-2xl bg-surface px-4 py-3 text-sm text-muted shadow-soft">
+          T-Port shows journeys only from authorised data sources, labelled with where they come from. Where
+          none covers a route, you get links to the official railway, airline, bus and taxi websites instead.
+          T-Port does not sell tickets.
+        </p>
       </div>
     );
   }
@@ -155,7 +163,15 @@ function ResultsBody({ data, params, now }: { data: SearchResponse; params: Sear
       >
         <span className="flex items-center gap-2 font-semibold">
           <span className={`h-2.5 w-2.5 rounded-full ${good ? "bg-success" : "bg-gold"}`} />
-          {data.contains_demo_data ? "Demo data" : allFresh ? "Data current" : "Some data may be outdated"}
+          {data.sources.length === 0 ? (
+            <T k="status.check" />
+          ) : data.contains_demo_data ? (
+            "Demo data"
+          ) : allFresh ? (
+            "Data current"
+          ) : (
+            "Some data may be outdated"
+          )}
         </span>
         <span className="text-muted">
           {okSources.length} source{okSources.length === 1 ? "" : "s"} responded
@@ -188,7 +204,24 @@ function ResultsBody({ data, params, now }: { data: SearchResponse; params: Sear
         <div className="space-y-4">
           <ResultsTabs params={params} counts={counts} total={data.total} />
           <LabelsHelp />
-          {data.total === 0 ? (
+          {(data.access_notes ?? []).map((n) => (
+            <p key={n} className="rounded-2xl bg-sky/10 px-4 py-2 text-sm">
+              {n}
+            </p>
+          ))}
+          {data.sources.length > 0 && (
+            <h2 className="flex flex-wrap items-center gap-2 px-1 pt-1 text-xl font-semibold">
+              <T k={data.contains_demo_data ? "providers.demoResults" : "providers.verified"} />
+              {data.coverage?.live_data && <DataStatus k="status.live" tone="live" />}
+            </h2>
+          )}
+          {data.total === 0 && data.sources.length === 0 ? (
+            <StateMessage title={<T k="providers.noVerifiedTitle" />}>
+              <p>
+                <T k="providers.noVerified" />
+              </p>
+            </StateMessage>
+          ) : data.total === 0 ? (
             <StateMessage title={hasFilters(params) ? "No journeys match your filters" : "No journeys found"}>
               <p>
                 The current dataset has no{" "}
@@ -235,6 +268,13 @@ function ResultsBody({ data, params, now }: { data: SearchResponse; params: Sear
               )}
             </nav>
           )}
+
+          <ProviderOptions
+            options={data.provider_options ?? []}
+            from={query.origin.name}
+            to={query.destination.name}
+            date={query.date}
+          />
 
           <div className="flex flex-wrap items-center gap-4 rounded-3xl bg-surface p-5 shadow-soft">
             <Icon name="route" className="h-9 w-9 text-gold" />

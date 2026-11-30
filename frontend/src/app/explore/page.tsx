@@ -25,15 +25,17 @@ export default function ExplorePage() {
           <h2 id="regions-h" className="text-xl font-semibold">
             Uzbekistan&apos;s 14 regions
           </h2>
-          <p className="text-sm text-muted">Each region has a landmark and a destination to read about.</p>
-        </div>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {UZ_REGIONS.map((r) => (
-            <li key={r.key}>
-              <RegionCard region={r} sizes={REGION_SIZES} />
+          <p className="text-sm text-muted">Each region has a landmark and a destination to read about.</p>        </div>
+        <div className="region-panel">
+        <ul className="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {UZ_REGIONS.map((r, i) => (
+            <li key={r.key} className={i >= 12 ? "xl:col-span-2" : ""}>
+              <RegionCard region={r} wide={i >= 12}
+                sizes={i >= 12 ? "(min-width: 1280px) 40rem, (min-width: 640px) 45vw, 100vw" : REGION_SIZES} />
             </li>
           ))}
         </ul>
+        </div>
       </section>
 
       {EXPLORE_SECTIONS.map(({ kind, title }) => (
@@ -52,7 +54,7 @@ export default function ExplorePage() {
       ))}
 
       <p className="rounded-2xl bg-surface p-4 text-sm text-muted shadow-soft">
-        All pictures on these pages are AI-generated illustrations made for T-Port, not photos, so real places look
+        All pictures on these pages are illustrations by UzLeeder Studio, not photos, so real places look
         different. Place information comes from the sources listed on each place; check opening times, tickets and
         access with the place itself before you travel.
       </p>

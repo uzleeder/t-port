@@ -1,4 +1,4 @@
-import { fill, I18N, LANGS, type Key, type Tr } from "@/lib/i18n";
+import { fill, I18N, inLang, LANGS, type Key, type Tr } from "@/lib/i18n";
 
 /**
  * Translated text. Renders every language; CSS (globals.css, "i18n") shows only the one matching
@@ -11,7 +11,7 @@ export function T({ k, tr, vars }: { k?: Key; tr?: Tr; vars?: Record<string, str
     <>
       {LANGS.map((l) => (
         <span key={l} data-l={l} lang={l}>
-          {fill(text[l], vars)}
+          {fill(inLang(text, l), vars)}
         </span>
       ))}
     </>

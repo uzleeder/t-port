@@ -104,8 +104,11 @@ def test_structured_output_schema_is_strict():
 
 
 def test_validate_intent(catalog):
-    v = validate_intent(_raw(budget_preference="lowest"), catalog, TODAY, 90)
+    v = validate_intent(_raw(budget_preference="lowest", travel_date=TODAY.isoformat()), catalog, TODAY, 90)
     assert v.complete and v.sort == SortKey.PRICE and v.travel_date == TODAY
+    # AI-03: a missing date is never assumed; T-AI asks for it.
+    v = validate_intent(_raw(travel_date=None), catalog, TODAY, 90)
+    assert not v.complete and v.missing == ["date"] and v.travel_date is None
     v = validate_intent(_raw(destination_id="atlantis"), catalog, TODAY, 90)
     assert not v.complete and "destination" in v.missing and v.problems
     assert validate_intent(_raw(travel_date="2020-01-01"), catalog, TODAY, 90).problems
@@ -167,7 +170,7 @@ def test_interpret_input_limits(client):
 
 
 class FakeLLM:
-    engine = "anthropic"
+    engine = "local-model"
     model = "fake-model"
 
     def __init__(self, result: RawIntent | None = None, error: str | None = None) -> None:
@@ -183,7 +186,7 @@ def test_llm_output_is_used_when_valid(app_factory):
     llm = FakeLLM(_raw(destination_id="bukhara", travel_date=FRIDAY.isoformat(), modes=["flight"]))
     with TestClient(app_factory(llm=llm)) as c:
         body = c.post("/api/v1/ai/interpret", json={"text": "whatever"}).json()
-    assert body["engine"] == "anthropic" and not body["fallback_used"]
+    assert body["engine"] == "local-model" and not body["fallback_used"]
     assert body["intent"]["destination_id"] == "bukhara" and body["results"]["total"] >= 1
 
 

@@ -1,13 +1,55 @@
 import Link from "next/link";
+import { T } from "./T";
 
+const DEMO = {
+  title: {
+    en: "Demonstration data.",
+    uz: "Namoyish maʼlumotlari.",
+    ru: "Демонстрационные данные.",
+  },
+  text: {
+    en: "Schedules, fares and operators shown are simulated and are not real travel information. T-Port is a planning tool and does not sell tickets.",
+    uz: "Koʻrsatilgan jadvallar, narxlar va tashuvchilar namoyish uchun yaratilgan, haqiqiy sayohat maʼlumoti emas. T-Port — rejalashtirish vositasi, chipta sotmaydi.",
+    ru: "Показанные расписания, цены и перевозчики смоделированы и не являются реальной информацией. T-Port — инструмент планирования и не продаёт билеты.",
+  },
+};
+
+const NO_LIVE = {
+  title: {
+    en: "Book on the providers' own websites.",
+    uz: "Chiptani provayderlarning oʻz saytlarida oling.",
+    ru: "Бронируйте на сайтах самих перевозчиков.",
+  },
+  text: {
+    en: "T-Port shows which trains, flights, buses and taxis can take you there and links to each company's official website or app, where you check times, fares and seats. T-Port does not sell tickets.",
+    uz: "T-Port manzilingizga qaysi poyezd, samolyot, avtobus va taksilar olib borishini koʻrsatadi va har bir kompaniyaning rasmiy sayti yoki ilovasiga havola beradi; vaqt, narx va joylarni oʻsha yerda tekshirasiz. T-Port chipta sotmaydi.",
+    ru: "T-Port показывает, какие поезда, самолёты, автобусы и такси довезут вас, и даёт ссылки на официальные сайты и приложения компаний, где вы смотрите время, цены и места. T-Port не продаёт билеты.",
+  },
+};
+
+/** How T-Port works: it links to the providers' own websites (it ships no timetable data). */
+export function NoLiveDataNotice() {
+  return (
+    <div role="note" className="rounded-2xl bg-blue/10 px-4 py-3 text-sm text-ink ring-1 ring-blue/30">
+      <strong>
+        <T tr={NO_LIVE.title} />
+      </strong>{" "}
+      <T tr={NO_LIVE.text} />
+    </div>
+  );
+}
+
+/** Only when results are labelled as demo data (test fixtures); the app itself ships none. */
 export function DemoNotice() {
   return (
     <div
       role="note"
       className="rounded-2xl bg-amber/15 px-4 py-3 text-sm text-gold"
     >
-      <strong>Demonstration data.</strong> Schedules, fares and operators shown are simulated and
-      are not real travel information. T-Port is a planning tool and does not sell tickets.
+      <strong>
+        <T tr={DEMO.title} />
+      </strong>{" "}
+      <T tr={DEMO.text} />
     </div>
   );
 }
@@ -41,7 +83,7 @@ export function StateMessage({
   tone = "neutral",
   action,
 }: {
-  title: string;
+  title: React.ReactNode;
   children?: React.ReactNode;
   tone?: "neutral" | "error";
   action?: { href: string; label: string };

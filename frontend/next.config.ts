@@ -37,6 +37,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   output: "standalone",
+  // The multi-service ingress currently returns 404 for /_next/image. Serve our already
+  // compressed, self-hosted assets directly on Vercel; retain local image optimization.
+  images: { unoptimized: process.env.VERCEL === "1" },
   // Windows can block Turbopack's child-process socket handshake. On the supported Node 22
   // runtime use workers locally; Vercel/Linux retains the default child-process strategy.
   experimental:

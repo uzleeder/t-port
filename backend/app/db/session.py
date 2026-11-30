@@ -7,6 +7,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from sqlalchemy import Engine, create_engine, event
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import NullPool
 
@@ -28,6 +29,14 @@ def make_engine(url: str, *, echo: bool = False) -> Engine:
             pool_timeout=10,
             connect_args={"connect_timeout": 5},
         )
+        parsed = make_url(url)
+        if (
+            parsed.drivername == "postgresql+psycopg"
+            and (parsed.host or "").lower().endswith(".pooler.supabase.com")
+            and parsed.port == 6543
+        ):
+            # Supavisor transaction pooling cannot retain prepared statements across requests.
+            kwargs["connect_args"]["prepare_threshold"] = None
         if os.environ.get("VERCEL") == "1":
             # Use the managed database's external pooler; avoid 15 idle connections per instance.
             for key in ("pool_size", "max_overflow", "pool_timeout"):

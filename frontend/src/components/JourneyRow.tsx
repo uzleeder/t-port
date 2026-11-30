@@ -3,6 +3,7 @@ import { PRICE_TYPE_TEXT } from "./Badges";
 import { CompareToggle } from "./Compare";
 import { Icon } from "./Icons";
 import { ModeIcon } from "./ModeIcon";
+import { BasketButton } from "./ProviderOptions";
 import { dayOffset, formatDuration, formatPriceRange, localTime, MODE_LABEL, timeAgo } from "@/lib/format";
 import type { Journey } from "@/lib/types";
 
@@ -125,6 +126,26 @@ export function JourneyRow({
           <span className="rounded-full bg-gold/15 px-2 py-0.5 font-medium text-gold">Demo data</span>
         )}
         <CompareToggle id={journey.id} label={`${localTime(first.departure_local)} ${operators}`} />
+        <span className="relative z-10">
+          <BasketButton
+            small
+            leg={{
+              id: `journey:${journey.id}`,
+              from: first.origin.name,
+              to: last.destination.name,
+              date: first.departure_local?.slice(0, 10) ?? null,
+              mode: mode ?? null,
+              provider: sources,
+              // The booking hand-off re-checks the journey server-side; otherwise its details page.
+              url: journey.booking_url
+                ? `/api/v1/journeys/${encodeURIComponent(journey.id)}/book`
+                : `/journeys/${encodeURIComponent(journey.id)}`,
+              price: journey.is_price_estimate ? null : journey.price,
+              currency: journey.is_price_estimate ? null : journey.currency,
+              priceType: journey.is_demo ? "demo" : journey.price_type,
+            }}
+          />
+        </span>
         <span className="ml-auto">
           Source: {sources}
           {updated && <> · updated {updated}</>} ·{" "}

@@ -12,6 +12,7 @@ from app.core.config import Settings
 from app.core.outbound import OutboundBlocked, check_outbound_url, guarded_client
 from app.services.ratelimit import SharedRateLimiter, limiter_key
 from tests.conftest import NOW, register
+from tests.support.fixture_stations import FIXTURE_STATIONS
 
 LOGIN = "/api/v1/auth/login"
 
@@ -19,7 +20,7 @@ LOGIN = "/api/v1/auth/login"
 def test_shared_limiter_counts_across_workers(db_factory):
     from app.main import seed_reference
 
-    seed_reference(db_factory)
+    seed_reference(db_factory, FIXTURE_STATIONS)
     a, b = SharedRateLimiter(db_factory), SharedRateLimiter(db_factory)  # two workers, one database
     key = limiter_key("ip", "/api/v1/auth/", "203.0.113.9")
     assert [a.hit(key, 60, NOW), b.hit(key, 60, NOW), a.hit(key, 60, NOW)] == [1, 2, 3]

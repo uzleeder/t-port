@@ -1,0 +1,19 @@
+{"id": "spec-02", "source": "owner-spec", "text": "I want to travel from Tashkent to Istanbul from May 15 to May 20 with two adults and a six-year-old child. Our budget excluding flights is $1,500. We like historical places, children's attractions, and local food. We want a central hotel near the metro.", "expect": {"adults": 2, "children": 1, "child_ages": [6], "start_date": "05-15", "end_date": "05-20", "budget_amount": "1500", "budget_currency": "USD", "budget_excludes": ["flights"], "interests": ["food", "history", "kids"], "stay": ["central", "hotel", "near_metro"]}}
+{"id": "spec-01", "source": "owner-spec", "text": "Toshkntdan samrqandga ertaga oilam blan boraman 2 katta 1 bola", "expect": {"adults": 2, "children": 1, "family": true}}
+{"id": "spec-03", "source": "owner-spec", "text": "Toshkntdan buxoroga 3 kunga oilam bilan borish uchun marshrut tuz.", "expect": {"days": 3, "family": true, "plan_requested": true}}
+{"id": "spec-06", "source": "owner-spec", "text": "Oldingi rejamni saqla, lekin budjetni 500 dollarga tushir.", "expect": {"budget_amount": "500", "budget_currency": "USD"}}
+{"id": "spec-16a", "source": "owner-spec", "text": "For three days.", "expect": {"days": 3}}
+{"id": "spec-16b", "source": "owner-spec", "text": "We are two adults and one child.", "expect": {"adults": 2, "children": 1}}
+{"id": "spec-16c", "source": "owner-spec", "text": "Reduce the budget to $300.", "expect": {"budget_amount": "300", "budget_currency": "USD"}}
+{"id": "spec-25", "source": "owner-spec", "text": "Plan a five-day trip for my family", "expect": {"days": 5, "family": true, "plan_requested": true}}
+{"id": "ru-01", "source": "author", "text": "Хотим поехать в Самарканд с 15 по 20 мая, 2 взрослых и 1 ребенок 6 лет, бюджет 1000 долларов без перелета", "expect": {"adults": 2, "children": 1, "child_ages": [6], "start_date": "05-15", "end_date": "05-20", "budget_amount": "1000", "budget_currency": "USD", "budget_excludes": ["flights"]}}
+{"id": "ru-02", "source": "author", "text": "Поездка в Бухару на 4 дня с семьёй, интересует история и местная кухня", "expect": {"days": 4, "family": true, "interests": ["food", "history"]}}
+{"id": "ru-03", "source": "author", "text": "Трое взрослых, 2 ночи в Хиве, гостиница в центре", "expect": {"adults": 3, "nights": 2, "stay": ["central", "hotel"]}}
+{"id": "uz-01", "source": "author", "text": "15-maydan 20-maygacha Buxoroga 2 kishi", "expect": {"people": 2, "start_date": "05-15", "end_date": "05-20"}}
+{"id": "uz-02", "source": "author", "text": "Samarqandga 2 kunlik sayohat, tarixiy joylar va milliy taomlar", "expect": {"days": 2, "interests": ["food", "history"]}}
+{"id": "uz-03", "source": "author", "text": "Oilam bilan Xivaga boramiz: 2 katta, 2 bola (5 va 9 yosh)", "expect": {"adults": 2, "children": 2, "child_ages": [5, 9], "family": true}}
+{"id": "uz-04", "source": "author", "text": "Toshkent viloyatiga tog'larga 3 kecha, mehmonxona metroga yaqin", "expect": {"nights": 3, "interests": ["nature"], "stay": ["hotel", "near_metro"]}}
+{"id": "en-01", "source": "author", "text": "3 nights in Khiva for two adults, budget 2,000,000 so'm", "expect": {"nights": 3, "adults": 2, "budget_amount": "2000000", "budget_currency": "UZS"}}
+{"id": "en-02", "source": "author", "text": "Weekend in Bukhara with my kids, we love museums and markets", "expect": {"family": true, "interests": ["museums", "shopping"]}}
+{"id": "neg-01", "source": "author", "text": "Toshkentdan Samarqandga ertaga", "expect": {}}
+{"id": "neg-02", "source": "author", "text": "Cheapest train from Tashkent to Bukhara tomorrow", "expect": {}}

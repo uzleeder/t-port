@@ -8,6 +8,7 @@ import { T } from "./T";
 import type { Key } from "@/lib/i18n";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { UzLeederCard } from "./UzLeederCard";
 
 export function SiteHeader() {
   return (
@@ -45,6 +46,7 @@ const FOOTER_COMPANY: [string, Key][] = [
   ["/#about", "footer.about"],
   ["/#how-it-works", "footer.help"],
   ["/privacy", "footer.privacy"],
+  ["/providers", "footer.providers"],
   ["/credits", "footer.credits"],
 ];
 const FOOTER_MODES: Key[] = ["search.train", "search.bus", "search.flight", "search.taxi"];
@@ -59,6 +61,9 @@ export function SiteFooter() {
             <T k="slogan" />
           </p>
           <LanguageSelect />
+          <div className="pt-2">
+            <UzLeederCard />
+          </div>
         </div>
         <FooterList title="footer.product" items={FOOTER_PRODUCT} />
         <div>

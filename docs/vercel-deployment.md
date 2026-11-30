@@ -82,11 +82,11 @@ vercel deploy
 
 Preview'da quyidagilarni tekshiring:
 
-- Bosh sahifa va qidiruv natijalari yuklanadi; demo belgisi ko'rinadi.
+- Bosh sahifa va qidiruv yuklanadi; production'da demo sayohatlar yo'q, o'rniga "Provayderlarda to'g'ridan-to'g'ri qidiring" kartalari chiqadi (demo maʼlumotlar ilovadan butunlay olib tashlangan; eski `TPORT_ENABLE_DEMO_PROVIDER` oʻzgaruvchisini Vercel'dan oʻchiring).
 - `/health` javobi `database: "ok"` bo'ladi.
 - `/api/v1/locations?q=Toshkent` va journey search ishlaydi.
 - Register -> login -> save -> logout -> login -> saved journey saqlanib qoladi.
-- AI assistant `rules` bilan ishlaydi; demo journey bookingga ruxsat bermaydi.
+- AI assistant `rules` bilan ishlaydi; tasdiqlangan natija bo'lmasa, narx o'ylab topmaydi va faqat reestrdagi provayder havolalarini beradi.
 - Ops token bo'lmasa `/metrics` va `/health/providers` 404 qaytaradi.
 
 Himoyalangan Preview'ni Vercel login bilan tekshiring. Provision qilingan baza va URL ishlashini

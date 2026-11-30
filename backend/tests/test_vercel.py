@@ -9,6 +9,7 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import Settings
 from app.db.session import make_engine
+from app.providers.registry import CONTRACTS
 
 BACKEND = Path(__file__).resolve().parents[1]
 
@@ -33,6 +34,33 @@ def test_serverless_connections_are_not_kept_idle(monkeypatch):
     engine = make_engine("postgresql+psycopg://user:secret@db.example/db")
     assert isinstance(engine.pool, NullPool)
     engine.dispose()
+
+
+@pytest.mark.parametrize(
+    ("host", "port", "disable_preparation"),
+    [
+        ("aws-1-ap-northeast-1.pooler.supabase.com", 6543, True),
+        ("aws-1-ap-northeast-1.pooler.supabase.com", 5432, False),
+        ("pooler.supabase.com.example.net", 6543, False),
+        ("db.example", 5432, False),
+    ],
+)
+def test_supabase_transaction_pooler_disables_prepared_statements(
+    monkeypatch, host, port, disable_preparation
+):
+    captured = {}
+
+    def engine_stub(url, **kwargs):
+        captured.update(kwargs)
+        return object()
+
+    monkeypatch.setattr("app.db.session.create_engine", engine_stub)
+    make_engine(f"postgresql+psycopg://user:secret@{host}:{port}/postgres?sslmode=require")
+    args = captured["connect_args"]
+    assert args["connect_timeout"] == 5
+    assert ("prepare_threshold" in args) is disable_preparation
+    if disable_preparation:
+        assert args["prepare_threshold"] is None
 
 
 def test_entrypoint_does_not_seed_or_migrate(monkeypatch):
@@ -65,7 +93,7 @@ def test_release_setup_migrates_and_is_idempotent(tmp_path, monkeypatch):
     engine = make_engine(direct)
     with engine.connect() as db:
         assert db.scalar(text("SELECT count(*) FROM locations")) > 0
-        assert db.scalar(text("SELECT count(*) FROM providers")) > 0
+        assert db.scalar(text("SELECT count(*) FROM providers")) == len(CONTRACTS)  # real sources only
         assert db.scalar(text("SELECT count(*) FROM users")) == 0
     assert "alembic_version" in inspect(engine).get_table_names()
     engine.dispose()

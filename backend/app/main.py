@@ -8,7 +8,6 @@ import secrets
 import time
 from collections.abc import Sequence
 from contextlib import asynccontextmanager
-from dataclasses import replace
 from datetime import timedelta
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
@@ -20,10 +19,11 @@ from fastapi.responses import JSONResponse, Response
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.ai.llm import AnthropicInterpreter, InterpreterError
+from app.ai.llm import Interpreter
 from app.ai.service import AssistantService
 from app.api.v1.account_routes import router as account_router
 from app.api.v1.ai_routes import router as ai_router
+from app.api.v1.provider_routes import router as provider_router
 from app.api.v1.routes import router as v1_router
 from app.api.v1.schemas import HealthResponse, ProviderOut
 from app.core.clock import Clock, SystemClock
@@ -33,10 +33,10 @@ from app.core.metrics import Metrics, configure_logging
 from app.data.reference import LOCATIONS, STATIONS
 from app.db.repositories import ReferenceRepository, TimetableRepository
 from app.db.session import make_engine, make_session_factory, transaction
+from app.domain.models import Station
 from app.providers.base import ProviderAdapter
 from app.providers.contracts import ProviderContract, contract_problems
-from app.providers.demo.adapter import DEMO_PROVIDER, DemoAdapter
-from app.providers.registry import CONTRACTS, DEMO_CONTRACT, contract_for
+from app.providers.registry import CONTRACTS, adapter_factories, contract_for
 from app.providers.stored import StoredTimetableAdapter
 from app.services.auth import AuthService
 from app.services.catalog import LocationCatalog
@@ -59,11 +59,11 @@ def _route_of(request: Request) -> str:
     return getattr(route, "path", None) or "unmatched"
 
 
-def seed_reference(factory: sessionmaker[Session]) -> None:
+def seed_reference(factory: sessionmaker[Session], stations: Sequence[Station] = STATIONS) -> None:
     """Idempotent upsert of reference geography and the provider registry."""
     with transaction(factory) as db:
         repo = ReferenceRepository(db)
-        repo.sync_locations(LOCATIONS, STATIONS)
+        repo.sync_locations(LOCATIONS, stations)
         for reg in CONTRACTS:
             repo.upsert_provider(
                 reg.info, access_basis=reg.access_basis, update_frequency=reg.update_frequency
@@ -76,9 +76,10 @@ def create_app(
     clock: Clock | None = None,
     providers: Sequence[ProviderAdapter] | None = None,
     session_factory: sessionmaker[Session] | None = None,
-    llm: AnthropicInterpreter | None = None,
+    llm: Interpreter | None = None,  # an UzLeeder-hosted model; none by default
     seed: bool = True,
     contracts: Sequence[ProviderContract] | None = None,
+    stations: Sequence[Station] | None = None,  # tests add fixture stations
 ) -> FastAPI:
     settings = settings or get_settings()
     clock = clock or SystemClock()
@@ -89,59 +90,33 @@ def create_app(
             make_engine(settings.database_url, echo=settings.database_echo)
         )
 
-    catalog = LocationCatalog(LOCATIONS, STATIONS)
+    stations = tuple(stations or STATIONS)
+    catalog = LocationCatalog(LOCATIONS, stations)
     explicit_contracts = list(contracts or [])
     contracts = []
     if providers is None:
+        # Real sources only: registered contracts that pass the gate. None is registered yet, so
+        # searches return no departures and point to the providers' own websites instead.
         providers = []
         today = clock.now().astimezone(ZoneInfo(settings.market_timezone)).date()
-        if settings.enable_demo_provider:
-            demo_contract = DEMO_CONTRACT
-            if settings.demo_provider_mode == "stored":
-                demo_contract = replace(
-                    DEMO_CONTRACT, ingestion=replace(DEMO_CONTRACT.ingestion, mode="stored")
-                )
-            problems = contract_problems(demo_contract, today)
-            if problems:  # a provider never starts with an invalid contract
-                log.error("provider %s disabled: %s", demo_contract.info.id, "; ".join(problems))
-            else:
-                contracts.append(demo_contract)
-                live = DemoAdapter(catalog, clock)
-                providers.append(
-                    StoredTimetableAdapter(
-                        DEMO_PROVIDER, catalog, session_factory, live.supported_location_ids()
-                    )
-                    if settings.demo_provider_mode == "stored"
-                    else live
-                )
-        if settings.enable_synthetic_booking and not settings.is_production:
-            from app.providers.feed import FeedAdapter
-            from app.providers.synthetic_booking import (
-                SYNTHETIC_BOOKING_CONTRACT,
-                SYNTHETIC_BOOKING_FEED,
-                SYNTHETIC_BOOKING_INFO,
+        factories = adapter_factories(catalog, clock)
+        for contract in CONTRACTS:
+            problems = contract_problems(contract, today)
+            make = factories.get(contract.info.id)
+            if problems or make is None:  # a provider never starts with an invalid contract
+                log.error("provider %s disabled: %s", contract.info.id, "; ".join(problems) or "no adapter")
+                continue
+            live = make()
+            contracts.append(contract)
+            providers.append(
+                StoredTimetableAdapter(contract.info, catalog, session_factory, live.supported_location_ids())
+                if contract.ingestion.mode == "stored"
+                else live
             )
-
-            log.warning("synthetic TEST booking provider enabled (development/e2e only)")
-            contracts.append(SYNTHETIC_BOOKING_CONTRACT)
-            providers.append(FeedAdapter(SYNTHETIC_BOOKING_INFO, SYNTHETIC_BOOKING_FEED, catalog, clock))
     else:
         # Injected adapters (tests, future wiring) use the given contracts or the registry's.
         given = {c.info.id: c for c in explicit_contracts}
         contracts = [c for p in providers if (c := given.get(p.id) or contract_for(p.id))]
-
-    if llm is None and settings.ai_engine == "anthropic":
-        if settings.ai_api_key:
-            try:
-                llm = AnthropicInterpreter(
-                    settings.ai_api_key, settings.ai_model, settings.ai_timeout_seconds
-                )
-            except InterpreterError as exc:
-                log.warning("AI engine unavailable (%s); using deterministic parser", exc.code)
-        else:
-            log.warning(
-                "TPORT_AI_ENGINE=anthropic but TPORT_AI_API_KEY is not set; using deterministic parser"
-            )
 
     search = SearchService(
         catalog,
@@ -167,7 +142,7 @@ def create_app(
     async def lifespan(app: FastAPI):
         if seed:
             try:
-                seed_reference(session_factory)
+                seed_reference(session_factory, stations)
             except Exception as exc:  # noqa: BLE001 - search still works without a database
                 log.error("could not seed reference data: %s", type(exc).__name__)
         yield
@@ -176,8 +151,8 @@ def create_app(
         title="T-Port API",
         version=VERSION,
         description=(
-            "Deterministic multimodal transit search for Uzbekistan. Phase 1 serves a clearly "
-            "labelled DEMO dataset. T-Port is a planning tool: it does not sell tickets."
+            "Deterministic multimodal transit search for Uzbekistan. Only authorised provider data "
+            "is shown; T-Port ships no simulated data. T-Port is a planning tool: it does not sell tickets."
         ),
         docs_url=None if settings.is_production else "/docs",
         redoc_url=None,
@@ -196,7 +171,12 @@ def create_app(
     app.state.auth = AuthService(timedelta(hours=settings.session_ttl_hours))
     app.state.limiter = shared_limiter = SharedRateLimiter(session_factory)
     app.state.assistant = AssistantService(
-        catalog, search, llm=llm, max_days_ahead=settings.search_max_days_ahead
+        catalog,
+        search,
+        llm=llm,
+        max_days_ahead=settings.search_max_days_ahead,
+        correction_auto=settings.ai_correction_auto,
+        correction_suggest=settings.ai_correction_suggest,
     )
 
     install_error_handlers(app)
@@ -376,6 +356,7 @@ def create_app(
     app.include_router(v1_router)
     app.include_router(account_router)
     app.include_router(ai_router)
+    app.include_router(provider_router)
     return app
 
 

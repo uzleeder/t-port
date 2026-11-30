@@ -1,0 +1,196 @@
+{
+ "about": "Uzbek (official Latin alphabet) version of the regional guide in region_guide.json, translated by T-Port from the owner's English text. Not yet reviewed by a native editor. Facts and sources are the guide's; nothing was added. A test checks that every guide place has an entry here.",
+ "reviewed": false,
+ "regions": {
+  "samarkand": {
+   "intro": "Temuriylar meʼmorchiligi va qadimiy Afrosiyob arxeologik qoldiqlari. Shahar tashqarisidagi Konigil va Urgut yana bir kun qolishga arziydi.",
+   "places": {
+    "registan": {"name": "Registon maydoni", "text": "Ulugʻbek madrasasining geometrik koshinlari, Sherdor peshtoqidagi hayvon tasvirlari va Tillakori madrasasining zarhal ichki bezaklarini solishtiring. Ichki bezaklarni koʻrish uchun kunduzi boring, yoritilgan peshtoqlarni koʻrish uchun qorongʻi tushgach qayting; yorugʻlik shousi jadvalini oʻz sanangiz uchun aniqlang.", "location": "Tarixiy Samarqand"},
+    "shah-i-zinda": {"name": "Shohizinda", "text": "Turli xil boy koshinlar bilan bezatilgan maqbaralarning zinapoyali koʻchasi. Tinchroq tashrif uchun ertaroq boring, odobli kiyining va zinapoyalar uchun vaqt ajrating.", "location": "Afrosiyob tepaligi yonbagʻri"},
+    "gur-e-amir": {"name": "Goʻri Amir", "text": "Amir Temur maqbarasi: qovurgʻali gumbazi va boy bezatilgan ichki qismi bilan.", "location": "Samarqand markazi"},
+    "rukhobod": {"name": "Ruhobod maqbarasi", "text": "Goʻri Amirdan biroz piyoda yurib boriladigan tinchroq maqbara.", "location": "Goʻri Amir yaqinida"},
+    "bibi-khanym-mosque": {"name": "Bibixonim masjidi", "text": "Siyob bozori yonidagi ulkan masjid.", "location": "Siyob bozori yonida"},
+    "bibi-khanym-mausoleum": {"name": "Bibixonim maqbarasi", "text": "Masjid roʻparasidagi alohida obida; ichkariga kirish mumkinligini aniqlang.", "location": "Bibixonim masjidi roʻparasida"},
+    "ulugh-beg-observatory": {"name": "Ulugʻbek rasadxonasi", "text": "Astronomik asbobning saqlanib qolgan qismi. Uni yodgorlik muzeyi bilan bitta toʻxtash sifatida rejalashtiring.", "location": "Koʻhak tepaligi"},
+    "ulugh-beg-museum": {"name": "Ulugʻbek yodgorlik muzeyi", "text": "Ulugʻbek ilmiy maktabi rasadxonadan qanday foydalanganini tushuntiradi."},
+    "afrasiyab-museum": {"name": "Afrosiyob muzeyi", "text": "Qazishmalardan topilgan buyumlar va soʻgʻd devoriy suratlari Temuriylardan oldingi Samarqand haqida tasavvur beradi. Rasadxona bilan birga koʻring.", "location": "Samarqandning shimoli"},
+    "state-museum": {"name": "Madaniyat tarixi davlat muzeyi", "text": "Tarixiy va amaliy sanʼat namunalarining keng toʻplami. Borishdan oldin hozirgi ish kunlarini aniqlang."},
+    "ayni-house": {"name": "Sadriddin Ayniy uy-muzeyi", "text": "Yozuvchining hovlili uyi, samimiyroq tashrif. Ish kunlarini aniqlang."},
+    "konigil": {"name": "Konigil qogʻoz qishlogʻi", "text": "Asosiy yodgorliklar yoʻnalishidan tashqaridagi jonli hunarmandchilik jarayoni. Borishdan oldin namoyishlar oʻtkazilayotganini soʻrang."},
+    "siyob-bazaar": {"name": "Siyob bozori", "text": "Eski shahar boʻylab sayrda, Bibixonim yonida: non, quruq meva va ziravorlar.", "location": "Tarixiy Samarqand"},
+    "eternal-city": {"name": "«Boqiy shahar» (Silk Road Samarkand)", "text": "Kurort hududidagi zamonaviy madaniy majmua: qayta tiklangan koʻchalar va hunarmandchilik koʻrgazmalari. Yoritishni koʻrish uchun shom paytida boring.", "location": "Silk Road Samarkand"},
+    "urgut-bazaar": {"name": "Urgut bozori", "text": "Bozor hayotini koʻrish uchun shahar tashqarisiga sayohat. Eng yaxshi bozor kunini joyida aniqlang."},
+    "chor-chinor": {"name": "Chorchinor", "text": "Urgut yaqinidagi tarixiy bogʻ; bozor bilan birga koʻring."}
+   }
+  },
+  "tashkent-city": {
+   "intro": "Kelish yoki ketish nuqtasi. Butun shaharni aylanishga urinishdan koʻra Eski shahar, bitta muzey va bir nechta metro bekatini bogʻlaydigan yoʻnalish yaxshiroq.",
+   "places": {
+    "hazrati-imam": {"name": "Hazrati Imom", "text": "Eski shahardagi diniy majmua. Namoz vaqtida kirish mumkinligini aniqlang va odobli kiyining.", "location": "Toshkent, Eski shahar"},
+    "kukeldash": {"name": "Koʻkaldosh madrasasi", "text": "Chorsu yaqinidagi tarixiy madrasa."},
+    "amir-temur-square": {"name": "Amir Temur xiyoboni", "text": "Shahar markazidagi qulay ikkinchi toʻxtash joyi."},
+    "applied-arts-museum": {"name": "Amaliy sanʼat davlat muzeyi", "text": "Toʻqimachilik, kulolchilik va bezakli interyerlar."},
+    "timurids-museum": {"name": "Temuriylar tarixi davlat muzeyi", "text": "Samarqand yoki Shahrisabzga borishdan oldin tarixiy tushuncha beradi."},
+    "chorsu-bazaar": {"name": "Chorsu bozori", "text": "Metro bilan birga bitta shahar yoʻnalishiga yaxshi mos keladi.", "location": "Toshkent, Eski shahar"},
+    "metro": {"name": "Toshkent metrosi", "text": "Bir nechta bekatni Chorsu bilan birga koʻring."},
+    "botanical-garden": {"name": "Botanika bogʻi", "text": "Alohida, shoshilmasdan koʻriladigan joy."},
+    "humo-arena": {"name": "Humo Arena", "text": "Tadbirlar maydoni; dasturi sanaga bogʻliq.", "location": "Toshkent"},
+    "center-islamic-civilization": {"name": "Islom sivilizatsiyasi markazi", "text": "Hazrati Imom yaqinidagi madaniy va ilmiy markaz, Oʻzbekistonning islomiy ilmiy va badiiy merosiga bagʻishlangan. Keng koshinli kirish qismi va feruza gumbazi zamonaviy binoga tarixiy Markaziy Osiyo meʼmorchiligidan ilhomlangan koʻlam va qiyofa beradi.", "location": "Toshkent, Eski shahar"},
+    "tv-tower": {"name": "Toshkent teleminorasi", "text": "Minora poytaxt uzra uchta keng yoyilgan tayanchda koʻtariladi, kuzatuv qavatidan butun shahar koʻrinadi. Uning ingichka qiyofasi past va daraxtzor shahar manzarasiga taniqli belgi qoʻshadi.", "location": "Toshkent"},
+    "new-tashkent": {"name": "Yangi Toshkent", "text": "Hali qurilayotgan hudud: rejalar oʻzgarishi mumkin, shuning uchun borishdan oldin nimalar ochiqligini aniqlang.", "location": "Poytaxtning sharqida"}
+   }
+  },
+  "tashkent-region": {
+   "intro": "Poytaxt atrofidagi togʻ va suv omborlari hududi. Asosiy dam olish joylari Boʻstonliqda; Parkent va Soʻqoq alohida sayohat.",
+   "places": {
+    "charvak-dam": {"name": "Chorvoq toʻgʻoni", "text": "Toʻgʻon va suv omborini birga koʻrsatadigan ommaviy kuzatuv nuqtasini toping.", "location": "Boʻstonliq"},
+    "parkent-solar-furnace": {"name": "Parkent quyosh pechi", "text": "Fan va muhandislik obyekti. Tashrif buyuruvchilar qabul qilinishini va ekskursiyani oldindan kelishish kerakligini aniqlang."},
+    "charvak-reservoir": {"name": "Chorvoq suv ombori", "text": "Koʻl boʻyi manzaralari."},
+    "chimgan": {"name": "Chimyon", "text": "Togʻ sayrlari; yoʻl holatini tekshiring.", "location": "Boʻstonliq"},
+    "beldersay": {"name": "Beldersoy", "text": "Togʻ sayrlari; osma yoʻl ishlashini tekshiring."},
+    "amirsoy": {"name": "Amirsoy", "text": "Kurortga tashrif; osma yoʻl ishlashi va ob-havoni tekshiring.", "location": "Boʻstonliq"},
+    "ugam-chatkal": {"name": "Ugom-Chotqol", "text": "Aniq bir soʻqmoqni tanlang va yoʻlga chiqishdan oldin unga kirish mumkinligini aniqlang."}
+   }
+  },
+  "bukhara": {
+   "intro": "Tarixiy markazni piyoda aylangan maʼqul. Markazdan tashqaridagi saroy va Gʻijduvon kulolchilik ustaxonalari ikki xil taassurot beradi.",
+   "places": {
+    "poi-kalon": {"name": "Poyi Kalon", "text": "Minora va bir-biriga qaragan peshtoqlar. Shu yerdan boshlang, keyin Ark va Bolo Hovuzga piyoda boring.", "location": "Tarixiy Buxoro"},
+    "ark": {"name": "Ark qalʼasi", "text": "Qalʼa va uning shahar tarixiga oid muzey toʻplamlari; chipta nimalarni qamrashini aniqlang.", "location": "Tarixiy Buxoro"},
+    "bolo-hauz": {"name": "Bolo Hovuz masjidi", "text": "Arkdan biroz piyoda yurib boriladi."},
+    "samanid-mausoleum": {"name": "Somoniylar maqbarasi", "text": "Ayniqsa naqshli gʻisht terimi uchun koʻrishga arziydi."},
+    "chor-minor": {"name": "Chor Minor", "text": "Vaqtingiz boʻlsa, tor koʻchalar orqali qoʻshimcha aylanma yoʻl."},
+    "sitorai-mohi-khosa": {"name": "Sitorai Mohi Xosa", "text": "Sobiq amirning yozgi saroyi, saroy interyerlari uchun."},
+    "gijduvan": {"name": "Gʻijduvon ustaxonalari", "text": "Kulolchilik; ustaxonaga tashrifni alohida kelishing."},
+    "lyabi-hauz": {"name": "Labi Hovuz", "text": "Hovuz boʻyidagi ansambldan tarixiy savdo koʻchalari boʻylab yuring.", "location": "Tarixiy Buxoro"},
+    "toqi-zargaron": {"name": "Savdo gumbazlari va Toqi Zargaron", "text": "Meʼmorchilik, hunarmandchilik va tashriflar orasida dam olish uchun yoʻnalish."}
+   }
+  },
+  "khorezm": {
+   "intro": "Asosiy manzil — Xiva. Koʻpchilik birinchi tashrifda devor bilan oʻralgan ichki shaharga eʼtibor beradi va devorlar tashqarisidagi saroyga ham vaqt ajratadi.",
+   "places": {
+    "itchan-kala": {"name": "Ichan qalʼa", "text": "Feruza minora va mustahkamlangan qarorgohni ilk bor koʻrish uchun Gʻarbiy darvozadan kiring.", "location": "Xiva"},
+    "kalta-minor": {"name": "Kalta Minor", "text": "Gʻarbiy darvoza yonidagi qurib bitkazilmagan feruza minora.", "location": "Ichan qalʼa, Xiva"},
+    "kunya-ark": {"name": "Koʻhna Ark", "text": "Devorlar ichidagi mustahkamlangan qarorgoh."},
+    "juma-mosque": {"name": "Juma masjidi", "text": "Yogʻoch ustunli zali bilan mashhur.", "location": "Ichan qalʼa, Xiva"},
+    "islam-khoja": {"name": "Islomxoʻja", "text": "Minora va madrasa; oʻsha kuni minoraga chiqish mumkinligini aniqlang."},
+    "tash-hauli": {"name": "Toshhovli saroyi", "text": "Koshinli hovlilar. Chiptangiz qaysi xonalarni qamrashini soʻrang.", "location": "Ichan qalʼa, Xiva"},
+    "nurullabay": {"name": "Nurullaboy saroyi", "text": "Xiva saroy meʼmorchiligining keyingi davri, Ichan qalʼadan tashqarida."},
+    "itchan-kala-lanes": {"name": "Ichan qalʼa koʻchalari va hunarmandlar rastalari", "text": "Darvozalar orasida yuring va devorlardagi kechki yorugʻlikni koʻrish uchun qayting."}
+   }
+  },
+  "fergana": {
+   "intro": "Uch shaharni bogʻlang: saroy meʼmorchiligi uchun Qoʻqon, kulolchilik uchun Rishton va ipak uchun Margʻilon. Fargʻona shahri qulay tayanch joy.",
+   "places": {
+    "khudayor-khan-palace": {"name": "Xudoyorxon saroyi, Qoʻqon", "text": "Saroyning bezakli kirish qismini Jome masjidining ustunli meʼmorchiligi bilan solishtiring.", "location": "Qoʻqon"},
+    "kokand-jami": {"name": "Jome masjidi, Qoʻqon", "text": "Saroy yaqinidagi ustunli meʼmorchilik."},
+    "ancient-quva": {"name": "Qadimiy Quva", "text": "Fargʻona shahridan sharqdagi alohida arxeologik obida."},
+    "rishtan": {"name": "Rishton kulolchilik ustaxonalari", "text": "Namoyishni oldindan band qiling va qoliplash yoki sirlashni koʻrsatishlarini soʻrang.", "location": "Rishton"},
+    "yodgorlik": {"name": "«Yodgorlik» ipak fabrikasi, Margʻilon", "text": "Oʻsha kuni toʻquvning qaysi bosqichlari ishlayotganini soʻrang.", "location": "Margʻilon"},
+    "fergana-museum": {"name": "Fargʻona viloyat tarixi muzeyi", "text": "Viloyat tarixiga oid shahar muzeyi."},
+    "kumtepa-bazaar": {"name": "Qumtepa bozori", "text": "Bozor gavjum kunlari Margʻilonga qoʻshishga arziydi; bozor kunini aniqlang."},
+    "central-park": {"name": "Fargʻona markaziy bogʻi", "text": "Al-Fargʻoniy haykali bilan; qisqaroq shahar sayri uchun."}
+   }
+  },
+  "andijan": {
+   "intro": "Bobur va tarixiy shahar, shuningdek mahalliy hunarmandchilik va sharqiy togʻ etaklari boʻylab ikkinchi yoʻnalish.",
+   "places": {
+    "jome-complex": {"name": "Jome meʼmoriy majmuasi", "text": "Peshtoqi, minorasi va bezaklariga diqqat bilan qarang; ichkariga kirish mumkinligini joyida aniqlang.", "location": "Andijon"},
+    "babur-park": {"name": "Bobur yodgorlik bogʻi va muzeyi", "text": "Bogʻishamol: Bobur hikoyasi va tepalikdagi manzara uchun.", "location": "Bogʻishamol tepaligi, Andijon"},
+    "yunusali-ata-house": {"name": "Yunusali ota Gʻoziyev uyi", "text": "Anʼanaviy turar joy meʼmorchiligi."},
+    "shahrixon": {"name": "Shahrixon ustaxonalari", "text": "Hunarmandchilik namoyishlari kelishuv asosida."},
+    "andijan-bazaar": {"name": "Andijon bozori", "text": "Eski shaharga tashrifga mos keladi.", "location": "Andijon"},
+    "andijan-reservoir": {"name": "Andijon suv ombori", "text": "Alohida sayohat; avval tasdiqlangan ommaviy kuzatuv nuqtasini tanlang."}
+   }
+  },
+  "namangan": {
+   "intro": "Eski shahar meʼmorchiligi, qadimiy shahar xarobalari arxeologiyasi, hunarmandchilik ustaxonalari va bogʻdorchilik madaniyati.",
+   "places": {
+    "akhsikent": {"name": "Axsikent", "text": "Arxeologik sayohat; qazishma tuzilishini tushuntirishga gid yordam beradi.", "location": "Namangan viloyati"},
+    "mulla-kyrgyz": {"name": "Mulla Qirgʻiz madrasasi", "text": "Shahardagi bezakli gʻisht terimi.", "location": "Namangan"},
+    "khoja-amin": {"name": "Xoʻja Amin maqbarasi", "text": "Shahardagi tarixiy diniy meʼmorchilik."},
+    "chust-knives": {"name": "Chust pichoqchilik ustaxonalari", "text": "Ustaning ishini koʻrishni oldindan kelishing. Pichoqni olib yurishdan oldin tashuvchining qoidalarini tekshiring."},
+    "babur-park": {"name": "Bobur nomidagi madaniyat va istirohat bogʻi", "text": "Shahar boʻylab tushdan keyingi sayr.", "location": "Namangan"},
+    "flower-gardens": {"name": "Namangan gul bogʻlari", "text": "Festival sanalarini alohida aniqlang."},
+    "chartak": {"name": "Chortoq", "text": "Alohida sogʻlomlashtirish sayohati; kurortga kunlik kirish mumkinligini tekshiring.", "location": "Namangan viloyati"}
+   }
+  },
+  "jizzakh": {
+   "intro": "Uchta alohida hudud: Zomindagi togʻ oʻrmonlari, Aydar–Arnasoy suv-botqoq yerlari va Forish togʻ etaklari. Ularni bir kunga sigʻdirishga urinmang.",
+   "places": {
+    "khoja-nasriddin": {"name": "Xoʻja Nasriddin madrasasi", "text": "Taʼmirlangan binoda adabiy muzey (keyingi joy) joylashgan."},
+    "olimjon-zulfiya-museum": {"name": "Hamid Olimjon va Zulfiya yodgorlik muzeyi", "text": "Ikki oʻzbek shoiri bilan qisqa tanishuv."},
+    "zaamin": {"name": "Zomin milliy tabiat bogʻi", "text": "Archa oʻrmonlari va togʻ sayrlari. Yoʻnalishga kirish mumkinligini tekshiring.", "location": "Turkiston tizmasi"},
+    "suffa-plateau": {"name": "Suffa platosi", "text": "Oʻrmonli yonbagʻirlar ustidagi ochiq yassi togʻlik, Turkiston tizmasining keng manzarasi bilan. Oʻrmondan ochiq oʻtloqqa asta-sekin oʻtish uni milliy bogʻga tashrifning tabiiy davomiga aylantiradi.", "location": "Zomin"},
+    "aydar-arnasay": {"name": "Aydar–Arnasoy koʻllar tizimi", "text": "Suv-botqoq manzaralari va qushlarni kuzatish.", "location": "Aydar–Arnasoy koʻllar tizimi"},
+    "forish": {"name": "Forish togʻ etaklari", "text": "Shoshilmasdan qishloq boʻylab sayohat; keyingi transportni oldindan kelishib qoʻying."}
+   }
+  },
+  "syrdarya": {
+   "intro": "Guliston, sugʻoriladigan Mirzachoʻl tekisligi va daryo atrofida qisqa yoʻnalish.",
+   "places": {
+    "yogochli-sardoba": {"name": "Yogʻochli sardoba, Gumbaz qishlogʻi", "text": "Dasht orqali karvon yoʻli davridan qolgan gumbazli gʻisht suv ombori. Joyida kirish mumkinligini aniqlang.", "location": "Mirzachoʻl dashti"},
+    "gulistan-museum": {"name": "Guliston oʻlkashunoslik muzeyi", "text": "Mirzachoʻl tekisligi qanday oʻzgartirilgani haqida. Ish vaqtini bevosita aniqlang."},
+    "gulistan-square": {"name": "Guliston markaziy maydoni", "text": "Qisqa shahar sayrining bir qismi."},
+    "gulistan-park": {"name": "Guliston shahar bogʻi", "text": "Maydon va bozor bilan birga koʻriladi."},
+    "gulistan-bazaar": {"name": "Guliston bozori", "text": "Mahalliy baliq taomlari bilan tushlik qilish uchun yaxshi joy.", "location": "Guliston"},
+    "syr-darya-river": {"name": "Sirdaryo", "text": "Borishdan oldin aniq ommaviy kirish nuqtasini tanlang.", "location": "Sirdaryo viloyati"},
+    "old-khavos": {"name": "Eski Xovos", "text": "Bu tarixiy aholi punkti oʻrni Fargʻona vodiysiga olib boruvchi yoʻllar boʻyidagi qadimiy jamoalar haqida tasavvur beradi. Odamlar Mirzachoʻl tekisligi boʻylab qanday harakatlanganini kuzatuvchi viloyat yoʻnalishining bir qismi sifatida ayniqsa mazmunli.", "location": "Sirdaryo viloyati"}
+   }
+  },
+  "navoi": {
+   "intro": "Karmana atrofidagi Buyuk ipak yoʻli inshootlari, Nurota atrofidagi muqaddas va tarixdan oldingi joylar, uzoqroqda esa choʻl yoki qishloqda tunash.",
+   "places": {
+    "rabati-malik": {"name": "Raboti Malik karvonsaroyi", "text": "Saqlanib qolgan ulkan peshtoq.", "location": "Navoiy yaqinida"},
+    "rabati-malik-sardoba": {"name": "Raboti Malik sardobasi", "text": "Karvonsaroyni suv bilan taʼminlagan suv ombori.", "location": "Raboti Malik yaqinida"},
+    "sarmishsay": {"name": "Sarmishsoy petrogliflari", "text": "YUNESKOning dastlabki roʻyxatida."},
+    "nur-fortress": {"name": "Nur qalʼasi", "text": "Mahalliy rivoyatlar uni Iskandar Zulqarnayn bilan bogʻlaydi."},
+    "chashma": {"name": "Chashma majmuasi, Nurota", "text": "Muqaddas buloq atrofida; ziyorat odobiga rioya qiling.", "location": "Nurota"},
+    "mir-said-bakhrom": {"name": "Mir Said Bahrom maqbarasi", "text": "Karmanaga tashrifni toʻldiradi."},
+    "qasim-sheikh": {"name": "Qosim Shayx majmuasi", "text": "Karmanaga tashrifni toʻldiradi."},
+    "sentob": {"name": "Sentob qishlogʻi", "text": "Qishloq mehmondoʻstligi va togʻ etaklarida sayr."},
+    "aydarkul-camps": {"name": "Aydarkoʻl atrofidagi oʻtov lagerlari", "text": "Koʻl yaqinida choʻlda tunash; operatorning aniq manzilini belgilab oling."}
+   }
+  },
+  "kashkadarya": {
+   "intro": "Asosiy tarixiy manzil — Shahrisabz, Qarshi muzey yoʻnalishini qoʻshadi, Kitob esa geologiya va manzaralar uchun alohida sayohat.",
+   "places": {
+    "ak-saray": {"name": "Oqsaroy xarobalari", "text": "Ulkan peshtoqning saqlanib qolgan qismlari.", "location": "Shahrisabz"},
+    "dorut-tilovat": {"name": "Dorut Tilovat", "text": "Masjid va hovli, Oqsaroydan piyoda boriladi.", "location": "Shahrisabz"},
+    "kok-gumbaz": {"name": "Koʻk Gumbaz", "text": "Dorut Tilovat majmuasidagi bir nuqta."},
+    "dorus-saodat": {"name": "Dorus Saodat", "text": "Bu sulola dafn majmuasi Temur oilasiga oid maqbara meʼmorchiligini saqlab qolgan. Saqlanib qolgan gʻisht inshootlari asl majmuaning koʻlamini koʻrsatadi va shaharning Temuriylar tarixiga yana bir nazar beradi.", "location": "Shahrisabz"},
+    "odina-mosque": {"name": "Odina masjidi muzeyi, Qarshi", "text": "Muzeyga moslashtirilgan tarixiy masjid. Eksponatlar va kirish imkonini aniqlang."},
+    "kitab": {"name": "Kitob geologik qoʻriqxonasi", "text": "Maxsus sayohat. Ruxsat etilgan yoʻnalishlarni va gid kerakligini tekshiring."}
+   }
+  },
+  "surkhandarya": {
+   "intro": "Oʻzbekistondagi eng boy arxeologik yoʻnalishlardan biri, ayniqsa buddaviylik obidalari va islomiy yodgorliklar uchun. Boysun togʻlar va jonli anʼanalarni qoʻshadi.",
+   "places": {
+    "fayaz-tepe": {"name": "Fayoztepa", "text": "Buddaviylik arxeologiyasini shu yerdan boshlang.", "location": "Eski Termiz"},
+    "zurmala": {"name": "Zurmala stupasi", "text": "Termizning buddaviylik tarixining bir qismi."},
+    "kara-tepe": {"name": "Qoratepa", "text": "Yoʻnalishga qoʻshishdan oldin kirish imkonini alohida aniqlang."},
+    "sultan-saodat": {"name": "Sulton Saodat", "text": "Termiz sayyidlarining gʻishtin maqbaralari.", "location": "Termiz yaqinida"},
+    "hakim-al-termezi": {"name": "Hakim at-Termiziy", "text": "Termizning islomiy diniy tarixining bir qismi."},
+    "kirk-kiz": {"name": "Qirqqiz qalʼasi", "text": "Qalin loy devorlar, ravoqli oʻyiqlar va yemirilgan xonalar bu taʼsirli xarobaning qiyofasini belgilaydi. Binoning asl vazifasi munozarali, saqlanib qolgan rejasi esa bu noaniqlikni tashrifning qiziqarli jihatiga aylantiradi.", "location": "Termiz yaqinida"},
+    "termez-museum": {"name": "Termiz arxeologiya muzeyi", "text": "Xarobalar va topilmalarni tushunish uchun avval shu yerga boring."},
+    "boysun-traditions": {"name": "Boysun madaniy anʼanalari", "text": "YUNESKO tomonidan eʼtirof etilgan; mahalliy gid hurmat bilan tanishtirishni tashkil qila oladi.", "location": "Surxondaryo"},
+    "boysun-villages": {"name": "Boysun togʻ qishloqlari", "text": "Avtomobilda sayohat; avval yoʻl sharoitini aniqlang."},
+    "sangardak": {"name": "Sangardak sharsharasi", "text": "Avtomobilda sayohat; kirish imkonini alohida tekshirish kerak."}
+   }
+  },
+  "karakalpakstan": {
+   "intro": "Uch yoʻnalish: sanʼat uchun Nukus, qadimiy qalʼalar uchun Ellikqalʼa hududi, Orol dengizi hikoyasi uchun Moʻynoq yoki Ustyurt.",
+   "places": {
+    "mizdakhan": {"name": "Mizdahkon", "text": "Nukus yaqinidagi qadimiy qabriston (nekropol)."},
+    "chilpik": {"name": "Chilpiq", "text": "Amudaryo manzarasi uzra yolgʻiz arxeologik yodgorlik."},
+    "ayaz-kala": {"name": "Ayozqalʼa", "text": "Choʻldagi qalʼa; Tuproqqalʼa bilan birga koʻriladi.", "location": "Ellikqalʼa tumani"},
+    "toprak-kala": {"name": "Tuproqqalʼa", "text": "Choʻl arxeologiyasi yoʻnalishidagi alohida qalʼa."},
+    "savitsky-museum": {"name": "Savitskiy muzeyi, Nukus", "text": "Avangard rasmlar hamda qoraqalpoq toʻqimalari va zargarlik buyumlari.", "location": "Nukus"},
+    "moynaq": {"name": "Moʻynoq kemalar qabristoni", "text": "Sobiq portdagi kemalar — Orol dengizi chekinishi hikoyasining boshlanish nuqtasi.", "location": "Orol dengizining sobiq porti"},
+    "ustyurt": {"name": "Ustyurt platosi", "text": "Oʻz kirish nuqtasiga ega uzoq sayohat."},
+    "sudochye": {"name": "Sudochye koʻli", "text": "Oʻz kirish nuqtasiga ega uzoq sayohat."},
+    "aral-shore": {"name": "Orol dengizining hozirgi qirgʻogʻi", "text": "Kemalar qabristonidan alohida sayohat; oʻz yoʻnalishi va transporti kerak."}
+   }
+  }
+ }
+}

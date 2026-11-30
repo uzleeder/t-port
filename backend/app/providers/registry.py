@@ -9,46 +9,22 @@ data agreements yet (see docs/provider-integration-status.md). New REST sources 
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 
-from app.domain.models import TransportMode
 from app.providers.contracts import (
-    Authorization,
-    Capabilities,
-    IngestionPolicy,
     ProviderContract,
     contract_problems,
 )
-from app.providers.demo.adapter import DEMO_PROVIDER
 
-DEMO_CONTRACT = ProviderContract(
-    info=DEMO_PROVIDER,
-    authorization=Authorization(
-        basis="internal_synthetic",
-        reference="internal: backend/app/providers/demo/dataset.py",
-        attribution=DEMO_PROVIDER.attribution,
-        permits_price_display=True,
-        permits_booking_redirects=False,
-    ),
-    capabilities=Capabilities(
-        modes=frozenset(TransportMode), live_prices=False, seat_availability=False, on_demand=True
-    ),
-    ingestion=IngestionPolicy(mode="live", max_concurrency=8, update_interval_minutes=10),
-    stale_after=timedelta(minutes=15),
-    expire_after=timedelta(hours=6),
-    data_mapping="Uses T-Port station IDs directly; times generated in Asia/Tashkent; UZS.",
-    reliability_notes="Synthetic. Must never be presented as real travel information.",
-    update_frequency="Generated on request (live mode) or per import run (stored mode).",
-)
-
-CONTRACTS: tuple[ProviderContract, ...] = (DEMO_CONTRACT,)
+# No provider has given T-Port timetable or fare data yet, so nothing is registered.
+CONTRACTS: tuple[ProviderContract, ...] = ()
 
 
 def adapter_factories(catalog, clock) -> dict:
-    """Provider id -> zero-argument adapter constructor (used by imports, checks and the scheduler)."""
-    from app.providers.demo.adapter import DemoAdapter
+    """Provider id -> zero-argument adapter constructor (used by imports, checks and the scheduler).
 
-    return {"demo": lambda: DemoAdapter(catalog, clock)}
+    Empty until a provider with a verified data agreement is connected."""
+    return {}
 
 
 def contract_for(provider_id: str) -> ProviderContract | None:

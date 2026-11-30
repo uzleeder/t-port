@@ -12,9 +12,28 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.ai import rules
+from app.ai.conversation import ConversationState, merge, sanitize, wants_reset
 from app.ai.intent import RawIntent, ValidatedIntent, validate_intent
-from app.ai.llm import AnthropicInterpreter, InterpreterError
+from app.ai.llm import Interpreter, InterpreterError
+from app.ai.messages import (
+    _APPLIED,
+    _CHANGES,
+    _COMPARE,
+    _DESC,
+    _WHEN,
+    _WHY,
+    BASIS,
+    MODE,
+    PRICE_KIND,
+    day,
+    pick,
+    place_name,
+    say,
+)
+from app.ai.trip import TripDetails, extract_trip, without_prices
+from app.ai.understanding import Understander, Understanding
 from app.domain.models import Freshness, Journey, PriceType, TransportMode
+from app.providers.directory import route_options
 from app.services.catalog import LocationCatalog
 from app.services.search import SearchQuery, SearchResult, SearchService
 
@@ -32,6 +51,14 @@ class InterpretOutcome:
     latency_ms: int
     input_tokens: int | None = None
     output_tokens: int | None = None
+    understanding: Understanding | None = None  # original/normalised/corrected text, language
+    # AI-03 conversation memory (all re-validated; nothing is stored server-side).
+    own_raw: RawIntent | None = None  # what this message alone said
+    prior_state: ConversationState | None = None
+    state: ConversationState | None = None  # merged state to send back to the page
+    trip: TripDetails | None = None
+    trip_new: TripDetails | None = None  # trip details this message alone stated
+    reset: bool = False
 
 
 class AssistantService:
@@ -40,19 +67,28 @@ class AssistantService:
         catalog: LocationCatalog,
         search: SearchService,
         *,
-        llm: AnthropicInterpreter | None,
+        llm: Interpreter | None,
         max_days_ahead: int,
+        correction_auto: float = 0.84,
+        correction_suggest: float = 0.72,
     ) -> None:
         self.catalog = catalog
         self.search = search
         self.llm = llm
         self.max_days_ahead = max_days_ahead
+        self.understander = Understander(catalog, auto=correction_auto, suggest=correction_suggest)
 
-    async def interpret(self, text: str, today: date) -> InterpretOutcome:
+    async def interpret(
+        self, text: str, today: date, state: ConversationState | None = None
+    ) -> InterpretOutcome:
         started = _time.perf_counter()
         engine, model, outcome, error = "rules", None, "ok", None
         tokens: tuple[int | None, int | None] = (None, None)
         raw: RawIntent | None = None
+        # Language layer first: normalise, transliterate Uzbek Cyrillic, correct misspelled places.
+        # The parser (or a local model) reads the corrected text; the original is kept unchanged.
+        understanding = self.understander.prepare(text)
+        text = understanding.corrected
         if self.llm is not None:
             try:
                 result = await self.llm.interpret(text, today, self.catalog.search(None))
@@ -63,9 +99,14 @@ class AssistantService:
                 outcome = "invalid_output" if exc.code == "invalid_output" else "provider_error"
                 log.warning("LLM interpreter failed (%s); using rules", exc.code)
         if raw is None:
-            raw = rules.parse(text, self.catalog, today)
+            raw = rules.parse(without_prices(text), self.catalog, today)
             if self.llm is not None:
                 engine = "rules"
+        reset = wants_reset(understanding.corrected)
+        prior = ConversationState() if reset else sanitize(state, self.catalog, today)
+        trip_new = extract_trip(understanding.corrected, today)
+        own_raw = raw
+        raw, merged_state = merge(prior, raw, trip_new, understanding.corrected)
         intent = validate_intent(raw, self.catalog, today, self.max_days_ahead)
         if self.llm is not None and engine == "rules" and outcome == "ok":
             outcome = "fallback"
@@ -79,6 +120,13 @@ class AssistantService:
             latency_ms=int((_time.perf_counter() - started) * 1000),
             input_tokens=tokens[0],
             output_tokens=tokens[1],
+            understanding=understanding,
+            own_raw=own_raw,
+            prior_state=prior,
+            state=merged_state,
+            trip=merged_state.trip.details(),
+            trip_new=trip_new,
+            reset=reset,
         )
 
     async def run_search(self, intent: ValidatedIntent) -> SearchResult:
@@ -147,19 +195,8 @@ def clarification(intent: ValidatedIntent) -> str | None:
     return None
 
 
-_BASIS = {
-    "price": "the lowest fare",
-    "duration": "the shortest travel time",
-    "departure": "the earliest departure",
-    "transfers": "the fewest changes",
-    "recommended": "the best balance of price, time and changes",
-}
-_PRICE_TYPE = {
-    PriceType.CONFIRMED: "a live fare from the source",
-    PriceType.INDICATIVE: "an indicative fare; confirm it with the operator before travelling",
-    PriceType.ESTIMATED: "an estimate, not a fixed fare",
-    PriceType.DEMO: "demonstration data, not a real fare",
-}
+_BASIS = {k: v["en"] for k, v in BASIS.items()}  # kept for callers that import it
+_PRICE_TYPE = {PriceType(k): v["en"] for k, v in PRICE_KIND.items()}
 
 
 def _money(j: Journey) -> str:
@@ -168,90 +205,127 @@ def _money(j: Journey) -> str:
     return f"{j.price:,.0f} {j.currency}"
 
 
-def _duration(minutes: int) -> str:
-    return f"{minutes // 60}h {minutes % 60:02d}m"
+def _duration(minutes: int, lang: str = "en") -> str:
+    h, m = minutes // 60, minutes % 60
+    if lang == "uz":
+        return f"{h} soat {m:02d} daqiqa"
+    if lang == "ru":
+        return f"{h} ч {m:02d} мин"
+    return f"{h}h {m:02d}m"
 
 
 def _local(dt, tz_name: str) -> str:
     return dt.astimezone(_tz(tz_name)).strftime("%H:%M")
 
 
-def _describe(j: Journey, result: SearchResult) -> str:
+def _describe(j: Journey, result: SearchResult, lang: str = "en") -> str:
     first = j.legs[0].departure
-    modes = " + ".join(m.value for m in j.modes)
+    modes = " + ".join(pick(MODE, m.value, lang) for m in j.modes)
     operators = ", ".join(dict.fromkeys(leg.departure.operator_name for leg in j.legs))
     when = (
-        f"departing {_local(first.departure_utc, result.origin.timezone)}"
+        pick(_WHEN, "dep", lang).format(t=_local(first.departure_utc, result.origin.timezone))
         if first.departure_utc
-        else "with a flexible departure time"
+        else pick(_WHEN, "flex", lang)
     )
     if j.arrival_utc:
-        when += f", arriving {_local(j.arrival_utc, result.destination.timezone)}"
-    changes = "direct"
+        when += pick(_WHEN, "arr", lang).format(t=_local(j.arrival_utc, result.destination.timezone))
+    changes = pick(_CHANGES, "direct", lang)
     if j.transfers:
         hubs = [leg.destination.name for leg in j.legs[:-1]]
-        changes = f"{j.transfers} change{'s' if j.transfers > 1 else ''} ({', '.join(hubs)})"
-    taking = _duration(j.total_minutes)
-    return f"the {modes} by {operators}, {when}, {changes}, taking {taking}, from {_money(j)}"
+        changes = pick(_CHANGES, "n", lang).format(
+            n=j.transfers, s="s" if j.transfers > 1 else "", hubs=", ".join(hubs)
+        )
+    return _DESC.get(lang, _DESC["en"]).format(
+        modes=modes,
+        operators=operators,
+        when=when,
+        changes=changes,
+        taking=_duration(j.total_minutes, lang),
+        price=_money(j),
+    )
 
 
-def explain(intent: ValidatedIntent, result: SearchResult) -> str:
-    """Plain-language summary built only from the returned search data.
+NO_VERIFIED_DATA = say("no_verified", "en")
+
+
+def _provider_list(modes: frozenset[TransportMode], *, also: bool = False, lang: str = "en") -> str:
+    """Provider names from the trusted directory (never from a language model)."""
+    names = [p.display_name for p in route_options(modes)]
+    if not names:
+        return "." if not also else ""
+    if also:
+        return say("also_check", lang, names=", ".join(names))
+    return f": {', '.join(names)}."
+
+
+def _route_text(result: SearchResult, lang: str) -> str:
+    if lang == "en":
+        return f"{result.origin.name} to {result.destination.name} on {result.query.travel_date:%A %d %B}"
+    o, d = place_name(result.origin, lang), place_name(result.destination, lang)
+    return f"{o} → {d}, {day(result.query.travel_date, lang)}"
+
+
+def explain(intent: ValidatedIntent, result: SearchResult, lang: str = "en") -> str:
+    """Plain-language summary built only from the returned search data, in en, uz or ru.
 
     Every name, time and price below is read from ``result``; nothing comes from a language model,
     and no provider text is ever sent to one, so text inside provider data cannot steer it.
     """
-    route = f"{result.origin.name} to {result.destination.name} on {result.query.travel_date:%A %d %B}"
+    route = _route_text(result, lang)
     q = result.query
+    if result.total == 0 and not result.sources:
+        # No authorised source covers this route: never guess, point to the real providers. Names
+        # come from T-Port's provider directory; the links travel in results.provider_options.
+        return say("no_verified", lang) + _provider_list(q.modes, lang=lang)
     if result.total == 0:
+        ex = result.excluded
         reasons = []
-        if result.excluded.over_budget:
-            reasons.append(f"{result.excluded.over_budget} option(s) were over your budget")
-        if result.excluded.outside_time_window:
-            window = "your arrival or departure time" if q.arrive_before else "your preferred time"
-            reasons.append(f"{result.excluded.outside_time_window} did not fit {window}")
-        if result.excluded.already_departed:
-            reasons.append(f"{result.excluded.already_departed} had already left")
-        if result.excluded.expired_data:
-            reasons.append(f"{result.excluded.expired_data} were hidden because their data is out of date")
+        if ex.over_budget:
+            reasons.append(pick(_WHY, "over_budget", lang).format(n=ex.over_budget))
+        if ex.outside_time_window:
+            key = "window_arrival" if q.arrive_before else "window"
+            reasons.append(pick(_WHY, key, lang).format(n=ex.outside_time_window))
+        if ex.already_departed:
+            reasons.append(pick(_WHY, "departed", lang).format(n=ex.already_departed))
+        if ex.expired_data:
+            reasons.append(pick(_WHY, "expired", lang).format(n=ex.expired_data))
         failed = [s.provider.name for s in result.sources if not s.ok]
         if failed:
-            reasons.append(f"{', '.join(failed)} could not be reached")
+            reasons.append(pick(_WHY, "failed", lang).format(names=", ".join(failed)))
         why = f" ({'; '.join(reasons)})" if reasons else ""
-        hint = "Try a different date, more transport modes, or a wider time window."
-        if q.max_transfers == 0:
-            hint = "Try allowing a change, a different date, or more transport modes."
-        return (
-            f"I couldn't find a matching journey from {route} in the data T-Port currently has{why}. " + hint
+        hint = say("hint_direct" if q.max_transfers == 0 else "hint", lang)
+        return say("no_match", lang, route=route, why=why, hint=hint) + _provider_list(
+            q.modes, also=True, lang=lang
         )
 
     best = result.journeys[0]
     parts = [
-        f"I found {result.total} option(s) from {route}.",
-        f"Sorted by {_BASIS[q.sort.value]}, the top result is {_describe(best, result)}.",
-        f"That price is {_PRICE_TYPE[best.price_type]}.",
+        say("found", lang, n=result.total, route=route),
+        say("top", lang, basis=pick(BASIS, q.sort.value, lang), desc=_describe(best, result, lang)),
+        say("price_is", lang, kind=pick(PRICE_KIND, best.price_type.value, lang)),
     ]
     if best.freshness in (Freshness.STALE, Freshness.UNKNOWN):
-        parts.append("Its data has not been refreshed recently, so check the schedule before you travel.")
+        parts.append(say("stale", lang))
     sources = sorted({leg.provider.name for leg in best.legs if leg.provider})
     if sources:
-        parts.append(f"Source: {', '.join(sources)}.")
+        parts.append(say("source", lang, names=", ".join(sources)))
 
     applied = []
     if q.arrive_before:
-        applied.append(f"arriving by {q.arrive_before:%H:%M}")
+        applied.append(pick(_APPLIED, "arrive", lang).format(t=f"{q.arrive_before:%H:%M}"))
     if q.depart_after or q.depart_before:
-        lo = f"{q.depart_after:%H:%M}" if q.depart_after else "any time"
-        hi = f"{q.depart_before:%H:%M}" if q.depart_before else "midnight"
-        applied.append(f"departing between {lo} and {hi}")
+        lo = f"{q.depart_after:%H:%M}" if q.depart_after else pick(_APPLIED, "any_time", lang)
+        hi = f"{q.depart_before:%H:%M}" if q.depart_before else pick(_APPLIED, "midnight", lang)
+        applied.append(pick(_APPLIED, "window", lang).format(lo=lo, hi=hi))
     if q.max_price is not None:
-        applied.append(f"up to {q.max_price:,.0f} UZS")
+        applied.append(pick(_APPLIED, "price", lang).format(p=f"{q.max_price:,.0f}"))
     if q.max_transfers == 0:
-        applied.append("direct journeys only")
+        applied.append(pick(_APPLIED, "direct", lang))
     if q.prefer_modes:
-        applied.append(f"preferring {' or '.join(sorted(m.value for m in q.prefer_modes))}")
+        modes = pick(_APPLIED, "or", lang).join(pick(MODE, m.value, lang) for m in sorted(q.prefer_modes))
+        applied.append(pick(_APPLIED, "prefer", lang).format(m=modes))
     if applied:
-        parts.append(f"Applied: {'; '.join(applied)}.")
+        parts.append(say("applied", lang, items="; ".join(applied)))
 
     if intent.compare_modes:
         per_mode: dict[TransportMode, Journey] = {}
@@ -260,14 +334,14 @@ def explain(intent: ValidatedIntent, result: SearchResult) -> str:
                 per_mode.setdefault(j.modes[0], j)
         if len(per_mode) >= 2:
             lines = [
-                f"{mode.value} {_money(j)}, {_duration(j.total_minutes)}"
+                f"{pick(MODE, mode.value, lang)} {_money(j)}, {_duration(j.total_minutes, lang)}"
                 for mode, j in sorted(per_mode.items(), key=lambda kv: kv[0].value)
             ]
-            parts.append(f"Best option by mode: {'; '.join(lines)}.")
+            parts.append(pick(_COMPARE, "best", lang).format(lines="; ".join(lines)))
         else:
-            parts.append("Only one transport mode has matching journeys, so there is nothing to compare.")
+            parts.append(pick(_COMPARE, "one", lang))
     if best.is_demo:
-        parts.append("These results come from demonstration data, not real schedules.")
+        parts.append(say("demo", lang))
     return " ".join(parts)
 
 

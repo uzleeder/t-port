@@ -139,6 +139,74 @@ export interface SearchResponse {
   };
   warnings: string[];
   contains_demo_data: boolean;
+  /** Phase 4: "search directly with providers" cards. Never journeys: no price, time or seats. */
+  provider_options?: ProviderOption[];
+  coverage?: SearchCoverage | null;
+  access_notes?: string[];
+}
+
+export interface ProviderOption {
+  provider_id: string;
+  provider_name: string;
+  provider_type: string;
+  transport_modes: Mode[];
+  description: string;
+  action_label: string;
+  url: string;
+  website_domain: string;
+  integration_level: number;
+  data_status: "check_with_provider" | string;
+  coverage: "confirmed" | "not_confirmed";
+  coverage_note: string;
+}
+
+export interface SearchCoverage {
+  verified_sources: number;
+  live_data: boolean;
+  demo_data: boolean;
+  note: string;
+}
+
+export interface DirectoryProvider {
+  id: string;
+  display_name: string;
+  transport_modes: Mode[];
+  provider_type: string;
+  official_website: string;
+  website_domain: string;
+  booking_url: string | null;
+  application_url: string | null;
+  action_label: string | null;
+  description: string;
+  integration_level: number;
+  integration_level_name: string;
+  enabled: boolean;
+  operational_status: string;
+  authorization_status: string;
+  coverage_note: string;
+  attribution_text: string;
+  last_verified_at: string;
+  supports_live_prices: boolean;
+  notes: string[];
+}
+
+export interface Airport {
+  iata: string;
+  name: string;
+  city: string;
+  location_id: string;
+}
+
+export interface RegionDetail {
+  id: string;
+  name: string;
+  names: { en: string; uz: string; ru: string };
+  search_location_id: string;
+  airports: Airport[];
+  nearby_airports: Airport[];
+  access_note: string;
+  providers: ProviderOption[];
+  rail_note: string;
 }
 
 export interface JourneyDetail {

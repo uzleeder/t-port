@@ -16,7 +16,7 @@ export function PageBanner({
 }: {
   title: string;
   /** Last word(s) of the title in brand blue, as in "Search Results". */
-  accent?: string;
+  accent?: ReactNode;
   subtitle?: ReactNode;
   icon?: IconName;
   back?: { href: string; label: string };

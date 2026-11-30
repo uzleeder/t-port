@@ -17,8 +17,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Optional LLM interpreter (TPORT_AI_ENGINE=anthropic). Without it, the deterministic parser is used.
-ai = ["anthropic>=1.0"]
 dev = [
     "pytest>=8.3",
     "httpx>=0.27",
@@ -46,3 +44,8 @@ ignore = ["S101", "UP046", "UP047", "B008"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S"]
+# Translation tables: one phrase per line reads better than wrapped strings.
+"app/ai/messages.py" = ["E501"]
+"app/ai/trip.py" = ["E501"]  # multilingual pattern tables
+"app/data/gazetteer.py" = ["E501"]  # one place per line
+"app/providers/directory_i18n.py" = ["E501"]  # one translated sentence per line

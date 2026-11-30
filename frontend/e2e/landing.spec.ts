@@ -39,8 +39,8 @@ test("switches language between English, Uzbek and Russian, and remembers it", a
   const select = where.locator("select:visible");
   await expect(select).toHaveAccessibleName("Language");
   await select.selectOption("uz");
-  await expect(h1).toHaveAccessibleName("Bitta manzil. Unga yetib borishning barcha yo‘llari.");
-  await expect(page.getByRole("button", { name: "Yo‘nalishlarni qidirish" })).toBeVisible();
+  await expect(h1).toHaveAccessibleName("Bitta manzil. Unga yetib borişning barça yöllari.");
+  await expect(page.getByRole("button", { name: "Yönalişlarni qidiriş" })).toBeVisible();
   await expect(select).toHaveAccessibleName("Til");
   await select.selectOption("ru");
   await expect(h1).toHaveAccessibleName("Одна цель. Все пути к ней.");
@@ -86,7 +86,14 @@ test("roadmap marks future markets as planned", async ({ page }) => {
   const about = page.getByRole("region", { name: "From Uzbekistan to the World." });
   await expect(about).toContainText("Pilot now");
   await expect(about).toContainText("Planned");
+  await expect(about).toContainText("CA (Turkestan) + Turkic Union");
+  for (const country of ["Türkiye", "Azerbaijan", "Hungary"]) {
+    await expect(about).toContainText(country);
+  }
   await expect(about).toContainText("plans, not live services");
+  const upcoming = about.getByRole("article", { name: "Explore the Turkic Union" });
+  await expect(upcoming).toContainText("Coming soon");
+  await expect(upcoming.getByRole("button")).toHaveCount(0);
 });
 
 test("phone menu opens, navigates and closes", async ({ page }, info) => {

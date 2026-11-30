@@ -15,17 +15,17 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.data.reference import LOCATIONS, STATIONS
+from app.data.reference import LOCATIONS
 from app.db import models as m
 from app.db.repositories import ReferenceRepository, TimetableRepository
 from app.db.session import transaction
-from app.main import seed_reference
-from app.providers.demo.adapter import DEMO_PROVIDER
-from app.providers.registry import DEMO_CONTRACT
+from app.main import seed_reference as seed_app_reference
 from app.providers.stored import StoredTimetableAdapter
 from app.services.imports import import_snapshot
 from app.services.search import SearchQuery
 from tests.conftest import NOW, TODAY, TOMORROW, make_service
+from tests.support.demo_adapter import DEMO_CONTRACT, DEMO_PROVIDER
+from tests.support.fixture_stations import FIXTURE_STATIONS
 
 BACKEND = Path(__file__).resolve().parents[1]
 STORED_DEMO = replace(DEMO_CONTRACT, ingestion=replace(DEMO_CONTRACT.ingestion, mode="stored"))
@@ -53,12 +53,23 @@ def test_migrations_upgrade_downgrade_and_match_models(tmp_path):
     alembic("downgrade", "base")
 
 
+def seed_reference(factory) -> None:
+    """The app's reference data plus the fixture provider (the app itself registers no provider)."""
+    seed_app_reference(factory, FIXTURE_STATIONS)
+    with transaction(factory) as db:
+        ReferenceRepository(db).upsert_provider(
+            DEMO_CONTRACT.info,
+            access_basis=DEMO_CONTRACT.access_basis,
+            update_frequency=DEMO_CONTRACT.update_frequency,
+        )
+
+
 def test_reference_seed_is_idempotent(db_factory):
     seed_reference(db_factory)
     seed_reference(db_factory)
     with db_factory() as db:
         assert db.query(m.LocationRow).count() == len(LOCATIONS)
-        assert db.query(m.StationRow).count() == len(STATIONS)
+        assert db.query(m.StationRow).count() == len(FIXTURE_STATIONS)
         provider = db.get(m.Provider, "demo")
         assert provider.is_demo and provider.access_basis.startswith("internal_synthetic")
         locs, stations = ReferenceRepository(db).load_locations()

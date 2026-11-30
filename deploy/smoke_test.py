@@ -78,7 +78,21 @@ def run(base: str, ops_token: str | None, basic_auth: str | None) -> int:
     q = f"/api/v1/journeys/search?origin=tashkent&destination=samarkand&date={tomorrow}"
     status, res = s.json("GET", q)
     ok = status == 200 and res and res["total"] > 0
-    s.check("journey search returns results", ok, f"HTTP {status}")
+    coverage = res.get("coverage", {}) if isinstance(res, dict) else {}
+    discovery_only = bool(
+        status == 200 and isinstance(res, dict) and res.get("total") == 0
+        and res.get("items") == [] and coverage.get("verified_sources") == 0
+        and coverage.get("live_data") is False and coverage.get("demo_data") is False
+        and coverage.get("note")
+    )
+    s.check("search returns journeys or explains unavailable coverage", ok or discovery_only, f"HTTP {status}")
+    if discovery_only:
+        options = res.get("provider_options", [])
+        s.check("provider discovery is explicitly unverified", bool(options) and all(
+            x.get("data_status") == "check_with_provider" and x.get("coverage") == "not_confirmed"
+            and x.get("url", "").startswith("https://") for x in options
+        ))
+        s.check("no simulated offers shown as live", not res.get("contains_demo_data") and not res.get("sources"))
     if ok:
         demo = [j for j in res["items"] if j["is_demo"]]
         s.check("demo data labelled and not bookable",
@@ -92,17 +106,25 @@ def run(base: str, ops_token: str | None, basic_auth: str | None) -> int:
     email = f"smoke-{secrets.token_hex(6)}@example.com"
     password = secrets.token_urlsafe(16)
     status, _ = s.json("POST", "/api/v1/auth/register", {"email": email, "password": password})
-    if s.check("registration", status == 201, f"HTTP {status}") and ok:
-        status, saved = s.json("POST", "/api/v1/saved", {"journey_id": jid})
-        s.check("save journey", status == 201, f"HTTP {status}")
-        status, _ = s.json("POST", "/api/v1/auth/logout")
-        s.check("sign out", status == 204, f"HTTP {status}")
-        status, _ = s.json("POST", "/api/v1/auth/login", {"email": email, "password": password})
-        s.check("sign in", status == 200, f"HTTP {status}")
-        status, page = s.json("GET", "/api/v1/saved")
-        s.check("saved journey persists", status == 200 and page and page["total"] == 1, f"HTTP {status}")
-        status, _ = s.json("DELETE", "/api/v1/me", {"password": password})
-        s.check("cleanup: account deleted", status == 204, f"HTTP {status}")
+    if s.check("registration", status == 201, f"HTTP {status}"):
+        try:
+            if ok:
+                status, saved = s.json("POST", "/api/v1/saved", {"journey_id": jid})
+                s.check("save journey", status == 201, f"HTTP {status}")
+            else:
+                status, page = s.json("GET", "/api/v1/saved")
+                s.check("saved journeys accessible without offers", status == 200 and page and page["total"] == 0)
+                status, _ = s.json("POST", "/api/v1/saved", {"journey_id": "missing-provider~missing"})
+                s.check("unavailable journeys cannot be saved", status in (400, 404, 422), f"HTTP {status}")
+            status, _ = s.json("POST", "/api/v1/auth/logout")
+            s.check("sign out", status == 204, f"HTTP {status}")
+            status, _ = s.json("POST", "/api/v1/auth/login", {"email": email, "password": password})
+            s.check("sign in", status == 200, f"HTTP {status}")
+            status, page = s.json("GET", "/api/v1/saved")
+            s.check("saved journeys persist", status == 200 and page and page["total"] == (1 if ok else 0))
+        finally:
+            status, _ = s.json("DELETE", "/api/v1/me", {"password": password})
+            s.check("cleanup: account deleted", status == 204, f"HTTP {status}")
 
     status, ai = s.json("POST", "/api/v1/ai/interpret", {"text": "cheapest way from Tashkent to Samarkand tomorrow"})
     s.check("AI assistant (or its fallback) answers", status == 200 and ai and not ai["needs_clarification"],

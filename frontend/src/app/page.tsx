@@ -7,7 +7,7 @@ import { GlobalVision } from "@/components/landing/GlobalVision";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { IntroAnimation } from "@/components/landing/IntroAnimation";
 import { TransportSearch } from "@/components/landing/TransportSearch";
-import { DemoNotice } from "@/components/Notices";
+import { NoLiveDataNotice } from "@/components/Notices";
 import { RecentSearches } from "@/components/RecentSearches";
 import { T } from "@/components/T";
 
@@ -27,7 +27,7 @@ export default function Home() {
         </h2>
         <TransportSearch />
         <div className="mt-4 space-y-4">
-          <DemoNotice />
+          <NoLiveDataNotice />
           <RecentSearches />
         </div>
       </section>

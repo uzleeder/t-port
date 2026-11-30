@@ -25,7 +25,7 @@ export default function CreditsPage() {
         <Link href="/explore" className="text-sky underline">
           Explore
         </Link>{" "}
-        page are AI-generated illustrations made for T-Port, not photos, and are labelled as such.
+        page are illustrations created by UzLeeder Studio for T-Port, not photos, and are labelled as such.
       </p>
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {PHOTOS.map((p) => (

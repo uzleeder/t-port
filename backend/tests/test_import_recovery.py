@@ -20,6 +20,7 @@ from app.providers.stored import StoredTimetableAdapter
 from app.services.imports import ImportLocked, ImportRejected, import_snapshot
 from app.services.search import SearchQuery
 from tests.conftest import NOW, SYNTH_CONTRACT, SYNTH_INFO, TODAY, TOMORROW, make_service, synth_feed
+from tests.support.fixture_stations import FIXTURE_STATIONS
 
 
 class Recorder:
@@ -34,7 +35,7 @@ class Recorder:
 
 @pytest.fixture
 def seeded(db_factory):
-    seed_reference(db_factory)
+    seed_reference(db_factory, FIXTURE_STATIONS)
     with transaction(db_factory) as db:  # the synthetic provider must exist for FK constraints
         db.add(
             m.Provider(

@@ -1,10 +1,9 @@
 """Reference geography for the initial market (Uzbekistan).
 
 City names, regions and approximate coordinates are public geographic facts.
-Station entries are *generic points* used to anchor demo services; they are
-not a verified station registry. Airport IATA codes are included where well
-known. This module is replaced by the ``locations``/``stations`` tables in
-Milestone 3.
+Stations are the 11 airports only (verified IATA codes, see app/data/regions.py).
+The generic rail/bus points of the demo days are test fixtures now
+(tests/support/fixture_stations.py).
 """
 
 from app.data.administrative import administrative_locations
@@ -44,45 +43,21 @@ _CITIES: tuple[Location, ...] = (
 
 LOCATIONS = _CITIES + administrative_locations(_CITIES, TZ)
 
-_RAIL = StationKind.RAIL_STATION
-_BUS = StationKind.BUS_TERMINAL
 _AIR = StationKind.AIRPORT
 
+# Airports only: the IATA codes and names are the verified ones in app/data/regions.py. T-Port has
+# no verified rail or bus station registry, so it lists none (rail and bus tickets are bought on
+# the providers' websites, which show their own stations).
 STATIONS: tuple[Station, ...] = (
-    Station("tashkent-rail", "Tashkent railway station", "tashkent", _RAIL),
-    Station("tashkent-bus", "Tashkent intercity bus terminal", "tashkent", _BUS),
     Station("tashkent-air", "Tashkent International Airport", "tashkent", _AIR, "TAS"),
-    Station("samarkand-rail", "Samarkand railway station", "samarkand", _RAIL),
-    Station("samarkand-bus", "Samarkand bus terminal", "samarkand", _BUS),
     Station("samarkand-air", "Samarkand International Airport", "samarkand", _AIR, "SKD"),
-    Station("bukhara-rail", "Bukhara railway station", "bukhara", _RAIL),
-    Station("bukhara-bus", "Bukhara bus terminal", "bukhara", _BUS),
     Station("bukhara-air", "Bukhara International Airport", "bukhara", _AIR, "BHK"),
-    Station("khiva-rail", "Khiva railway station", "khiva", _RAIL),
-    Station("khiva-bus", "Khiva bus stop", "khiva", _BUS),
-    Station("urgench-rail", "Urgench railway station", "urgench", _RAIL),
-    Station("urgench-bus", "Urgench bus terminal", "urgench", _BUS),
     Station("urgench-air", "Urgench International Airport", "urgench", _AIR, "UGC"),
     Station("nukus-air", "Nukus Airport", "nukus", _AIR, "NCU"),
-    Station("navoi-rail", "Navoi railway station", "navoi", _RAIL),
-    Station("karshi-rail", "Karshi railway station", "karshi", _RAIL),
-    Station("karshi-bus", "Karshi bus terminal", "karshi", _BUS),
-    Station("termez-rail", "Termez railway station", "termez", _RAIL),
     Station("termez-air", "Termez Airport", "termez", _AIR, "TMJ"),
-    Station("jizzakh-bus", "Jizzakh bus terminal", "jizzakh", _BUS),
-    Station("andijan-rail", "Andijan railway station", "andijan", _RAIL),
-    Station("andijan-bus", "Andijan bus terminal", "andijan", _BUS),
     Station("andijan-air", "Andijan Airport", "andijan", _AIR, "AZN"),
-    Station("namangan-rail", "Namangan railway station", "namangan", _RAIL),
-    Station("namangan-bus", "Namangan bus terminal", "namangan", _BUS),
-    Station("fergana-rail", "Fergana railway station", "fergana", _RAIL),
-    Station("fergana-bus", "Fergana bus terminal", "fergana", _BUS),
     Station("fergana-air", "Fergana International Airport", "fergana", _AIR, "FEG"),
-    Station("kokand-rail", "Kokand railway station", "kokand", _RAIL),
-    Station("kokand-bus", "Kokand bus terminal", "kokand", _BUS),
-    # Door-to-door points for on-demand services such as taxis.
-    *(
-        Station(f"{loc.id}-city", f"{loc.name} (door-to-door)", loc.id, StationKind.CITY_POINT)
-        for loc in _CITIES
-    ),
+    Station("namangan-air", "Namangan Airport", "namangan", _AIR, "NMA"),
+    Station("karshi-air", "Karshi Airport", "karshi", _AIR, "KSQ"),
+    Station("navoi-air", "Navoi International Airport", "navoi", _AIR, "NVI"),
 )

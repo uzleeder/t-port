@@ -6,6 +6,10 @@
  *
  *   node scripts/dev.mjs           # API with auto-reload + Next.js dev server
  *   node scripts/dev.mjs --prod    # API + the already-built site (`npm --prefix frontend run build` first)
+ *   node scripts/dev.mjs --e2e     # for browser tests: API with the test fixtures (backend/tests/e2e_app.py)
+ *
+ * T-Port ships no simulated data: without --e2e, searches show only authorised provider data (none
+ * yet) and links to the providers' own websites.
  *
  * Development defaults are used only for variables you have not set yourself.
  * Requires backend/.venv (see README) and `npm install` in frontend/.
@@ -17,6 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const prod = process.argv.includes("--prod");
+const e2e = process.argv.includes("--e2e");
 const win = process.platform === "win32";
 
 const python = join(root, "backend", ".venv", win ? "Scripts/python.exe" : "bin/python");
@@ -36,8 +41,6 @@ const devDefaults = {
   TPORT_ENVIRONMENT: "development",
   TPORT_RATE_LIMIT_PER_MINUTE: "1000",
   TPORT_AUTH_RATE_LIMIT_PER_MINUTE: "100",
-  TPORT_ENABLE_FAULT_SIMULATION: "true",
-  TPORT_ENABLE_SYNTHETIC_BOOKING: "true",
 };
 const env = { ...devDefaults, ...process.env };
 
@@ -52,7 +55,8 @@ if (migrate.status !== 0) {
   process.exit(migrate.status ?? 1);
 }
 
-const apiArgs = ["-m", "uvicorn", "app.main:app", "--app-dir", "backend", "--host", "127.0.0.1", "--port", "8000"];
+const apiModule = e2e ? "tests.e2e_app:app" : "app.main:app";
+const apiArgs = ["-m", "uvicorn", apiModule, "--app-dir", "backend", "--host", "127.0.0.1", "--port", "8000"];
 if (!prod) apiArgs.push("--reload", "--reload-dir", "backend/app");
 
 const next = join(root, "frontend", "node_modules", "next", "dist", "bin", "next");

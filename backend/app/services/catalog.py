@@ -8,11 +8,13 @@ from collections.abc import Iterable
 from app.domain.models import Location, Station
 
 _APOSTROPHES = str.maketrans("", "", "'’‘`ʻʼ")
+# The 2027 Uzbek letters: Şahrisabz == Shahrisabz, Çirçiq == Chirchiq (Ö/Ğ lose their marks below).
+_NEW_UZ = str.maketrans({"ş": "sh", "Ş": "Sh", "ç": "ch", "Ç": "Ch"})
 
 
 def _fold(text: str) -> str:
     """Case/diacritic-insensitive key; also drops apostrophes (Qo'qon == Qoqon)."""
-    decomposed = unicodedata.normalize("NFKD", text)
+    decomposed = unicodedata.normalize("NFKD", unicodedata.normalize("NFC", text).translate(_NEW_UZ))
     stripped = "".join(c for c in decomposed if not unicodedata.combining(c))
     return stripped.casefold().translate(_APOSTROPHES).strip()
 

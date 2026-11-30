@@ -202,10 +202,12 @@ def validate_intent(
     prefer = {TransportMode(m) for m in raw.prefer_modes} - excluded
 
     missing = [name for name, value in (("origin", origin), ("destination", destination)) if value is None]
+    if not missing and travel_date is None and not problems:
+        missing.append("date")  # never assumed: T-AI asks which day (AI-03)
     return ValidatedIntent(
         origin_id=origin,
         destination_id=destination,
-        travel_date=travel_date or today,
+        travel_date=travel_date,
         modes=frozenset(modes) if len(modes) < len(TransportMode) else frozenset(),
         budget_preference=raw.budget_preference,
         max_price=max_price,

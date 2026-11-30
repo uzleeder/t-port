@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * T-Port design tokens. Dark (night navy, default) and light (lavender glass) themes share the same
+ * T-Port design tokens. Dark (night navy, default) and light (navy/cyan glass) themes share the same
  * token names; the light values live under :root[data-theme="light"], set before first paint by the
  * script in app/layout.tsx. Roles: navy = page, surface/card = glass, blue = primary action,
  * gold = highlight and premium call to action. Text on skyline art stays white in both themes.
@@ -52,38 +52,41 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  /* Warm cream: cream page, white cards, near-black for primary actions, blue as the accent. */
-  --color-navy: #f4f1e7;
-  --color-surface: rgb(255 254 250 / 0.78);
-  --color-surface-2: rgb(255 255 255 / 0.92);
-  --color-card: rgb(236 231 218 / 0.75);
-  --color-line: rgb(110 98 70 / 0.18);
-  --color-blue: #1c1c1a;
-  --color-blue-hover: #3a3833;
-  --color-sky: #1f5fff;
-  --color-violet: #5a4bd6;
-  --color-gold: #8f5a00;
-  --color-gold-strong: #a86c00;
-  --color-ink: #1c1c1a;
-  --color-muted: #6b665a;
+  /* Golden Grove: warm parchment page, gold frames and accents, deep walnut text, a hint of
+     orchard green. Text colours keep at least 4.5:1 contrast on the parchment. */
+  --color-navy: #fbf4e3;
+  --color-surface: rgb(255 251 240 / 0.42);
+  --color-surface-2: rgb(255 248 230 / 0.7);
+  --color-card: rgb(246 228 190 / 0.26);
+  --color-line: rgb(138 90 14 / 0.22);
+  --color-blue: #8a5a0e;
+  --color-blue-hover: #6b430a;
+  --color-sky: #8a5a0e;
+  --color-violet: #7a5a2a;
+  --color-gold: #8a5a0e;
+  --color-gold-strong: #5e3b08;
+  --color-ink: #2a1c07;
+  --color-muted: #6a5536;
   --color-danger: #b42318;
-  --color-success: #157a3c;
-  --color-amber: #c98a1c;
-  --shadow-soft: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 1px 2px rgb(70 60 30 / 0.05),
-    0 14px 30px -16px rgb(70 60 30 / 0.28);
-  --shadow-float: 0 18px 40px -14px rgb(70 60 30 / 0.3), 0 0 0 1px rgb(255 255 255 / 0.8);
-  --shadow-glow: 0 10px 22px -10px rgb(28 28 26 / 0.45);
-  --shadow-gold: 0 10px 26px -10px rgb(180 130 40 / 0.45);
-  --glass-rim: rgb(255 255 255 / 0.85);
-  --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.15) 50%, rgb(255 255 255 / 0.35));
-  --orb-a: rgb(255 214 160 / 0.35);
-  --orb-b: rgb(196 212 255 / 0.32);
-  --orb-c: rgb(255 232 205 / 0.4);
-  --orb-d: rgb(210 232 222 / 0.3);
+  --color-success: #2f6f22;
+  --color-amber: #94621b;
+  --shadow-soft: inset 0 1px 0 rgb(255 255 255 / 0.92), inset 0 -1px 0 rgb(255 255 255 / 0.28),
+    0 14px 34px -22px rgb(90 58 8 / 0.3);
+  --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.88), 0 18px 42px -22px rgb(90 58 8 / 0.32),
+    0 0 0 1px rgb(255 255 255 / 0.72);
+  --shadow-glow: 0 8px 24px -14px rgb(176 122 34 / 0.5);
+  --shadow-gold: 0 8px 24px -14px rgb(176 122 34 / 0.5);
+  --glass-rim: rgb(255 255 255 / 0.76);
+  --glass-sheen: linear-gradient(135deg, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.05) 36%, rgb(255 255 255 / 0.02) 64%, rgb(240 205 130 / 0.18));
+  --orb-a: rgb(240 196 110 / 0.3);
+  --orb-b: rgb(150 190 90 / 0.14);
+  --orb-c: rgb(255 238 200 / 0.45);
+  --orb-d: rgb(230 170 90 / 0.2);
   --page-bg:
-    radial-gradient(55rem 32rem at 100% -5%, rgb(255 226 180 / 0.35), transparent 70%),
-    radial-gradient(50rem 30rem at -10% 15%, rgb(214 226 255 / 0.35), transparent 70%),
-    linear-gradient(170deg, #f6f3ea 0%, #f1ede3 55%, #ece7da 100%);
+    radial-gradient(55rem 32rem at 100% -5%, rgb(240 196 110 / 0.3), transparent 70%),
+    radial-gradient(50rem 30rem at -10% 15%, rgb(255 246 222 / 0.7), transparent 70%),
+    radial-gradient(40rem 26rem at 0% 110%, rgb(150 190 90 / 0.14), transparent 70%),
+    linear-gradient(170deg, #fdf8ec 0%, #f8edd4 55%, #f0ddb4 100%);
 }
 
 body {
@@ -246,7 +249,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 /* The floating header turns more opaque once the page scrolls (set by components/HeaderScroll). */
 header > nav[aria-label="Main"] { transition: background-color 0.3s ease, box-shadow 0.3s ease; }
 :root[data-scrolled] header > nav[aria-label="Main"] { background-color: rgb(8 16 36 / 0.82); }
-:root[data-theme="light"][data-scrolled] header > nav[aria-label="Main"] { background-color: rgb(251 250 245 / 0.9); }
+:root[data-theme="light"][data-scrolled] header > nav[aria-label="Main"] { background-color: rgb(253 247 234 / 0.9); }
 
 /* ------------------------------------------------------------------------------------------------
  * Landing intro (components/landing/IntroAnimation): ~2.3 s, first visit per session, never with
@@ -337,22 +340,22 @@ header > nav[aria-label="Main"] { transition: background-color 0.3s ease, box-sh
   --h-train: #0e2050; --h-train-line: #62cfff; --h-plane: #cfefff; --h-path: #62cfff;
 }
 :root[data-theme="light"] {
-  --l-fade: 244 241 231;
-  --l-text: 28 28 26;
-  --l-sub: 70 66 56;
-  --l-muted: 107 102 90;
-  --l-eyebrow: #1f5fff;
-  --l-gold: #8f5a00;
-  --l-grad: linear-gradient(90deg, #2f7bff, #1f5fff, #2346d6);
-  --l-btn-bg: rgb(255 255 255 / 0.85);
-  --l-btn-bg-hover: #ffffff;
-  --l-btn-ring: rgb(28 28 26 / 0.12);
-  --l-section: radial-gradient(46rem 30rem at 75% 45%, rgb(255 222 170 / 0.35), transparent 70%), linear-gradient(180deg, #f1ede3, #ebe6d8);
-  --l-section-solid: #eeeadf;
-  --l-card: rgb(255 255 255 / 0.75);
-  --l-card-ring: rgb(28 28 26 / 0.08);
-  --g-a: #ffffff; --g-b: #f2ede1; --g-c: #ddd3bd; --g-line: #1f5fff; --g-shade: #b5a888; --g-dot: #1f5fff; --g-region: #a86c00; --g-uz: #1f5fff;
-  --g-land: #e4dac4; --g-land-line: #c2b393; --g-region-fill: rgb(214 160 60 / 0.35);
+  --l-fade: 251 244 227;
+  --l-text: 42 28 7;
+  --l-sub: 84 62 30;
+  --l-muted: 106 85 54;
+  --l-eyebrow: #8a5a0e;
+  --l-gold: #8a5a0e;
+  --l-grad: linear-gradient(90deg, #5e3b08, #9a6614, #b98424);
+  --l-btn-bg: rgb(255 251 240 / 0.6);
+  --l-btn-bg-hover: #fffaf0;
+  --l-btn-ring: rgb(138 90 14 / 0.25);
+  --l-section: radial-gradient(46rem 30rem at 75% 45%, rgb(240 196 110 / 0.3), transparent 70%), linear-gradient(180deg, #fbf4e3, #f0ddb4);
+  --l-section-solid: #f6ead0;
+  --l-card: rgb(255 251 240 / 0.56);
+  --l-card-ring: rgb(255 255 255 / 0.76);
+  --g-a: #fffaf0; --g-b: #f3e2bc; --g-c: #e0c48a; --g-line: #b07a22; --g-shade: #8a5a0e; --g-dot: #8a5a0e; --g-region: #8a5a0e; --g-uz: #b07a22;
+  --g-land: #f3e2bc; --g-land-line: #e0c48a; --g-region-fill: rgb(176 122 34 / 0.3);
   --h-sky: linear-gradient(180deg, #f4f1e7 0%, #f1ead9 45%, #f2dfbd 78%, #efcf98 100%);
   --h-sun-a: #fff6dc; --h-sun-b: #f3cd84;
   --h-far-a: #d8cfb9; --h-far-b: #cbbfa4;
@@ -380,8 +383,8 @@ header > nav[aria-label="Main"] { transition: background-color 0.3s ease, box-sh
 .l-lines { color: rgb(var(--l-text) / 0.22); }
 :root[data-theme="light"] .tport-intro { background: rgb(var(--l-fade)); }
 
-/* Logo lockup: the mark's white swoosh and arrow become deep navy on the light theme. */
-:root[data-theme="light"] { --logo-sw-1: #0e1838; --logo-sw-2: #1a2b5c; --logo-sw-3: #2d4a9a; }
+/* Logo lockup: the mark's white swoosh and arrow become deep walnut on the light theme. */
+:root[data-theme="light"] { --logo-sw-1: #2a1c07; --logo-sw-2: #4a3210; --logo-sw-3: #8a5a0e; }
 
 /* The supplied AI artwork cycles gently through cyan, violet, rose, gold and green. */
 .tai-original-art { filter: none; }
@@ -401,3 +404,234 @@ header > nav[aria-label="Main"] { transition: background-color 0.3s ease, box-sh
   from { filter: hue-rotate(0deg); }
   to { filter: hue-rotate(360deg); }
 }
+
+/* UzLeeder credit follows the selected theme, including its vector mark. */
+.uzleeder-card {
+  --uz-card-ink: #1c2233;
+  --uz-card-red: #d0182f;
+  --uz-card-muted: #596175;
+  --uz-card-shadow: rgb(28 34 51 / 0.10);
+  --uz-card-rim: rgb(255 255 255 / 0.9);
+  border-color: #dfcbd2;
+  background: linear-gradient(135deg, #fff9fb, #fbe5ec);
+  box-shadow: 0 8px 22px var(--uz-card-shadow), inset 0 1px 0 var(--uz-card-rim);
+}
+.uzleeder-card:hover {
+  box-shadow: 0 10px 26px var(--uz-card-shadow), inset 0 1px 0 var(--uz-card-rim);
+}
+:root[data-theme="dark"] .uzleeder-card {
+  --uz-card-ink: #fff8fa;
+  --uz-card-red: #f0384e;
+  --uz-card-muted: #dfbfc9;
+  --uz-card-shadow: rgb(0 0 0 / 0.28);
+  --uz-card-rim: rgb(255 219 230 / 0.12);
+  border-color: #88505f;
+  background: linear-gradient(135deg, #40232d, #210c14);
+}
+
+:root[data-theme="light"] .btn-gold:hover { filter: brightness(1.05); }
+
+/* Regional travel cards: bright panoramas above a readable frosted caption panel. */
+.region-tile {
+  width: 100%;
+  min-width: 0;
+  background: #001b48;
+  border: 1px solid rgb(255 255 255 / 0.58);
+  box-shadow: 0 10px 26px -14px rgb(0 27 72 / 0.45), 0 0 0 1px rgb(151 202 219 / 0.24);
+}
+
+:root[data-theme="light"] .region-tile {
+  border-color: rgb(255 255 255 / 0.92);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 10px 24px -16px rgb(90 58 8 / 0.32),
+    0 0 0 1px rgb(224 190 120 / 0.42);
+}
+:root[data-theme="light"] 
+
+
+/* Clear glass is a light-theme material; no extra layers or decorative bitmap backgrounds. */
+:root[data-theme="light"] :is(.shadow-soft, .shadow-float, .l-card):not(.bg-blue):not(.btn-gold) {
+  background-color: rgb(255 255 255 / 0.20);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  outline: 1px solid rgb(255 255 255 / 0.78);
+  outline-offset: -1px;
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.96), inset 1px 0 0 rgb(255 255 255 / 0.52),
+    inset 0 -1px 1px rgb(138 90 14 / 0.14), 0 0 0 1px rgb(138 90 14 / 0.10),
+    0 14px 30px -22px rgb(90 58 8 / 0.36);
+}
+/* Floating menus retain enough opacity to keep text readable over the page behind them. */
+:root[data-theme="light"] .shadow-float:not(.bg-blue) { background-color: rgb(253 248 236 / 0.86); }
+:root[data-theme="light"] :is(.shadow-soft, .shadow-float, .l-card):not(.bg-blue):not(.btn-gold):focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 3px;
+}
+:root[data-theme="light"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]), select, textarea) {
+  background-color: rgb(255 255 255 / 0.30);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.46), rgb(246 228 190 / 0.08));
+  border-color: rgb(138 90 14 / 0.22);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.94), inset 0 -1px 0 rgb(138 90 14 / 0.08),
+    0 3px 8px -6px rgb(90 58 8 / 0.24);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+:root[data-theme="light"] :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--color-danger); }
+:root[data-theme="light"] :is(.bg-blue, .btn-gold) {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.17), transparent 48%, rgb(90 58 8 / 0.15)),
+    linear-gradient(135deg, #9a6614, #6b430a);
+  box-shadow: inset 0 1px 1px rgb(255 230 170 / 0.62), inset 0 -2px 2px rgb(90 58 8 / 0.3),
+    0 5px 14px -8px rgb(176 122 34 / 0.6);
+}
+/* Gold call-to-action: polished gold with walnut text, as in the Golden Grove frame. */
+:root[data-theme="light"] .btn-gold {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.3), transparent 48%, rgb(90 58 8 / 0.12)),
+    linear-gradient(180deg, #f2cb76, #c98f2e);
+  color: #2a1c07;
+}
+:root[data-theme="light"] .l-btn-ghost {
+  background-image: var(--glass-sheen);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(138 90 14 / 0.12),
+    0 0 0 1px rgb(138 90 14 / 0.16), 0 6px 16px -12px rgb(90 58 8 / 0.28);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-theme="light"] :is(.shadow-soft, .shadow-float, .l-card):not(.bg-blue):not(.btn-gold) {
+    background-color: rgb(253 248 236 / 0.95);
+  }
+}
+
+
+/* Region card tag: a floating navy glass pill inside the picture (gold in light mode, below). */
+.region-tag {
+  background: linear-gradient(135deg, rgb(13 52 96 / 0.62), rgb(6 30 64 / 0.72));
+  border: 1px solid rgb(190 225 255 / 0.55);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 20 50 / 0.3), 0 8px 20px -10px rgb(0 20 50 / 0.6);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  text-shadow: 0 1px 2px rgb(0 20 50 / 0.6);
+}
+.region-tag-icon {
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.05) 70%);
+  border: 1.5px solid rgb(225 242 255 / 0.85);
+  box-shadow: inset 0 0 0 3px rgb(10 40 80 / 0.35), 0 0 0 1px rgb(150 200 240 / 0.35);
+}
+
+/* Golden Grove (light mode): the region grid sits in a gold-framed parchment panel, and the card
+   tags become warm gold-ringed glass. Dark mode keeps the navy glass tags above. */
+:root[data-theme="light"] .region-panel {
+  position: relative;
+  border-radius: 28px;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgb(255 255 255 / 0.7), transparent 70%),
+    linear-gradient(160deg, #fbf1da, #f1dcae 60%, #f7e7c3);
+  border: 1.5px solid #c9973a;
+  box-shadow: 0 0 0 1px rgb(201 151 58 / 0.25), 0 20px 40px -26px rgb(150 100 20 / 0.6), inset 0 1px 0 #fff;
+}
+:root[data-theme="light"] .region-panel::before {
+  /* inner hairline frame */
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 23px;
+  border: 1px solid rgb(176 122 34 / 0.35);
+  pointer-events: none;
+}
+:root[data-theme="light"] .region-tile { box-shadow: 0 0 0 1px rgb(232 192 110 / 0.75), 0 10px 24px -14px rgb(60 36 4 / 0.8); }
+:root[data-theme="light"] .region-tag {
+  background: linear-gradient(135deg, rgb(74 50 14 / 0.62), rgb(32 21 6 / 0.78));
+  border-color: rgb(240 205 130 / 0.8);
+  box-shadow: inset 0 1px 0 rgb(255 235 185 / 0.35), 0 8px 20px -10px rgb(40 24 2 / 0.7);
+  color: #fff6e2;
+  text-shadow: 0 1px 2px rgb(40 24 2 / 0.7);
+}
+:root[data-theme="light"] .region-tag .region-description { color: #f4dca6; }
+:root[data-theme="light"] .region-tag-icon {
+  background: radial-gradient(circle at 35% 30%, rgb(255 230 170 / 0.3), rgb(180 120 30 / 0.12) 70%);
+  border-color: #f0cd82;
+  box-shadow: inset 0 0 0 3px rgb(60 38 6 / 0.45), 0 0 0 1px rgb(240 205 130 / 0.35);
+  color: #ffe7b0;
+}
+:root[data-theme="light"] .region-tag-arrow { border-color: #f0cd82; color: #ffe7b0; background: rgb(240 205 130 / 0.12); }
+:root[data-theme="light"] .region-tile:hover .region-tag-arrow { background: rgb(240 205 130 / 0.35); }
+:root[data-theme="light"] .art-badge {
+  background-color: rgb(42 28 7 / 0.62);
+  box-shadow: 0 0 0 1px rgb(240 205 130 / 0.45);
+}
+
+/* Brand mark: on light backgrounds a soft walnut edge keeps the white arrow and flag stripe visible. */
+:root[data-theme="light"] .tport-mark { filter: drop-shadow(0 0 0.6px rgb(90 58 8 / 0.55)) drop-shadow(0 1px 1.5px rgb(90 58 8 / 0.3)); }
+:root[data-theme="light"] .tport-intro .tport-mark { filter: none; }
+
+/* Header logo card: the T-PORT lockup in its own brand-blue card, as the UzLeeder credit card uses
+   UzLeeder red, so the logo stands apart from the glass header in both themes (see Logo.tsx). */
+.tport-logo-card {
+  border-color: rgb(90 170 255 / 0.45);
+  background: linear-gradient(135deg, #12346a, #0a1d42 60%, #071530);
+  box-shadow: 0 8px 22px -10px rgb(0 40 120 / 0.65), inset 0 1px 0 rgb(170 215 255 / 0.28);
+}
+.tport-logo-card:hover { box-shadow: 0 10px 26px -10px rgb(0 60 160 / 0.75), inset 0 1px 0 rgb(170 215 255 / 0.34); }
+:root[data-theme="light"] .tport-logo-card {
+  border-color: #b9d6f7;
+  background: linear-gradient(135deg, #f7fbff, #e2efff 60%, #d3e6ff);
+  box-shadow: 0 8px 22px -12px rgb(20 90 200 / 0.35), inset 0 1px 0 #fff;
+}
+:root[data-theme="light"] .tport-logo-card:hover { box-shadow: 0 10px 26px -12px rgb(20 90 200 / 0.45), inset 0 1px 0 #fff; }
+
+/* ------------------------------------------------------------------------------------------------
+ * Region places carousel (components/PlaceCarousel): a softly lit stage, a pedestal under the cards,
+ * glass panels over the pictures. Night navy in dark mode, Golden Grove parchment in light mode.
+ * ---------------------------------------------------------------------------------------------- */
+.place-stage {
+  background:
+    radial-gradient(40rem 22rem at 50% 30%, rgb(98 160 255 / 0.18), transparent 70%),
+    radial-gradient(30rem 14rem at 50% 100%, rgb(232 182 92 / 0.12), transparent 70%),
+    linear-gradient(180deg, rgb(10 22 48 / 0.85), rgb(4 9 20 / 0.92));
+  box-shadow: inset 0 1px 0 rgb(200 220 255 / 0.12), 0 0 0 1px rgb(150 180 255 / 0.14);
+}
+.place-pedestal {
+  position: absolute; left: 50%; bottom: 4.5rem; z-index: -1; width: min(86%, 46rem); height: 7rem;
+  transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(130 170 255 / 0.22), rgb(60 90 160 / 0.08) 70%, transparent);
+}
+.place-card { transform-style: preserve-3d; will-change: transform; }
+.place-card article { box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.3); }
+.place-info {
+  background: linear-gradient(180deg, transparent, rgb(8 14 28 / 0.55) 30%, rgb(8 14 28 / 0.82));
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+.place-glass {
+  background: rgb(255 255 255 / 0.16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.place-glass:hover { background: rgb(255 255 255 / 0.28); }
+.place-bar {
+  color: #fff;
+  background: linear-gradient(135deg, rgb(40 60 100 / 0.6), rgb(12 22 44 / 0.72));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 0 0 1px rgb(190 215 255 / 0.3), 0 16px 34px -18px rgb(0 0 0 / 0.8);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.place-round { background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); transition: background-color 0.2s; }
+.place-round:hover { background: rgb(255 255 255 / 0.25); }
+.place-dot { background: rgb(190 210 240 / 0.45); }
+.place-dot[aria-current] { background: #fff; }
+
+:root[data-theme="light"] .place-stage {
+  background:
+    radial-gradient(40rem 22rem at 50% 30%, rgb(255 255 255 / 0.85), transparent 70%),
+    radial-gradient(30rem 14rem at 50% 100%, rgb(201 151 58 / 0.25), transparent 70%),
+    linear-gradient(180deg, #fbf1da, #f0dcae);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1.5px #c9973a, 0 20px 40px -26px rgb(150 100 20 / 0.6);
+}
+:root[data-theme="light"] .place-pedestal { background: radial-gradient(closest-side, rgb(176 122 34 / 0.3), rgb(176 122 34 / 0.1) 70%, transparent); }
+:root[data-theme="light"] .place-card article { box-shadow: 0 30px 50px -26px rgb(90 58 8 / 0.7), 0 0 0 1px rgb(240 205 130 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.4); }
+:root[data-theme="light"] .place-info { background: linear-gradient(180deg, transparent, rgb(42 28 7 / 0.5) 30%, rgb(32 21 6 / 0.82)); }
+:root[data-theme="light"] .place-bar {
+  color: #2a1c07;
+  background: linear-gradient(135deg, rgb(255 252 244 / 0.85), rgb(246 232 201 / 0.85));
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #e0c48a, 0 16px 30px -20px rgb(120 80 10 / 0.5);
+}
+:root[data-theme="light"] .place-round { background: rgb(255 255 255 / 0.6); box-shadow: inset 0 0 0 1px rgb(176 122 34 / 0.5); }
+:root[data-theme="light"] .place-round:hover { background: #fff; }
+:root[data-theme="light"] .place-dot { background: rgb(138 90 14 / 0.3); }
+:root[data-theme="light"] .place-dot[aria-current] { background: #8a5a0e; }
