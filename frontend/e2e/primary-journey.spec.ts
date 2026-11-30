@@ -9,7 +9,7 @@ test("search, inspect, save and manage a journey", async ({ page }) => {
 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Every Way to Get There");
-  await expect(page.getByRole("note").filter({ hasText: "No live timetables yet." })).toBeVisible();
+  await expect(page.getByRole("note").filter({ hasText: "Book on the providers' own websites." })).toBeVisible();
 
   // Location autocomplete accepts local spellings.
   const from = page.getByRole("combobox", { name: "From" });

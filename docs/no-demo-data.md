@@ -45,10 +45,9 @@ the browser tests use `backend/tests/e2e_app.py`:
 node scripts/dev.mjs --e2e      # then, in frontend/: npx playwright test
 ```
 
-## How real departures get in
+## Product model: links, not APIs (decided 2026-11-30)
 
-A provider needs a `ProviderContract` with a verified, unexpired authorization that permits
-showing prices (`app/providers/contracts.py`), an adapter (start from `app/providers/template`),
-and an entry in `CONTRACTS` and `adapter_factories`. The contract gate refuses anything else.
-What is needed from each provider is listed in `docs/provider-access-requirements.md`: an API or
-licensed feed, written permission to show fares and times, and booking-redirect terms.
+T-Port links to the providers' own websites and does not use their APIs, so it shows no times,
+fares or seats. Each provider's link is kept working and checked (`LAST_CHECKED` in
+`app/providers/directory.py`). The registry, contract gate and adapter template remain in the code
+but are unused; they would only matter if that decision changed.

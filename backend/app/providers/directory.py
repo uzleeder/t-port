@@ -28,7 +28,7 @@ from enum import IntEnum, StrEnum
 from app.domain.models import TransportMode
 from app.providers.base import validate_booking_url
 
-LAST_CHECKED = date(2026, 11, 24)
+LAST_CHECKED = date(2026, 11, 30)
 
 
 class IntegrationLevel(IntEnum):
@@ -124,8 +124,9 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         modes=_TRAIN,
         provider_type=ProviderType.RAIL_OPERATOR,
         official_website="https://railway.uz/en/",
-        booking_url="https://eticket.railway.uz/en/",
-        # eticket.railway.uz forwards to eticket.uzrailpass.uz: one operator, two ticketing domains.
+        # The railway's ticket site is eticket.uzrailpass.uz: eticket.railway.uz pages forward there and
+        # its home page timed out (HTTP 504) on 2026-11-30; railway.uz's own ticket link is broken.
+        booking_url="https://eticket.uzrailpass.uz/en/home",
         booking_hosts=frozenset({"eticket.railway.uz", "eticket.uzrailpass.uz", "railway.uz"}),
         integration_level=IntegrationLevel.PUBLIC_REDIRECT,
         enabled=True,
@@ -136,7 +137,8 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         ),
         attribution_text="JSC Oʻzbekiston temir yoʻllari (Uzbekistan Railways)",
         source_reference=(
-            "railway.uz and eticket.railway.uz (forwards to eticket.uzrailpass.uz), opened 2026-11-24."
+            "railway.uz, eticket.uzrailpass.uz (title: O'zbekiston temir yo'llari, call centre 1005) and "
+            "eticket.railway.uz/en/pages/schedule (forwards there), opened 2026-11-30."
         ),
         authorization_status=AuthorizationStatus.TO_REQUEST,
         access_contact="https://railway.uz/en/",
@@ -157,7 +159,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         action_label="Search Flights",
         description="Domestic and international flights, booked on the airline's own website.",
         attribution_text="Uzbekistan Airways",
-        source_reference="uzairways.com and booking.uzairways.com, opened 2026-11-24.",
+        source_reference="uzairways.com and booking.uzairways.com, opened 2026-11-30.",
         authorization_status=AuthorizationStatus.TO_REQUEST,
     ),
     DirectoryProvider(
@@ -174,7 +176,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         action_label="Search Flights",
         description="Regional airline focused on domestic routes, booked on its own reservation site.",
         attribution_text="Silk Avia",
-        source_reference="silk-avia.com and pss.silk-avia.com, opened 2026-11-24.",
+        source_reference="silk-avia.com and pss.silk-avia.com, opened 2026-11-30.",
         authorization_status=AuthorizationStatus.TO_REQUEST,
     ),
     DirectoryProvider(
@@ -191,7 +193,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         action_label="Search Flights",
         description="Airline based in Tashkent; tickets are sold on its own website.",
         attribution_text="Centrum Air",
-        source_reference="centrum-air.com, /en/for-agencies and ndc.centrum-air.com, opened 2026-11-24.",
+        source_reference="centrum-air.com, /en/for-agencies and ndc.centrum-air.com, opened 2026-11-30.",
         authorization_status=AuthorizationStatus.TO_REQUEST,
         access_contact=(
             "https://centrum-air.com/en/for-agencies (NDC agency programme; agent@centrum-air.com)"
@@ -216,7 +218,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
             "Regular scheduled flights on the airline's website. Charter flights may not be bookable there."
         ),
         attribution_text="Qanot Sharq",
-        source_reference="qanotsharq.com and qanotsharq.com/en/faq, opened 2026-11-24.",
+        source_reference="qanotsharq.com and qanotsharq.com/en/faq, opened 2026-11-30.",
         authorization_status=AuthorizationStatus.TO_REQUEST,
     ),
     DirectoryProvider(
@@ -230,7 +232,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         enabled=False,
         operational_status=OperationalStatus.UNREACHABLE,
         attribution_text="Air Samarkand",
-        source_reference="airsamarkand.com and booking.airsamarkand.com did not respond on 2026-11-24.",
+        source_reference="airsamarkand.com and booking.airsamarkand.com: no response on 2026-11-24 or 11-30.",
         notes=("Kept disabled until the website, booking portal and operating status are verified.",),
     ),
     DirectoryProvider(
@@ -245,7 +247,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         operational_status=OperationalStatus.BLOCKED_AUTOMATED_CHECKS,
         attribution_text="Powered by Skyscanner",
         source_reference=(
-            "partners.skyscanner.net/product/travel-api and developers.skyscanner.net, opened 2026-11-24; "
+            "partners.skyscanner.net/product/travel-api and developers.skyscanner.net, opened 2026-11-30; "
             "the public site shows automated checks a CAPTCHA, which T-Port does not bypass."
         ),
         authorization_status=AuthorizationStatus.TO_REQUEST,
@@ -274,7 +276,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         action_label="Check Bus Tickets",
         description="Intercity bus tickets sold online for Uzbek bus stations.",
         attribution_text="AvtoTicket",
-        source_reference="avtoticket.uz (page title: bus station ticket sales), opened 2026-11-24.",
+        source_reference="avtoticket.uz (page title: bus station ticket sales), opened 2026-11-30.",
         authorization_status=AuthorizationStatus.TO_REQUEST,
         access_contact="Digital Transport Center (info.dtransport@mintrans.uz)",
     ),
@@ -293,7 +295,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         action_label="Get the UzBUS app",
         description="The Digital Transport Center's bus ticket app (Android).",
         attribution_text="UzBUS (Digital Transport Center)",
-        source_reference="Google Play listing uz.dtc.autoTicketClientMobile, opened 2026-11-24.",
+        source_reference="Google Play listing uz.dtc.autoTicketClientMobile, opened 2026-11-30.",
         access_contact="info.dtransport@mintrans.uz",
         notes=("Opens the store listing only: no custom app URL schemes are used.",),
     ),
@@ -307,7 +309,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         enabled=False,
         operational_status=OperationalStatus.REACHABLE,
         attribution_text="Toshkent Avtovokzali",
-        source_reference="avtovokzal.uz (page title: Toshkent Avtovokzali), opened 2026-11-24.",
+        source_reference="avtovokzal.uz (page title: Toshkent Avtovokzali), opened 2026-11-30.",
         notes=("Ownership and booking functionality not yet verified; kept as information only.",),
     ),
     DirectoryProvider(
@@ -323,7 +325,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         operational_status=OperationalStatus.REACHABLE,
         description="Transport card and app for paying several kinds of transport.",
         attribution_text="ATTO",
-        source_reference="atto.uz/en, opened 2026-11-24.",
+        source_reference="atto.uz/en, opened 2026-11-30.",
         route_option=False,  # its rail and bus tickets are the same inventory as the operators'
         notes=("Not shown as a separate route option, so rail and bus inventory is not duplicated.",),
     ),
@@ -345,7 +347,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         ),
         attribution_text="Yandex Go",
         source_reference=(
-            "go.yandex/ru_uz and yandex.com/support/taxi-distr (deep-link docs), opened 2026-11-24."
+            "go.yandex/ru_uz and yandex.com/support/taxi-distr (deep-link docs), opened 2026-11-30."
         ),
         authorization_status=AuthorizationStatus.TO_REQUEST,
         access_contact="https://yandex.com/support/taxi-distr/en/",
@@ -357,7 +359,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         modes=_TAXI,
         provider_type=ProviderType.SHARED_RIDE,
         official_website="https://indrive.com/",
-        booking_url="https://intercity.indrive.com/en",
+        booking_url="https://indrive.com/intercity-rides",  # intercity.indrive.com forwards here
         booking_hosts=frozenset({"intercity.indrive.com", "indrive.com"}),
         integration_level=IntegrationLevel.PUBLIC_REDIRECT,
         enabled=True,
@@ -367,7 +369,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
             "Intercity rides where drivers respond to your request. A request is not a confirmed ride."
         ),
         attribution_text="inDrive",
-        source_reference="indrive.com and intercity.indrive.com, opened 2026-11-24.",
+        source_reference="indrive.com/intercity-rides (intercity.indrive.com forwards), opened 2026-11-30.",
     ),
     DirectoryProvider(
         id="rideuz",
@@ -383,7 +385,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         action_label="Continue to Provider",
         description="Intercity rides app in Uzbekistan. A requested ride is not a confirmed booking.",
         attribution_text="RideUz",
-        source_reference="rideuz.app/en (intercity rides and parcel delivery app), opened 2026-11-24.",
+        source_reference="rideuz.app/en (intercity rides and parcel delivery app), opened 2026-11-30.",
         access_contact="info@rideuz.app",
     ),
     # --- Government and open data (information only) ----------------------------------------
@@ -397,7 +399,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         enabled=True,
         operational_status=OperationalStatus.REACHABLE,
         attribution_text="UZTRANS",
-        source_reference="uztrans.uz/en, opened 2026-11-24.",
+        source_reference="uztrans.uz/en, opened 2026-11-30.",
         description="Official transport information and service discovery. Not a ticketing service.",
         route_option=False,
     ),
@@ -411,7 +413,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         enabled=True,
         operational_status=OperationalStatus.REACHABLE,
         attribution_text="Ministry of Transport of the Republic of Uzbekistan",
-        source_reference="gov.uz/en/mintrans, opened 2026-11-24.",
+        source_reference="gov.uz/en/mintrans, opened 2026-11-30.",
         access_contact="https://gov.uz/en/mintrans/contacts (info@mintrans.uz)",
         route_option=False,
     ),
@@ -425,7 +427,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         enabled=False,
         operational_status=OperationalStatus.UNREACHABLE,
         attribution_text="Digital Transport Center",
-        source_reference="dtransport.uz did not respond on 2026-11-24.",
+        source_reference="dtransport.uz did not respond on 2026-11-24 or 2026-11-30.",
         access_contact="info.dtransport@mintrans.uz",
         route_option=False,
         notes=("Candidate source of authorised intercity bus data.",),
@@ -440,7 +442,7 @@ PROVIDERS: tuple[DirectoryProvider, ...] = (
         enabled=True,
         operational_status=OperationalStatus.REACHABLE,
         attribution_text="data.egov.uz",
-        source_reference="data.egov.uz, opened 2026-11-24.",
+        source_reference="data.egov.uz, opened 2026-11-30.",
         description=(
             "Licensed datasets (stations, infrastructure, regions); each dataset's licence must be checked."
         ),

@@ -216,7 +216,7 @@ function ResultsBody({ data, params, now }: { data: SearchResponse; params: Sear
             </h2>
           )}
           {data.total === 0 && data.sources.length === 0 ? (
-            <StateMessage title="No verified journeys for this route yet">
+            <StateMessage title={<T k="providers.noVerifiedTitle" />}>
               <p>
                 <T k="providers.noVerified" />
               </p>

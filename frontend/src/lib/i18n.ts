@@ -116,9 +116,9 @@ export const I18N = {
     "Я сравнил {n} вариантов из Ташкента в Самарканд на завтра. Главное:",
   ),
   "ai.none": t(
-    "No transport company shares live timetables with T-Port yet. Ask T-AI anyway: it plans the trip and links you to the providers' official websites.",
-    "Hech bir transport kompaniyasi T-Port bilan jonli jadvallarni hali ulashmagan. Baribir T-AI dan soʻrang: u sayohatni rejalashtiradi va provayderlarning rasmiy saytlariga yoʻnaltiradi.",
-    "Ни один перевозчик ещё не передаёт T-Port актуальные расписания. Всё равно спросите T-AI: он спланирует поездку и даст ссылки на официальные сайты перевозчиков.",
+    "T-Port links you to the transport companies' own websites for times, fares and tickets. Ask T-AI to plan the trip and find the right providers.",
+    "T-Port vaqt, narx va chiptalar uchun transport kompaniyalarining oʻz saytlariga yoʻnaltiradi. Sayohatni rejalashtirish va kerakli provayderlarni topish uchun T-AI dan soʻrang.",
+    "T-Port ведёт на сайты самих перевозчиков за временем, ценами и билетами. Спросите T-AI, чтобы спланировать поездку и найти нужных перевозчиков.",
   ),
   "ai.cheapest": t("Cheapest journey", "Eng arzon yoʻnalish", "Самый дешёвый"),
   "ai.fastest": t("Fastest journey", "Eng tez yoʻnalish", "Самый быстрый"),
@@ -321,10 +321,21 @@ export const I18N = {
   "providers.verified": t("Verified journey results", "Tasdiqlangan sayohat natijalari", "Проверенные варианты поездок"),
   "providers.demoResults": t("Demo journeys (simulated)", "Demo sayohatlar (simulyatsiya)", "Демо-поездки (симуляция)"),
   "providers.noVerified": t(
-    "No authorised data source covers this route yet, so T-Port shows no prices or times for it.",
-    "Bu yoʻnalish uchun hali tasdiqlangan maʼlumot manbai yoʻq, shuning uchun T-Port narx va vaqt koʻrsatmaydi.",
-    "Для этого маршрута пока нет авторизованного источника данных, поэтому T-Port не показывает цены и время.",
+    "T-Port doesn't show times or prices: check them and buy your ticket on the providers' own websites below.",
+    "T-Port vaqt va narxlarni koʻrsatmaydi: ularni quyidagi provayderlarning oʻz saytlarida tekshiring va chipta oling.",
+    "T-Port не показывает время и цены: смотрите их и покупайте билет на сайтах перевозчиков ниже.",
   ),
+  "providers.noVerifiedTitle": t(
+    "Check this route with the providers",
+    "Bu yoʻnalishni provayderlarda tekshiring",
+    "Проверьте этот маршрут у перевозчиков",
+  ),
+  "providers.linkModel": t(
+    "T-Port links to each company's own website or app. Times, fares and seats are on their site, and you book with them directly.",
+    "T-Port har bir kompaniyaning oʻz sayti yoki ilovasiga havola beradi. Vaqt, narx va joylar oʻsha saytda, chiptani ham bevosita ulardan olasiz.",
+    "T-Port даёт ссылки на сайты и приложения самих компаний. Время, цены и места — на их сайте, и бронируете вы напрямую у них.",
+  ),
+  "providers.checked": t("Links checked on {date}.", "Havolalar {date} kuni tekshirilgan.", "Ссылки проверены {date}."),
   "providers.directory": t("All transport providers", "Barcha transport provayderlari", "Все перевозчики"),
   "providers.website": t("Visit Provider Website", "Provayder saytiga oʻtish", "Перейти на сайт перевозчика"),
 

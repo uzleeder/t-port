@@ -15,7 +15,7 @@ test("search shows official provider links apart from journeys, without prices",
   await expect(card).toContainText("Coverage not confirmed");
   await expect(card).not.toContainText("UZS");
   const link = card.getByRole("link", { name: /Search Tickets/ });
-  await expect(link).toHaveAttribute("href", "https://eticket.railway.uz/en/");
+  await expect(link).toHaveAttribute("href", "https://eticket.uzrailpass.uz/en/home");
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("rel", /noopener/);
   // Only train providers for a train search.
@@ -58,7 +58,7 @@ test("provider directory and booking-link API refuse unverified providers", asyn
 
   const ok = await request.get("/api/v1/providers/uzbekistan-railways/booking-link");
   expect(ok.status()).toBe(200);
-  expect((await ok.json()).url).toBe("https://eticket.railway.uz/en/");
+  expect((await ok.json()).url).toBe("https://eticket.uzrailpass.uz/en/home");
   const refused = await request.get("/api/v1/providers/air-samarkand/booking-link");
   expect(refused.status()).toBe(409);
 });

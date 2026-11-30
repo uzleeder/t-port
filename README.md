@@ -3,11 +3,11 @@
 **One Destination. Every Way to Get There.**
 AI-assisted multimodal journey planning for Uzbekistan: compare trains, buses, flights and taxis in one place.
 
-> **Status: no simulated data, no live timetables yet.** T-Port ships no demo data. No transport
-> company shares schedules or fares with T-Port yet, so searches show no departures and send
-> travellers to the 18 real providers' official websites instead. The first provider with a data
-> agreement plugs in through the registry (see [docs/no-demo-data.md](docs/no-demo-data.md)). T-Port is a
-> planning tool and does not sell tickets.
+> **How T-Port works: it links to the providers' own websites.** T-Port does not use provider APIs
+> and ships no simulated data. Searches and T-AI show which trains, flights, buses and taxis serve a
+> route and link to the official sites and apps (see
+> [docs/real-provider-directory.md](docs/real-provider-directory.md)), where travellers check times,
+> fares and seats and buy tickets. T-Port does not sell tickets.
 
 ## What works
 

@@ -16,18 +16,18 @@ const DEMO = {
 
 const NO_LIVE = {
   title: {
-    en: "No live timetables yet.",
-    uz: "Hozircha jonli jadvallar yoʻq.",
-    ru: "Актуальных расписаний пока нет.",
+    en: "Book on the providers' own websites.",
+    uz: "Chiptani provayderlarning oʻz saytlarida oling.",
+    ru: "Бронируйте на сайтах самих перевозчиков.",
   },
   text: {
-    en: "No transport company shares its schedules or fares with T-Port yet, so searches send you to the official provider websites instead. T-Port does not sell tickets.",
-    uz: "Hech bir transport kompaniyasi T-Port bilan jadval va narxlarini hali ulashmagan, shuning uchun qidiruv sizni provayderlarning rasmiy saytlariga yoʻnaltiradi. T-Port chipta sotmaydi.",
-    ru: "Ни один перевозчик ещё не передаёт T-Port расписания и цены, поэтому поиск ведёт на официальные сайты перевозчиков. T-Port не продаёт билеты.",
+    en: "T-Port shows which trains, flights, buses and taxis can take you there and links to each company's official website or app, where you check times, fares and seats. T-Port does not sell tickets.",
+    uz: "T-Port manzilingizga qaysi poyezd, samolyot, avtobus va taksilar olib borishini koʻrsatadi va har bir kompaniyaning rasmiy sayti yoki ilovasiga havola beradi; vaqt, narx va joylarni oʻsha yerda tekshirasiz. T-Port chipta sotmaydi.",
+    ru: "T-Port показывает, какие поезда, самолёты, автобусы и такси довезут вас, и даёт ссылки на официальные сайты и приложения компаний, где вы смотрите время, цены и места. T-Port не продаёт билеты.",
   },
 };
 
-/** Shown while no provider supplies data (T-Port ships no simulated data). */
+/** How T-Port works: it links to the providers' own websites (it ships no timetable data). */
 export function NoLiveDataNotice() {
   return (
     <div role="note" className="rounded-2xl bg-blue/10 px-4 py-3 text-sm text-ink ring-1 ring-blue/30">
@@ -83,7 +83,7 @@ export function StateMessage({
   tone = "neutral",
   action,
 }: {
-  title: string;
+  title: React.ReactNode;
   children?: React.ReactNode;
   tone?: "neutral" | "error";
   action?: { href: string; label: string };

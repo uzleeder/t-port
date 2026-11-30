@@ -31,8 +31,7 @@ export default function ProvidersPage() {
         subtitle="Official websites and apps for trains, flights, buses and taxis in Uzbekistan."
       />
       <p className="rounded-2xl bg-surface p-4 text-sm text-muted shadow-soft">
-        <T k="providers.noPartner" /> No provider shares live prices or timetables with T-Port yet, so every
-        link opens the provider&apos;s own site, where you check times, fares and seats.
+        <T k="providers.linkModel" /> <T k="providers.noPartner" />
       </p>
       <Suspense fallback={<div className="h-64 animate-pulse rounded-3xl bg-surface" />}>
         <Directory />
@@ -71,8 +70,7 @@ async function Directory() {
         );
       })}
       <p className="px-1 text-xs text-muted">
-        Links were checked on {providers[0]?.last_verified_at ?? "—"}. Integration level: 0 directory only, 1 public
-        website or app, 2 route links, 3 authorised timetables, 4 authorised live offers.
+        <T k="providers.checked" vars={{ date: providers[0]?.last_verified_at ?? "—" }} />
       </p>
     </div>
   );

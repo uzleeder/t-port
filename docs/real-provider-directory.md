@@ -1,12 +1,13 @@
 # Real provider directory
 
-_Phase 4 · links checked 2026-11-24 · source of truth: `backend/app/providers/directory.py`_
+_Links checked 2026-11-24 and again 2026-11-30 · source of truth: `backend/app/providers/directory.py`_
 
 T-Port lists the real transport services travellers can use in Uzbekistan and sends people to the
-providers' **own** websites or apps. No provider shares data with T-Port yet, so every entry is at
-**integration level 0 or 1**: T-Port knows where to send you, not the current price, time or seats.
+providers' **own** websites or apps. **T-Port links to sites; it does not use provider APIs.** Every
+entry is at **integration level 0 or 1**: T-Port knows where to send you, not the current price, time
+or seats. (Level 2, route-specific links, is used only where a provider documents its link format.)
 
-How each URL was verified: opened from this machine on 2026-11-24 with a normal browser user agent,
+How each URL was verified: opened from this machine on 2026-11-24 and 2026-11-30 with a normal browser,
 following redirects; the page had to load (HTTP 200) and its title had to name the service. Nothing
 was scraped and no protection (CAPTCHA, bot checks) was bypassed.
 
@@ -14,19 +15,19 @@ was scraped and no protection (CAPTCHA, bot checks) was bypassed.
 
 | Provider (id) | Mode | Level | Status | Link T-Port opens | Notes |
 |---|---|---|---|---|---|
-| Uzbekistan Railways (`uzbekistan-railways`) | Train | 1 | Enabled | https://eticket.railway.uz/en/ | Forwards to eticket.uzrailpass.uz, the same operator's portal (not a second provider). Title: *O'zbekiston temir yo'llari*. |
+| Uzbekistan Railways (`uzbekistan-railways`) | Train | 1 | Enabled | https://eticket.uzrailpass.uz/en/home | The railway's ticket site (title *O'zbekiston temir yo'llari*, call centre 1005). On 2026-11-30 eticket.railway.uz timed out (HTTP 504) and its pages forward here; railway.uz's own "Online purchase" link (chipta.railway.uz) returns 404. |
 | Uzbekistan Airways (`uzbekistan-airways`) | Flight | 1 | Enabled | https://booking.uzairways.com/ | Title: *Chipta sotib olish "Uzbekistan airways"*. |
 | Silk Avia (`silk-avia`) | Flight | 1 | Enabled | https://pss.silk-avia.com/ibe/reservation?lang=en | Title: *Home — Silk Avia* (website). |
 | Centrum Air (`centrum-air`) | Flight | 1 | Enabled | https://centrum-air.com/en | NDC agency programme exists (ndc.centrum-air.com); access not requested. |
 | Qanot Sharq (`qanot-sharq`) | Flight | 1 | Enabled | https://qanotsharq.com/en | Regular flights only; charters may not be bookable online. |
 | Air Samarkand (`air-samarkand`) | Flight | 0 | **Disabled** | — | airsamarkand.com and booking.airsamarkand.com did not respond. |
-| Skyscanner (`skyscanner`) | Flight (metasearch) | 0 | **Disabled** | — | Public site answers automated checks with a CAPTCHA. Integrate only through the partner Travel API, with its attribution and booking links. |
+| Skyscanner (`skyscanner`) | Flight (metasearch) | 0 | **Disabled** | — | Public site answers automated checks with a CAPTCHA. Kept disabled: T-Port does not use provider APIs, and the site blocks automated link checks. |
 | AvtoTicket (`avtoticket`) | Bus | 1 | Enabled | https://avtoticket.uz/ | Title: *Продажа билетов Автовокзала*. |
 | UzBUS (`uzbus`) | Bus | 1 | Enabled | Google Play listing `uz.dtc.autoTicketClientMobile` | Store listing only; no custom app URL schemes. |
 | Tashkent Bus Station (`tashkent-bus-station`) | Bus | 0 | **Disabled** | — | avtovokzal.uz loads (*Toshkent Avtovokzali*); ownership and booking not yet verified. |
 | ATTO (`atto`) | Bus, train | 1 | Enabled, **not a route option** | https://atto.uz/en | Same rail/bus inventory as the operators, so it is not shown per route (no duplicates). |
 | Yandex Go (`yandex-go`) | Taxi | 1 | Enabled | https://go.yandex/ru_uz/ | Route deep links need partner terms (tracking id); not used. Intercity coverage and fares not assumed. |
-| inDrive City to City (`indrive`) | Taxi / shared | 1 | Enabled | https://intercity.indrive.com/en | A request is not a confirmed ride. |
+| inDrive City to City (`indrive`) | Taxi / shared | 1 | Enabled | https://indrive.com/intercity-rides | intercity.indrive.com forwards here. A request is not a confirmed ride. |
 | RideUz (`rideuz`) | Taxi / shared | 1 | Enabled | https://rideuz.app/en/ | A request is not a confirmed booking. |
 
 ## Information and data resources (level 0, no booking action)

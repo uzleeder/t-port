@@ -101,7 +101,7 @@ def test_providers_endpoint_lists_enabled_providers(client):
     assert "uzbekistan-railways" in ids and "air-samarkand" not in ids
     rail = next(p for p in body if p["id"] == "uzbekistan-railways")
     assert rail["integration_level"] == 1 and rail["supports_live_prices"] is False
-    assert rail["booking_url"] == "https://eticket.railway.uz/en/"
+    assert rail["booking_url"] == "https://eticket.uzrailpass.uz/en/home"
     everything = client.get("/api/v1/providers", params={"include_disabled": True}).json()
     sam = next(p for p in everything if p["id"] == "air-samarkand")
     assert sam["booking_url"] is None and sam["action_label"] is None
