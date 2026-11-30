@@ -119,6 +119,14 @@ _T: dict[str, dict[str, str]] = {
         "uz": "Sayohat necha kunligini ayting, T-Port qoʻllanmasidan kunlik reja tuzib beraman.",
         "ru": "Скажите, на сколько дней поездка, и я составлю план по дням по путеводителю T-Port.",
     },
+    "disclaimer": {
+        "en": "T-AI only interprets your request. Prices, times and operators come from the listed data "
+        "sources; place information comes from the sources listed with each place.",
+        "uz": "T-AI faqat soʻrovingizni tushunadi. Narxlar, vaqtlar va tashuvchilar koʻrsatilgan "
+        "manbalardan olinadi; joylar haqidagi maʼlumot har bir joy yonida koʻrsatilgan manbalardan.",
+        "ru": "T-AI только понимает ваш запрос. Цены, время и перевозчики берутся из указанных "
+        "источников; сведения о местах — из источников, указанных у каждого места.",
+    },
     # --- itinerary and budget (AI-06/07) ------------------------------------------------------
     "plan_lead": {
         "en": "Here is a {days}-day plan made from T-Port's guide to {region}.",

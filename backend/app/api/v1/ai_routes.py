@@ -192,7 +192,7 @@ def abroad_options(lang: str = "en") -> list[ProviderOptionOut]:
 # Never rewritten: the user's own words, ids, codes, links, search data and provider names.
 _KEEP = {
     "understanding", "intent", "state", "search_query", "results", "engine", "assistant", "language",
-    "disclaimer", "url", "source", "explore_url", "image", "sources", "website_domain", "provider_id",
+    "url", "source", "explore_url", "image", "sources", "website_domain", "provider_id",
     "provider_name", "provider_type", "data_status", "coverage", "slug", "key", "region_id", "city_id",
     "category", "kind", "status", "basis", "currency", "missing", "interests", "stay", "excludes",
 }  # fmt: skip
@@ -424,9 +424,8 @@ class InterpretResponse(BaseModel):
         default=None, description="Known costs only (real fares, stated prices); the rest is marked unknown."
     )
     places: list[PlaceOut] = Field(default_factory=list)
-    disclaimer: str = (
-        "T-AI only interprets your request. Prices, times and operators come from the listed data "
-        "sources; place information comes from the sources listed with each place."
+    disclaimer: str = Field(
+        default_factory=lambda: say("disclaimer", "en"), description="In the reply language."
     )
 
 
@@ -502,6 +501,7 @@ async def interpret(
             trip=TripOut.of(trip, intent, catalog, reply, today, abroad_ids(st))
             if trip and (trip.is_trip or abroad_ids(st) != (None, None))
             else None,
+            disclaimer=say("disclaimer", reply),
             **{"search_query": None, "explanation": None, "results": None, **plan, **kw},
         )
         if out.itinerary and out.trip:

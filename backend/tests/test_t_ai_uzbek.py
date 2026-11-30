@@ -246,3 +246,18 @@ def test_place_questions_in_uzbek_are_answered_in_uzbek(client):
     body = client.post(INTERPRET, json={"text": "Registon haqida aytib bering"}).json()
     assert body["understanding"]["reply_language"] == "uz"
     assert body["places"][0]["name"] == "Registon maydoni"
+
+
+@pytest.mark.parametrize(
+    ("text", "lang"),
+    [
+        ("Cheapest way from Tashkent to Samarkand", "en"),
+        ("Toshkentdan Samarqandga qanday borsam boʻladi?", "uz"),
+        ("Как доехать из Ташкента в Самарканд?", "ru"),
+    ],
+)
+def test_the_disclaimer_is_in_the_reply_language(client, text, lang):
+    body = client.post(INTERPRET, json={"text": text}).json()
+    assert body["understanding"]["reply_language"] == lang
+    expected = messages.say("disclaimer", lang)
+    assert body["disclaimer"] == (language.uz_out(expected) if lang == "uz" else expected)
