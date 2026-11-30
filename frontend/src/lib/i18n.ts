@@ -116,9 +116,9 @@ export const I18N = {
     "Я сравнил {n} вариантов из Ташкента в Самарканд на завтра. Главное:",
   ),
   "ai.none": t(
-    "Live results are unavailable right now. Try the planner to search yourself.",
-    "Hozircha natijalar mavjud emas. Qidirish uchun rejalashtiruvchini oching.",
-    "Результаты сейчас недоступны. Откройте планировщик, чтобы найти маршрут.",
+    "No transport company shares live timetables with T-Port yet. Ask T-AI anyway: it plans the trip and links you to the providers' official websites.",
+    "Hech bir transport kompaniyasi T-Port bilan jonli jadvallarni hali ulashmagan. Baribir T-AI dan soʻrang: u sayohatni rejalashtiradi va provayderlarning rasmiy saytlariga yoʻnaltiradi.",
+    "Ни один перевозчик ещё не передаёт T-Port актуальные расписания. Всё равно спросите T-AI: он спланирует поездку и даст ссылки на официальные сайты перевозчиков.",
   ),
   "ai.cheapest": t("Cheapest journey", "Eng arzon yoʻnalish", "Самый дешёвый"),
   "ai.fastest": t("Fastest journey", "Eng tez yoʻnalish", "Самый быстрый"),

@@ -39,8 +39,8 @@ test("switches language between English, Uzbek and Russian, and remembers it", a
   const select = where.locator("select:visible");
   await expect(select).toHaveAccessibleName("Language");
   await select.selectOption("uz");
-  await expect(h1).toHaveAccessibleName("Bitta manzil. Unga yetib borishning barcha yo‘llari.");
-  await expect(page.getByRole("button", { name: "Yo‘nalishlarni qidirish" })).toBeVisible();
+  await expect(h1).toHaveAccessibleName("Bitta manzil. Unga yetib borişning barça yöllari.");
+  await expect(page.getByRole("button", { name: "Yönalişlarni qidiriş" })).toBeVisible();
   await expect(select).toHaveAccessibleName("Til");
   await select.selectOption("ru");
   await expect(h1).toHaveAccessibleName("Одна цель. Все пути к ней.");

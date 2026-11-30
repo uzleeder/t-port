@@ -14,6 +14,32 @@ const DEMO = {
   },
 };
 
+const NO_LIVE = {
+  title: {
+    en: "No live timetables yet.",
+    uz: "Hozircha jonli jadvallar yoʻq.",
+    ru: "Актуальных расписаний пока нет.",
+  },
+  text: {
+    en: "No transport company shares its schedules or fares with T-Port yet, so searches send you to the official provider websites instead. T-Port does not sell tickets.",
+    uz: "Hech bir transport kompaniyasi T-Port bilan jadval va narxlarini hali ulashmagan, shuning uchun qidiruv sizni provayderlarning rasmiy saytlariga yoʻnaltiradi. T-Port chipta sotmaydi.",
+    ru: "Ни один перевозчик ещё не передаёт T-Port расписания и цены, поэтому поиск ведёт на официальные сайты перевозчиков. T-Port не продаёт билеты.",
+  },
+};
+
+/** Shown while no provider supplies data (T-Port ships no simulated data). */
+export function NoLiveDataNotice() {
+  return (
+    <div role="note" className="rounded-2xl bg-blue/10 px-4 py-3 text-sm text-ink ring-1 ring-blue/30">
+      <strong>
+        <T tr={NO_LIVE.title} />
+      </strong>{" "}
+      <T tr={NO_LIVE.text} />
+    </div>
+  );
+}
+
+/** Only when results are labelled as demo data (test fixtures); the app itself ships none. */
 export function DemoNotice() {
   return (
     <div

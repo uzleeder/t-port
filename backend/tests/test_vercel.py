@@ -9,6 +9,7 @@ from sqlalchemy.pool import NullPool
 
 from app.core.config import Settings
 from app.db.session import make_engine
+from app.providers.registry import CONTRACTS
 
 BACKEND = Path(__file__).resolve().parents[1]
 
@@ -65,7 +66,7 @@ def test_release_setup_migrates_and_is_idempotent(tmp_path, monkeypatch):
     engine = make_engine(direct)
     with engine.connect() as db:
         assert db.scalar(text("SELECT count(*) FROM locations")) > 0
-        assert db.scalar(text("SELECT count(*) FROM providers")) > 0
+        assert db.scalar(text("SELECT count(*) FROM providers")) == len(CONTRACTS)  # real sources only
         assert db.scalar(text("SELECT count(*) FROM users")) == 0
     assert "alembic_version" in inspect(engine).get_table_names()
     engine.dispose()

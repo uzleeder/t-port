@@ -82,7 +82,7 @@ vercel deploy
 
 Preview'da quyidagilarni tekshiring:
 
-- Bosh sahifa va qidiruv yuklanadi; production'da demo sayohatlar yo'q, o'rniga "Provayderlarda to'g'ridan-to'g'ri qidiring" kartalari chiqadi (`TPORT_ENABLE_DEMO_PROVIDER=false`, aks holda API ishga tushmaydi).
+- Bosh sahifa va qidiruv yuklanadi; production'da demo sayohatlar yo'q, o'rniga "Provayderlarda to'g'ridan-to'g'ri qidiring" kartalari chiqadi (demo maʼlumotlar ilovadan butunlay olib tashlangan; eski `TPORT_ENABLE_DEMO_PROVIDER` oʻzgaruvchisini Vercel'dan oʻchiring).
 - `/health` javobi `database: "ok"` bo'ladi.
 - `/api/v1/locations?q=Toshkent` va journey search ishlaydi.
 - Register -> login -> save -> logout -> login -> saved journey saqlanib qoladi.

@@ -11,8 +11,9 @@ from zoneinfo import ZoneInfo
 from app.core.clock import Clock, SystemClock
 from app.domain.models import Departure, Offer, ProviderInfo, TransportMode
 from app.providers.base import ProviderAdapter, RateLimitPolicy
-from app.providers.demo import dataset as ds
+from app.providers.contracts import Authorization, Capabilities, IngestionPolicy, ProviderContract
 from app.services.catalog import LocationCatalog
+from tests.support import demo_dataset as ds
 
 DEMO_PROVIDER = ProviderInfo(
     id="demo",
@@ -155,3 +156,29 @@ class DemoAdapter(ProviderAdapter):
 def _round_uzs(value: Decimal) -> Decimal:
     """Round to the nearest 1,000 UZS (demo pricing granularity)."""
     return (value / 1000).quantize(Decimal(1), rounding=ROUND_HALF_UP) * 1000
+
+
+DEMO_CONTRACT = ProviderContract(
+    info=DEMO_PROVIDER,
+    authorization=Authorization(
+        basis="internal_synthetic",
+        reference="test fixture: backend/tests/support/demo_dataset.py",
+        attribution=DEMO_PROVIDER.attribution,
+        permits_price_display=True,
+        permits_booking_redirects=False,
+    ),
+    capabilities=Capabilities(
+        modes=frozenset(TransportMode), live_prices=False, seat_availability=False, on_demand=True
+    ),
+    ingestion=IngestionPolicy(mode="live", max_concurrency=8, update_interval_minutes=10),
+    stale_after=timedelta(minutes=15),
+    expire_after=timedelta(hours=6),
+    data_mapping="Uses T-Port station IDs directly; times generated in Asia/Tashkent; UZS.",
+    reliability_notes="Synthetic. Must never be presented as real travel information.",
+    update_frequency="Generated on request (live mode) or per import run (stored mode).",
+)
+
+
+def demo_factories(catalog, clock) -> dict:
+    """Stand-in for ``registry.adapter_factories`` in tests that register the fixture contract."""
+    return {"demo": lambda: DemoAdapter(catalog, clock)}

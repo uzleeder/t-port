@@ -9,7 +9,7 @@ test("search, inspect, save and manage a journey", async ({ page }) => {
 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Every Way to Get There");
-  await expect(page.getByRole("note").filter({ hasText: "Demonstration data" })).toBeVisible();
+  await expect(page.getByRole("note").filter({ hasText: "No live timetables yet." })).toBeVisible();
 
   // Location autocomplete accepts local spellings.
   const from = page.getByRole("combobox", { name: "From" });
@@ -100,25 +100,6 @@ test("invalid searches show clear errors", async ({ page }) => {
 
 // The scenarios below use the API's fault simulation (enabled only in dev/test, never in production).
 const route = "/search?origin=tashkent&destination=samarkand";
-
-test("a provider outage is explained and can be retried", async ({ page }) => {
-  await page.goto(`${route}&simulate=outage`);
-  const alert = page.locator("main [role=alert]").filter({ hasText: "didn't respond" });
-  await expect(alert).toContainText("Demo outage simulator");
-  await expect(page.getByRole("list", { name: "Journeys" }).getByRole("listitem").first()).toBeVisible();
-  await alert.getByRole("button", { name: "Retry search" }).click();
-  await expect(alert).toBeVisible(); // still failing after the retry, and still explained
-});
-
-test("stale data is labelled and never shown as current", async ({ page }) => {
-  await page.goto(`${route}&simulate=stale`);
-  await expect(page.getByText("Some options use data that may be out of date")).toBeVisible();
-  const first = page.getByRole("list", { name: "Journeys" }).getByRole("listitem").first();
-  await expect(first.getByText("Data may be outdated")).toBeVisible();
-  await expect(first.getByText(/updated \d+ min ago/)).toBeVisible();
-  await page.getByText("How to read prices and labels").click();
-  await expect(page.getByText("Indicative price", { exact: true })).toBeVisible();
-});
 
 test("demo journeys have no booking action", async ({ page }) => {
   await page.goto(route);

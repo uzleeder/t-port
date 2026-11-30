@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import ValidationError
 
 from app.ai.service import NO_VERIFIED_DATA
 from app.core.config import Settings
@@ -28,8 +28,8 @@ REGISTRY_URLS = {booking_target(p) for p in PROVIDERS if p.can_redirect}
 
 @pytest.fixture
 def no_demo_client(app_factory, settings):
-    """The production shape: no demo provider, so no simulated journeys."""
-    with TestClient(app_factory(settings=settings.model_copy(update={"enable_demo_provider": False}))) as c:
+    """The app as shipped: no data source is registered, so no journeys at all."""
+    with TestClient(app_factory(providers=None)) as c:
         yield c
 
 
@@ -237,11 +237,23 @@ _PROD = dict(
 )
 
 
-def test_production_turns_the_demo_provider_off_by_default():
-    assert Settings(**_PROD).enable_demo_provider is False
-    assert Settings(environment="development").enable_demo_provider is True
+def test_the_app_ships_no_simulated_data():
+    """Demo timetables, the TEST booking provider and fault simulation live in tests/ only."""
+    import app as app_pkg
+    from app.providers.registry import CONTRACTS, adapter_factories
 
-
-def test_production_refuses_the_demo_provider():
-    with pytest.raises(ValidationError, match="TPORT_ENABLE_DEMO_PROVIDER"):
-        Settings(**_PROD, enable_demo_provider=True)
+    assert CONTRACTS == () and adapter_factories(None, None) == {}
+    root = Path(app_pkg.__file__).parent
+    assert not (root / "providers" / "demo").exists()
+    for name in ("synthetic_booking.py", "simulation.py"):
+        assert not list(root.rglob(name)), name
+    for f in root.rglob("*.py"):
+        text = f.read_text(encoding="utf-8")
+        assert "from tests" not in text and "import tests" not in text, f
+    for key in (
+        "enable_demo_provider",
+        "demo_provider_mode",
+        "enable_fault_simulation",
+        "enable_synthetic_booking",
+    ):
+        assert key not in Settings.model_fields, key

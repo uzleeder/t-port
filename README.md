@@ -3,9 +3,11 @@
 **One Destination. Every Way to Get There.**
 AI-assisted multimodal journey planning for Uzbekistan: compare trains, buses, flights and taxis in one place.
 
-> **Phase 1 status: pilot MVP with demonstration data.** Every schedule, fare and operator in this
-> build is simulated and labelled as such. T-Port is a planning tool. It does not sell tickets, and it
-> has no agreements with transport operators yet (see [docs/providers.md](docs/providers.md)).
+> **Status: no simulated data, no live timetables yet.** T-Port ships no demo data. No transport
+> company shares schedules or fares with T-Port yet, so searches show no departures and send
+> travellers to the 18 real providers' official websites instead. The first provider with a data
+> agreement plugs in through the registry (see [docs/no-demo-data.md](docs/no-demo-data.md)). T-Port is a
+> planning tool and does not sell tickets.
 
 ## What works
 
@@ -17,7 +19,7 @@ AI-assisted multimodal journey planning for Uzbekistan: compare trains, buses, f
 | Compare | Pick 2–4 journeys (from results or saved journeys) and compare them side by side; best value per criterion and caveats |
 | Accounts | Register, sign in, sign out, dashboard, saved journeys, recent searches, saved search preferences, account deletion |
 | AI assistant | Plain-language requests (incl. arrival deadlines, changes, preferred modes, mode comparison) → validated search parameters → real results with an explanation built only from those results. Deterministic parser by default; optional LLM with fallback |
-| Booking | Explained hand-off page, then a re-validated redirect to a provider-allowed HTTPS host. No real provider is configured (demo data is never bookable); a fictional TEST provider exists for dev/e2e only |
+| Booking | Explained hand-off page, then a re-validated redirect to a provider-allowed HTTPS host. No provider is connected yet; a fictional TEST provider exists only in the test fixtures |
 
 ## Repository layout
 
@@ -25,7 +27,7 @@ AI-assisted multimodal journey planning for Uzbekistan: compare trains, buses, f
 backend/            FastAPI API (Python 3.12+), SQLAlchemy 2, Alembic, pytest
   app/api/          HTTP layer (routes, schemas, dependencies)
   app/services/     search, transfers, freshness, auth, imports (business logic)
-  app/providers/    adapter interface, demo provider, stored-snapshot provider, registry
+  app/providers/    adapter interface, stored-snapshot provider, registry (empty), provider directory
   app/ai/           intent schema, deterministic parser, LLM adapter, assistant
   app/db/           ORM models, repositories, sessions
   migrations/       Alembic migrations
@@ -90,25 +92,21 @@ Full stack in containers: `docker compose up --build`, then open http://localhos
 | `pytest` (backend) | Search filtering/sorting, date and location validation, empty results, freshness, transfer chronology and feasibility, auth, authorization, saved journeys, AI output validation and fallback, migrations, provider failures, privacy |
 | `TPORT_TEST_DATABASE_URL=postgresql+psycopg://… pytest` | Same suite against PostgreSQL (CI does this) |
 | `npm test` (frontend) | Formatting, URL/query handling, redirect safety |
-| `npx playwright test` (frontend) | Primary user journey, assistant, error states (desktop + mobile). Needs API on :8000 and web on :2028 |
+| `npx playwright test` (frontend) | Primary user journey, assistant, error states (desktop + mobile). Run `node scripts/dev.mjs --e2e` first: the test API with fixture data on :8000 and web on :2028 |
 | `npm run lint && npm run typecheck` | ESLint and TypeScript |
 
 ## Operations
-
-```bash
-python -m app.cli import-demo --days 14   # snapshot demo data into the DB (TPORT_DEMO_PROVIDER_MODE=stored)
-```
 
 ```bash
 python -m app.cli scheduler               # due provider imports + daily housekeeping (long-running)
 ```
 
 ```bash
-python -m app.cli import-provider demo    # one-off import; also: import-due, cancel-import <id>
+python -m app.cli import-provider <id>    # one-off import; also: import-due, cancel-import <id>
 ```
 
 ```bash
-python -m app.cli check-provider demo     # provider contract conformance (exit 1 on violations)
+python -m app.cli check-provider <id>     # provider contract conformance (exit 1 on violations)
 ```
 
 ```bash

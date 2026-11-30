@@ -4,9 +4,9 @@ _Phase 4. Engineering items are checked; the rest needs people outside the codeb
 
 ## Must change before the next production deploy
 
-- [ ] **Vercel / production environment: remove `TPORT_ENABLE_DEMO_PROVIDER=true`** (or set it to
-      `false`). With Phase 4 the API refuses to start in production with the demo provider on.
-      `deploy/vercel.env.example` is updated; the live project's variables are not.
+- [ ] **Vercel / production environment: delete `TPORT_ENABLE_DEMO_PROVIDER`,
+      `TPORT_ENABLE_FAULT_SIMULATION` and `TPORT_ENABLE_SYNTHETIC_BOOKING`.** The demo provider no
+      longer exists (docs/no-demo-data.md), so these are ignored, but they should not linger.
 - [ ] Expect search in production to show **no journeys** (no authorised source exists) and the
       *Search directly with providers* cards instead. Product copy and marketing must not promise
       live prices.

@@ -11,11 +11,15 @@ from sqlalchemy import select
 
 from app.api.v1.routes import _booking_target
 from app.core.clock import FixedClock
-from app.core.config import Settings
 from app.db import models as m
 from app.providers.feed import FeedAdapter
-from app.providers.registry import DEMO_CONTRACT
 from tests.conftest import NOW, SYNTH_CONTRACT, SYNTH_INFO, TOMORROW, csrf_headers, register, synth_feed
+from tests.support.demo_adapter import DEMO_CONTRACT
+from tests.support.synthetic_booking import (
+    SYNTHETIC_BOOKING_CONTRACT,
+    SYNTHETIC_BOOKING_FEED,
+    SYNTHETIC_BOOKING_INFO,
+)
 
 PREFS = "/api/v1/me/preferences"
 
@@ -183,25 +187,15 @@ def test_unknown_journey_booking(client):
     assert client.get("/api/v1/journeys/demo~NOPE.20261112/book", follow_redirects=False).status_code == 404
 
 
-def test_synthetic_booking_provider_is_dev_only(app_factory, settings):
-    with pytest.raises(ValueError, match="TPORT_ENABLE_SYNTHETIC_BOOKING"):
-        Settings(
-            environment="production",
-            enable_synthetic_booking=True,
-            database_url="postgresql+psycopg://u:strong-secret@db/tport",
-            cors_origins=["https://tport.example"],
-        )
-    dev = settings.model_copy(update={"enable_synthetic_booking": True})
-    with TestClient(app_factory(settings=dev)) as c:
+def test_synthetic_booking_provider_is_a_test_fixture_only(app_factory, catalog, clock):
+    feed = FeedAdapter(SYNTHETIC_BOOKING_INFO, SYNTHETIC_BOOKING_FEED, catalog, clock)
+    with TestClient(app_factory(providers=[feed], contracts=[SYNTHETIC_BOOKING_CONTRACT])) as c:
         j = _first(c, "synthbook", destination="namangan")
         assert j["booking_url"].startswith("https://booking.synthrail.test/book?")
         assert "TEST" in j["legs"][0]["provider"]["name"]
-    with TestClient(app_factory()) as c:  # off by default
-        ids = {
-            s["provider"]["id"]
-            for s in c.get(
-                "/api/v1/journeys/search",
-                params={"origin": "tashkent", "destination": "namangan", "date": TOMORROW.isoformat()},
-            ).json()["sources"]
-        }
-        assert "synthbook" not in ids
+    with TestClient(app_factory(providers=None)) as c:  # the app as shipped has no such provider
+        sources = c.get(
+            "/api/v1/journeys/search",
+            params={"origin": "tashkent", "destination": "namangan", "date": TOMORROW.isoformat()},
+        ).json()["sources"]
+        assert sources == []

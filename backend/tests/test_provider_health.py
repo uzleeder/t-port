@@ -11,9 +11,9 @@ from pydantic import SecretStr
 
 from app.core.config import Settings
 from app.db import models as m
-from app.providers.registry import DEMO_CONTRACT
 from app.services.provider_health import ProviderCallStats, assess_provider, overall, prometheus_metrics
 from tests.conftest import NOW, SYNTH_CONTRACT, TOMORROW, FakeAdapter
+from tests.support.demo_adapter import DEMO_CONTRACT, demo_factories
 
 TOKEN = "t" * 40
 
@@ -150,12 +150,13 @@ def test_ops_token_length_enforced_in_production():
         )
 
 
-def test_stored_mode_contract_is_used_for_health(app_factory, ops_settings, db_factory):
-    from app.main import seed_reference
+def test_stored_mode_contract_is_used_for_health(app_factory, ops_settings, db_factory, monkeypatch):
+    import app.main as main
 
-    seed_reference(db_factory)
-    stored = ops_settings.model_copy(update={"demo_provider_mode": "stored"})
-    with TestClient(app_factory(settings=stored, providers=None)) as c:
+    stored = replace(DEMO_CONTRACT, ingestion=replace(DEMO_CONTRACT.ingestion, mode="stored"))
+    monkeypatch.setattr(main, "CONTRACTS", (stored,))
+    monkeypatch.setattr(main, "adapter_factories", demo_factories)
+    with TestClient(app_factory(settings=ops_settings, providers=None)) as c:
         body = c.get("/health/providers", headers={"Authorization": f"Bearer {TOKEN}"}).json()
     demo = body["providers"][0]
     assert demo["mode"] == "stored" and demo["status"] == "unknown"  # never imported yet

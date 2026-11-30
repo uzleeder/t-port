@@ -24,10 +24,10 @@ from app.domain.models import (
 )
 from app.main import create_app
 from app.providers.base import ProviderAdapter, ProviderError
-from app.providers.demo.adapter import DemoAdapter
 from app.services.catalog import LocationCatalog
 from app.services.freshness import FreshnessPolicy
 from app.services.search import SearchService
+from tests.support.demo_adapter import DEMO_CONTRACT, DemoAdapter
 
 # Wednesday 2026-11-11 10:00 in Tashkent (UTC+5).
 NOW = datetime(2026, 11, 11, 5, 0, tzinfo=UTC)
@@ -88,6 +88,10 @@ def app_factory(settings, clock, db_factory):
     def build(**kwargs):
         kwargs.setdefault("clock", clock)
         kwargs.setdefault("session_factory", db_factory)
+        if "providers" not in kwargs:
+            # The app ships no data source; tests search the labelled fixture timetable.
+            kwargs["providers"] = [DemoAdapter(LocationCatalog(LOCATIONS, STATIONS), kwargs["clock"])]
+            kwargs.setdefault("contracts", [DEMO_CONTRACT])
         return create_app(kwargs.pop("settings", settings), **kwargs)
 
     return build

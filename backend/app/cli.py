@@ -1,12 +1,11 @@
 """Operational commands.
 
 python -m app.cli seed                                   # locations/stations/providers (idempotent)
-python -m app.cli import-provider demo [--days 14] [--trigger cron]
-python -m app.cli import-demo [--days 14]                # alias of import-provider demo
+python -m app.cli import-provider <id> [--days 14] [--trigger cron]
 python -m app.cli import-due                             # import every stored provider that is due
-python -m app.cli cancel-import demo                     # ask a running import to stop
+python -m app.cli cancel-import <id>                     # ask a running import to stop
 python -m app.cli scheduler [--interval 60] [--once]     # long-running: due imports + housekeeping
-python -m app.cli check-provider demo [--days 2]         # contract conformance; exit 1 on violations
+python -m app.cli check-provider <id> [--days 2]         # contract conformance; exit 1 on violations
 python -m app.cli provider-health                        # exit 0 ok, 1 degraded/unknown, 2 unavailable
 python -m app.cli purge-sessions                         # expired/revoked sessions
 python -m app.cli purge-activity [--days 180]            # search logs + AI request metadata
@@ -38,7 +37,6 @@ from app.db.repositories import (
 )
 from app.db.session import make_engine, make_session_factory, transaction
 from app.providers.contracts import ProviderContract, check_conformance, contract_problems
-from app.providers.demo.dataset import DATASET_VERSION
 from app.providers.registry import CONTRACTS, adapter_factories, contract_for
 from app.services.catalog import LocationCatalog
 from app.services.imports import ImportLocked, import_snapshot
@@ -58,12 +56,8 @@ def seed_reference(factory) -> None:
 
 
 def effective_contracts(settings: Settings) -> list[ProviderContract]:
-    """Registered contracts as configured here (the demo provider may run in stored mode)."""
-    stored_demo = settings.demo_provider_mode == "stored"
-    return [
-        replace(c, ingestion=replace(c.ingestion, mode="stored")) if stored_demo and c.info.is_demo else c
-        for c in CONTRACTS
-    ]
+    """Registered contracts (only real, authorised sources; none yet)."""
+    return list(CONTRACTS)
 
 
 def _print(obj) -> None:
@@ -74,10 +68,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901 - flat command dis
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("seed")
-    for name in ("import-provider", "import-demo"):
+    for name in ("import-provider",):
         imp = sub.add_parser(name)
-        if name == "import-provider":
-            imp.add_argument("provider")
+        imp.add_argument("provider")
         imp.add_argument("--days", type=int, default=14)
         imp.add_argument("--trigger", default="manual", choices=["manual", "cron", "deploy", "schedule"])
     sub.add_parser("import-due")
@@ -144,8 +137,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901 - flat command dis
     if args.cmd == "seed":
         seed_reference(factory)
         print("Reference data seeded.")
-    elif args.cmd in ("import-provider", "import-demo"):
-        pid = getattr(args, "provider", "demo")
+    elif args.cmd == "import-provider":
+        pid = args.provider
         contract = contracts.get(pid)
         if contract is None or pid not in factories:
             print(f"Unknown provider or no adapter wired: {pid!r}", file=sys.stderr)
@@ -164,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901 - flat command dis
                 clock,
                 start=today,
                 days=args.days,
-                source_reference=DATASET_VERSION if pid == "demo" else pid,
+                source_reference=pid,
                 contract=contract,
                 catalog=catalog,
                 trigger=args.trigger,

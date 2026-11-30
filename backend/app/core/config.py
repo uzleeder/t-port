@@ -44,13 +44,6 @@ class Settings(BaseSettings):
     login_failure_limit: int = Field(default=5, ge=1)
     login_failure_window_seconds: int = Field(default=15 * 60, ge=60)
 
-    # Synthetic demo journeys. Unset = on in development/test, off in production. Turning it on in
-    # production is refused at start-up: production must never show simulated journeys.
-    enable_demo_provider: bool | None = None
-    # "live": demo adapter generates data on request. "stored": serve the latest imported
-    # snapshot from the database (populated by `python -m app.cli import-demo`).
-    demo_provider_mode: Literal["live", "stored"] = "live"
-
     # --- database -------------------------------------------------------------------
     database_url: str = Field(
         default="postgresql+psycopg://tport:tport@127.0.0.1:5432/tport",
@@ -98,35 +91,19 @@ class Settings(BaseSettings):
     # Bearer token for /health/providers and /metrics. Unset = those endpoints return 404.
     ops_token: SecretStr | None = Field(default=None, repr=False)
 
-    # Lets a search pass simulate=stale|outage (demos, e2e tests, training). Never in production.
-    enable_fault_simulation: bool = False
-    # Registers a fictional, bookable TEST provider (booking.synthrail.test) so the booking hand-off
-    # can be exercised in development and e2e tests. Never in production.
-    enable_synthetic_booking: bool = False
-
     # Activity data retention (journey_searches, ai_requests); see `python -m app.cli purge-activity`.
     activity_retention_days: int = Field(default=180, ge=1)
 
     @model_validator(mode="after")
     def _production_safety(self) -> Settings:
         """Refuse to start in production with development defaults."""
-        if self.enable_demo_provider is None:
-            self.enable_demo_provider = self.environment != "production"
         if self.environment != "production":
             return self
         problems = []
-        if self.enable_demo_provider:
-            problems.append(
-                "TPORT_ENABLE_DEMO_PROVIDER must be off (production never shows simulated journeys)"
-            )
         if "tport:tport@" in self.database_url or "change-me" in self.database_url:
             problems.append("TPORT_DATABASE_URL uses a development password")
         if not self.cors_origins or any(not o.startswith("https://") for o in self.cors_origins):
             problems.append("TPORT_CORS_ORIGINS must list only https:// origins")
-        if self.enable_fault_simulation:
-            problems.append("TPORT_ENABLE_FAULT_SIMULATION must be off")
-        if self.enable_synthetic_booking:
-            problems.append("TPORT_ENABLE_SYNTHETIC_BOOKING must be off")
         if self.ops_token and len(self.ops_token.get_secret_value()) < 32:
             problems.append("TPORT_OPS_TOKEN must be at least 32 characters")
         if self.database_echo:

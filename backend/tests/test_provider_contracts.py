@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from app.domain.models import Departure, Offer, ScheduleType, TransportMode
 from app.providers.contracts import check_conformance, contract_problems, validate_records
 from app.providers.feed import FeedAdapter, FeedError
-from app.providers.registry import DEMO_CONTRACT, enabled_contracts
+from app.providers.registry import enabled_contracts
 from app.services.freshness import FreshnessPolicy
 from app.services.search import SearchQuery, SearchService
 from tests.conftest import (
@@ -26,6 +26,7 @@ from tests.conftest import (
     dep,
     synth_feed,
 )
+from tests.support.demo_adapter import DEMO_CONTRACT, demo_factories
 
 run = asyncio.run
 
@@ -37,7 +38,7 @@ def _auth(**kw):
 # -- enablement ---------------------------------------------------------------------------
 def test_registered_contracts_are_valid():
     assert contract_problems(DEMO_CONTRACT, TODAY) == []
-    assert [c.info.id for c in enabled_contracts(TODAY)] == ["demo"]
+    assert enabled_contracts(TODAY) == []  # no provider has given T-Port data yet
     assert contract_problems(SYNTH_CONTRACT, TODAY) == []
 
 
@@ -77,7 +78,8 @@ def test_invalid_contract_keeps_provider_disabled(app_factory, monkeypatch):
     broken = replace(
         DEMO_CONTRACT, authorization=replace(DEMO_CONTRACT.authorization, permits_booking_redirects=True)
     )
-    monkeypatch.setattr(main, "DEMO_CONTRACT", broken)
+    monkeypatch.setattr(main, "CONTRACTS", (broken,))
+    monkeypatch.setattr(main, "adapter_factories", demo_factories)
     with TestClient(app_factory(providers=None)) as c:
         assert c.app.state.providers == []
         r = c.get(

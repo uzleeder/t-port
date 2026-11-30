@@ -88,13 +88,9 @@ jobs:
       # Locally every request arrives from 127.0.0.1 (no front proxy), so raise the per-IP limits.
       TPORT_RATE_LIMIT_PER_MINUTE: "1000"
       TPORT_AUTH_RATE_LIMIT_PER_MINUTE: "100"
-      # Lets e2e tests exercise provider outages and stale data (forbidden in production).
-      TPORT_ENABLE_FAULT_SIMULATION: "true"
-      # Fictional bookable TEST provider (booking.synthrail.test) for the booking hand-off flow.
-      TPORT_ENABLE_SYNTHETIC_BOOKING: "true"
       E2E_API_COMMAND: >-
         cd ../backend && python -m alembic upgrade head &&
-        python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+        python -m uvicorn tests.e2e_app:app --host 127.0.0.1 --port 8000
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

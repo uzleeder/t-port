@@ -8,7 +8,6 @@ import secrets
 import time
 from collections.abc import Sequence
 from contextlib import asynccontextmanager
-from dataclasses import replace
 from datetime import timedelta
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
@@ -36,8 +35,7 @@ from app.db.repositories import ReferenceRepository, TimetableRepository
 from app.db.session import make_engine, make_session_factory, transaction
 from app.providers.base import ProviderAdapter
 from app.providers.contracts import ProviderContract, contract_problems
-from app.providers.demo.adapter import DEMO_PROVIDER, DemoAdapter
-from app.providers.registry import CONTRACTS, DEMO_CONTRACT, contract_for
+from app.providers.registry import CONTRACTS, adapter_factories, contract_for
 from app.providers.stored import StoredTimetableAdapter
 from app.services.auth import AuthService
 from app.services.catalog import LocationCatalog
@@ -94,38 +92,24 @@ def create_app(
     explicit_contracts = list(contracts or [])
     contracts = []
     if providers is None:
+        # Real sources only: registered contracts that pass the gate. None is registered yet, so
+        # searches return no departures and point to the providers' own websites instead.
         providers = []
         today = clock.now().astimezone(ZoneInfo(settings.market_timezone)).date()
-        if settings.enable_demo_provider:
-            demo_contract = DEMO_CONTRACT
-            if settings.demo_provider_mode == "stored":
-                demo_contract = replace(
-                    DEMO_CONTRACT, ingestion=replace(DEMO_CONTRACT.ingestion, mode="stored")
-                )
-            problems = contract_problems(demo_contract, today)
-            if problems:  # a provider never starts with an invalid contract
-                log.error("provider %s disabled: %s", demo_contract.info.id, "; ".join(problems))
-            else:
-                contracts.append(demo_contract)
-                live = DemoAdapter(catalog, clock)
-                providers.append(
-                    StoredTimetableAdapter(
-                        DEMO_PROVIDER, catalog, session_factory, live.supported_location_ids()
-                    )
-                    if settings.demo_provider_mode == "stored"
-                    else live
-                )
-        if settings.enable_synthetic_booking and not settings.is_production:
-            from app.providers.feed import FeedAdapter
-            from app.providers.synthetic_booking import (
-                SYNTHETIC_BOOKING_CONTRACT,
-                SYNTHETIC_BOOKING_FEED,
-                SYNTHETIC_BOOKING_INFO,
+        factories = adapter_factories(catalog, clock)
+        for contract in CONTRACTS:
+            problems = contract_problems(contract, today)
+            make = factories.get(contract.info.id)
+            if problems or make is None:  # a provider never starts with an invalid contract
+                log.error("provider %s disabled: %s", contract.info.id, "; ".join(problems) or "no adapter")
+                continue
+            live = make()
+            contracts.append(contract)
+            providers.append(
+                StoredTimetableAdapter(contract.info, catalog, session_factory, live.supported_location_ids())
+                if contract.ingestion.mode == "stored"
+                else live
             )
-
-            log.warning("synthetic TEST booking provider enabled (development/e2e only)")
-            contracts.append(SYNTHETIC_BOOKING_CONTRACT)
-            providers.append(FeedAdapter(SYNTHETIC_BOOKING_INFO, SYNTHETIC_BOOKING_FEED, catalog, clock))
     else:
         # Injected adapters (tests, future wiring) use the given contracts or the registry's.
         given = {c.info.id: c for c in explicit_contracts}
@@ -164,8 +148,8 @@ def create_app(
         title="T-Port API",
         version=VERSION,
         description=(
-            "Deterministic multimodal transit search for Uzbekistan. Phase 1 serves a clearly "
-            "labelled DEMO dataset. T-Port is a planning tool: it does not sell tickets."
+            "Deterministic multimodal transit search for Uzbekistan. Only authorised provider data "
+            "is shown; T-Port ships no simulated data. T-Port is a planning tool: it does not sell tickets."
         ),
         docs_url=None if settings.is_production else "/docs",
         redoc_url=None,

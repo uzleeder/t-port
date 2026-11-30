@@ -33,7 +33,7 @@ accuracy. Accuracy metrics start the day an authorized source is enabled.
 - [ ] Production deployed; `deploy/smoke_test.py https://<host> --ops-token …` passed (attach output)
 - [ ] `TPORT_OPS_TOKEN` set; `/metrics` scraped; alerts below configured and test-fired once
 - [ ] `scheduler` container running (or cron jobs configured)
-- [ ] `TPORT_ENABLE_FAULT_SIMULATION` is off (startup refuses it in production)
+- [ ] No `TPORT_ENABLE_*` demo, simulation or synthetic-booking variables are set (those features were removed; see docs/no-demo-data.md)
 - [ ] Demo banner and labels visible; no booking action on demo journeys
 - [ ] Privacy and terms checklist (below) completed
 - [ ] On-call person named; this runbook read

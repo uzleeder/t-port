@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DemoNotice } from "@/components/Notices";
+import { NoLiveDataNotice } from "@/components/Notices";
 import { PageBanner } from "@/components/PageBanner";
 import { Planner } from "@/components/Planner";
 import { T } from "@/components/T";
@@ -16,7 +16,7 @@ export default function PlannerPage() {
         accent={<T tr={TAI.bannerAccent} />}
         subtitle={<T tr={TAI.bannerSub} />}
       />
-      <DemoNotice />
+      <NoLiveDataNotice />
       <Planner />
     </div>
   );
