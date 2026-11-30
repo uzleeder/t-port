@@ -14,6 +14,7 @@ from app.db import models as m
 from app.services.provider_health import ProviderCallStats, assess_provider, overall, prometheus_metrics
 from tests.conftest import NOW, SYNTH_CONTRACT, TOMORROW, FakeAdapter
 from tests.support.demo_adapter import DEMO_CONTRACT, demo_factories
+from tests.support.fixture_stations import FIXTURE_STATIONS
 
 TOKEN = "t" * 40
 
@@ -228,7 +229,7 @@ def test_scheduler_runs_due_imports_and_backs_off(db_factory, catalog, clock):
     from app.services.scheduler import Scheduler, is_due
     from tests.conftest import SYNTH_INFO, synth_feed
 
-    seed_reference(db_factory)
+    seed_reference(db_factory, FIXTURE_STATIONS)
     with db_factory() as db:
         db.add(
             m.Provider(

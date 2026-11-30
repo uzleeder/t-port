@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from app.core.clock import FixedClock
 from app.core.config import Settings
-from app.data.reference import LOCATIONS, STATIONS
+from app.data.reference import LOCATIONS
 from app.db.models import Base
 from app.db.session import make_engine, make_session_factory
 from app.domain.models import (
@@ -28,6 +28,7 @@ from app.services.catalog import LocationCatalog
 from app.services.freshness import FreshnessPolicy
 from app.services.search import SearchService
 from tests.support.demo_adapter import DEMO_CONTRACT, DemoAdapter
+from tests.support.fixture_stations import FIXTURE_STATIONS
 
 # Wednesday 2026-11-11 10:00 in Tashkent (UTC+5).
 NOW = datetime(2026, 11, 11, 5, 0, tzinfo=UTC)
@@ -43,7 +44,7 @@ def clock() -> FixedClock:
 
 @pytest.fixture
 def catalog() -> LocationCatalog:
-    return LocationCatalog(LOCATIONS, STATIONS)
+    return LocationCatalog(LOCATIONS, FIXTURE_STATIONS)
 
 
 @pytest.fixture
@@ -88,9 +89,10 @@ def app_factory(settings, clock, db_factory):
     def build(**kwargs):
         kwargs.setdefault("clock", clock)
         kwargs.setdefault("session_factory", db_factory)
+        kwargs.setdefault("stations", FIXTURE_STATIONS)
         if "providers" not in kwargs:
             # The app ships no data source; tests search the labelled fixture timetable.
-            kwargs["providers"] = [DemoAdapter(LocationCatalog(LOCATIONS, STATIONS), kwargs["clock"])]
+            kwargs["providers"] = [DemoAdapter(LocationCatalog(LOCATIONS, FIXTURE_STATIONS), kwargs["clock"])]
             kwargs.setdefault("contracts", [DEMO_CONTRACT])
         return create_app(kwargs.pop("settings", settings), **kwargs)
 

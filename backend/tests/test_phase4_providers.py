@@ -257,3 +257,15 @@ def test_the_app_ships_no_simulated_data():
         "enable_synthetic_booking",
     ):
         assert key not in Settings.model_fields, key
+
+
+def test_the_app_lists_only_verified_airports_as_stations():
+    """No placeholder rail or bus stations: the app's stations are the 11 airports with IATA codes."""
+    from app.data.reference import STATIONS
+    from app.data.regions import AIRPORTS
+    from app.domain.models import StationKind
+
+    assert all(s.kind == StationKind.AIRPORT for s in STATIONS)
+    assert {s.code for s in STATIONS} == set(AIRPORTS)
+    for s in STATIONS:
+        assert s.location_id == AIRPORTS[s.code].location_id and s.name == AIRPORTS[s.code].name

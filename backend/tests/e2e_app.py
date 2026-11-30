@@ -12,11 +12,12 @@ from __future__ import annotations
 
 from app.core.clock import SystemClock
 from app.core.config import get_settings
-from app.data.reference import LOCATIONS, STATIONS
+from app.data.reference import LOCATIONS
 from app.main import create_app
 from app.providers.feed import FeedAdapter
 from app.services.catalog import LocationCatalog
 from tests.support.demo_adapter import DEMO_CONTRACT, DemoAdapter
+from tests.support.fixture_stations import FIXTURE_STATIONS
 from tests.support.synthetic_booking import (
     SYNTHETIC_BOOKING_CONTRACT,
     SYNTHETIC_BOOKING_FEED,
@@ -29,7 +30,7 @@ def create_e2e_app():
     if settings.is_production:
         raise RuntimeError("tests.e2e_app is for browser tests only and never runs in production")
     clock = SystemClock()
-    catalog = LocationCatalog(LOCATIONS, STATIONS)
+    catalog = LocationCatalog(LOCATIONS, FIXTURE_STATIONS)
     return create_app(
         settings,
         clock=clock,
@@ -38,6 +39,7 @@ def create_e2e_app():
             FeedAdapter(SYNTHETIC_BOOKING_INFO, SYNTHETIC_BOOKING_FEED, catalog, clock),
         ],
         contracts=[DEMO_CONTRACT, SYNTHETIC_BOOKING_CONTRACT],
+        stations=FIXTURE_STATIONS,
     )
 
 

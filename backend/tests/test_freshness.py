@@ -14,6 +14,7 @@ from app.services.freshness import FreshnessPolicy, SourcePolicy, worst
 from app.services.search import SearchQuery, SearchService
 from tests.conftest import NOW, SYNTH_CONTRACT, TOMORROW, FakeAdapter, dep, offer
 from tests.support.demo_adapter import DEMO_CONTRACT
+from tests.support.fixture_stations import FIXTURE_STATIONS
 
 GLOBAL = FreshnessPolicy(timedelta(minutes=15), timedelta(hours=6))
 HOUR = timedelta(hours=1)
@@ -25,10 +26,10 @@ def _search(adapters, clock, policies, **q):
 
 
 def _catalog():
-    from app.data.reference import LOCATIONS, STATIONS
+    from app.data.reference import LOCATIONS
     from app.services.catalog import LocationCatalog
 
-    return LocationCatalog(LOCATIONS, STATIONS)
+    return LocationCatalog(LOCATIONS, FIXTURE_STATIONS)
 
 
 def _real(departures, offers):

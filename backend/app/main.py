@@ -33,6 +33,7 @@ from app.core.metrics import Metrics, configure_logging
 from app.data.reference import LOCATIONS, STATIONS
 from app.db.repositories import ReferenceRepository, TimetableRepository
 from app.db.session import make_engine, make_session_factory, transaction
+from app.domain.models import Station
 from app.providers.base import ProviderAdapter
 from app.providers.contracts import ProviderContract, contract_problems
 from app.providers.registry import CONTRACTS, adapter_factories, contract_for
@@ -58,11 +59,11 @@ def _route_of(request: Request) -> str:
     return getattr(route, "path", None) or "unmatched"
 
 
-def seed_reference(factory: sessionmaker[Session]) -> None:
+def seed_reference(factory: sessionmaker[Session], stations: Sequence[Station] = STATIONS) -> None:
     """Idempotent upsert of reference geography and the provider registry."""
     with transaction(factory) as db:
         repo = ReferenceRepository(db)
-        repo.sync_locations(LOCATIONS, STATIONS)
+        repo.sync_locations(LOCATIONS, stations)
         for reg in CONTRACTS:
             repo.upsert_provider(
                 reg.info, access_basis=reg.access_basis, update_frequency=reg.update_frequency
@@ -78,6 +79,7 @@ def create_app(
     llm: Interpreter | None = None,  # an UzLeeder-hosted model; none by default
     seed: bool = True,
     contracts: Sequence[ProviderContract] | None = None,
+    stations: Sequence[Station] | None = None,  # tests add fixture stations
 ) -> FastAPI:
     settings = settings or get_settings()
     clock = clock or SystemClock()
@@ -88,7 +90,8 @@ def create_app(
             make_engine(settings.database_url, echo=settings.database_echo)
         )
 
-    catalog = LocationCatalog(LOCATIONS, STATIONS)
+    stations = tuple(stations or STATIONS)
+    catalog = LocationCatalog(LOCATIONS, stations)
     explicit_contracts = list(contracts or [])
     contracts = []
     if providers is None:
@@ -139,7 +142,7 @@ def create_app(
     async def lifespan(app: FastAPI):
         if seed:
             try:
-                seed_reference(session_factory)
+                seed_reference(session_factory, stations)
             except Exception as exc:  # noqa: BLE001 - search still works without a database
                 log.error("could not seed reference data: %s", type(exc).__name__)
         yield
